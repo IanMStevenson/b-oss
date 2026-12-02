@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { evaluate } from './audit-gate.mjs';
+import { evaluate, spawnOptions } from './audit-gate.mjs';
 
 const adv = (id, severity) => ({
   url: `https://github.com/advisories/${id}`,
@@ -34,5 +34,12 @@ describe('evaluate', () => {
   });
   it('is clean for an empty report', () => {
     expect(evaluate({}, {})).toEqual({ blocked: [], ignored: [] });
+  });
+});
+
+describe('spawnOptions', () => {
+  it('uses a shell on Windows only, where npm is npm.cmd', () => {
+    expect(spawnOptions('win32')).toEqual({ shell: true });
+    expect(spawnOptions('linux')).toEqual({ shell: false });
   });
 });

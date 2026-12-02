@@ -14,6 +14,12 @@ import { fileURLToPath } from 'node:url';
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const BLOCKING = new Set(['high', 'critical']);
 
+/** On Windows npm is npm.cmd, which spawn cannot start without a shell (it fails with no exit status).
+ * The command and arguments are fixed, so the shell is safe. */
+export function spawnOptions(platform = process.platform) {
+  return { shell: platform === 'win32' };
+}
+
 /** The GHSA id at the end of an advisory URL, or the URL itself. */
 function idOf(advisory) {
   return advisory.url?.split('/').pop() || String(advisory.source ?? advisory.title);
@@ -54,7 +60,7 @@ function main() {
     report = JSON.parse(r.stdout);
   } catch {
     console.error(
-      `audit-gate: could not read npm audit output (exit ${r.status}): ${r.stderr || r.stdout}`,
+      `audit-gate: could not read npm audit output (exit ${r.status}): ${r.error?.message ?? (r.stderr || r.stdout)}`,
     );
     process.exit(1);
   }
