@@ -21,7 +21,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 - b-mobile: the new-entry and edit screens follow the website's layout (photo, date, extras, details; two columns with the calendar open when wide, one column on a phone), with a compact "Replace photo" button.
 - b-mobile: the lists that show entries are re-read after a publish, an edit or a delete, so a replaced photo's new thumbnail shows.
-- Dependencies: Capacitor 8.6.0 to 8.6.3 and plugin patch releases, prosemirror-view 1.43.0, other minor and patch bumps.
+- Dependencies: Capacitor 8.6.0 to 8.6.3 and plugin patch releases, prosemirror-view 1.44.0, other minor and patch bumps.
 
 ### Fixed
 
