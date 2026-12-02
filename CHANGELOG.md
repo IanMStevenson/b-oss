@@ -5,6 +5,34 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [b-mobile 1.7.0] - 2026-12-02
+
+### Added
+
+- b-mobile, b-mobile-pc: extra photos. Add them when publishing, and add or delete them on the edit screen, by driving the website's own pages after a website sign-in (the app never sees the password); every save is read back and any failure ends on a link to the entry's edit page. Protected journals' extras are read through the same session, with a "Extras require a web login" notice and sign-in. The yearly "remaining" count is shown once read from the website (b-oss#1037, b-oss#1041, b-oss#1042, b-oss#1043).
+- b-mobile, b-mobile-pc: one website session per account, and every page script refuses unless the page says exactly the selected member is signed in. Android uses WebView profiles per account where supported; the desktop shell keeps a session per account and deletes the old shared one; removing an account deletes its session (b-oss#1050, b-oss#1051, b-oss#1052).
+- b-mobile: the website login from the sign-in round is kept as the account's session, so a protected journal's extras need no second prompt (b-oss#1064).
+- b-mobile: replacing a photo and choosing a thumbnail asks what to do, with three plain buttons (b-oss#1062).
+- b-mobile, b-mobile-pc: a question before an unsaved draft is lost: by a new entry or edit replacing it, by any move away from it, and (desktop) by a quit or reload (b-oss#1057, b-oss#1058, b-oss#1059).
+- b-api-web: new package for what the website can do that the API cannot (site URLs and link grammar, the page scripts, the member guard). b-mobile, b-ark and backup-engine take their site URLs and page parsing from it (b-oss#1046, b-oss#1047, b-oss#1048, b-oss#1049).
+- b-mobile-pc: a fake website and contract tests for the website-session host (b-oss#1053).
+
+### Changed
+
+- b-mobile: the new-entry and edit screens follow the website's layout (photo, date, extras, details; two columns with the calendar open when wide, one column on a phone), with a compact "Replace photo" button.
+- b-mobile: the lists that show entries are re-read after a publish, an edit or a delete, so a replaced photo's new thumbnail shows.
+- Dependencies: Capacitor 8.6.0 to 8.6.3 and plugin patch releases, prosemirror-view 1.43.0, other minor and patch bumps.
+
+### Fixed
+
+- b-mobile: compose and edit state survives every round trip (an extra photo added on the edit screen no longer vanishes), and photo blob URLs are revoked (b-oss#1056).
+- b-mobile: the header's menu unread dot is hidden when the menu is kept open (b-oss#1038).
+- b-mobile: the map row's "Change" link is no longer clipped.
+- b-mobile-pc: Share copies the link to the clipboard (b-oss#1035).
+- b-mobile-pc: the window is no longer shown at login when it was last maximized (b-oss#1039).
+- b-mobile-pc: the page-zoom lock is applied once a page has loaded, which removes an unhandled rejection at start (b-oss#1044).
+- b-view: the composer toolbar's formats work when the caret sits on the editor box itself; the rich-text toolbar buttons are no longer tab stops (b-oss#1068).
+
 ## [b-mobile 1.6.1] - 2026-11-17
 
 ### Fixed

@@ -205,6 +205,13 @@ import PhoneShots from '../components/PhoneShots.astro';
         </li>
       </ol>
       <p>
+        You can also add <strong>extra photos</strong> to the entry. Blipfoto's programming
+        interface can't do this, so the app does it through Blipfoto's website: the first time,
+        it asks you to sign in on Blipfoto's own sign-in page (the app never sees your password).
+        The entry itself is always published first, so if the extras step fails you keep the
+        entry and get a link to its edit page on the website.
+      </p>
+      <p>
         The photo is sent straight away, so don't leave the app until it finishes. When it has
         gone, you'll see a completion screen with <strong>View entry</strong> and
         <strong>Add another</strong>. If it fails, the entry stays as you left it, with the
@@ -217,7 +224,8 @@ import PhoneShots from '../components/PhoneShots.astro';
       <h2 id="edit">7. Editing and deleting your entries</h2>
       <p>
         Open one of your own entries (read-write accounts only) and choose <strong>Edit</strong>.
-        You can change the title, description, tags, date and location, and replace the photo. Tap
+        You can change the title, description, tags, date and location, replace the photo, and add
+        or remove extra photos (this needs the same website sign-in as when posting). Tap
         <strong>Save</strong> and wait; don't leave the app until it finishes. If a save fails,
         your changes stay on the screen and you can tap <strong>Retry</strong>.
       </p>
@@ -358,7 +366,6 @@ import PhoneShots from '../components/PhoneShots.astro';
         <li>
           <strong>Photos are standard size.</strong> Extra photos are shown at standard size, but
           original-size downloads aren't available to apps like b-mobile, so it can't save them.
-          It can't add extra photos to an entry either.
         </li>
         <li>
           <strong>Feeds have a limit.</strong> Each feed stops after a fixed number of entries.

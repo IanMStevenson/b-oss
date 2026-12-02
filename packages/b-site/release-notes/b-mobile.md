@@ -1,3 +1,7 @@
+## 1.7.0 - 2026-12-02
+
+New: extra photos. Add them when you publish, and add or delete them when editing an entry; protected journals show their extras too, after a one-off website sign-in. The new-entry and edit screens follow the website's layout. Replacing a photo asks about the thumbnail, and the app asks before you lose an unsaved entry. Fixed: an extra photo no longer vanishes when you leave the edit screen, and the lists refresh after you post or edit.
+
 ## 1.6.1 - 2026-11-17
 
 Fixed: in the Notifications list, tapping a thumbnail opens the entry it shows, or the member's profile when it is a profile picture.

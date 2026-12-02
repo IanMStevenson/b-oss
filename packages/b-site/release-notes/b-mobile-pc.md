@@ -1,3 +1,7 @@
+## 1.7.0 - 2026-12-02
+
+New: extra photos, as on the phone: add them when you publish, and add or delete them when editing; protected journals show their extras after a one-off website sign-in. Asks before a quit or reload loses an unsaved entry. Fixed: Share copies the link, the window no longer appears at sign-in when it was last maximized, and the lists refresh after you post or edit.
+
 ## 1.6.1 - 2026-11-17
 
 Fixed: in the Notifications list, tapping a thumbnail opens the entry it shows, or the member's profile when it is a profile picture.
