@@ -95,7 +95,7 @@ Every release, whatever the component:
 6. **Smoke test the artifact** on a clean machine or profile, including signing in to Blipfoto.
 7. **Publish** by the component's own route, then tag and finish the release notes. (b-mobile
    tags first: its tag starts the build.)
-8. **Audit.** `npm audit --omit=dev --audit-level=high` must be clean (the b-ark workflow runs it);
+8. **Audit.** `node scripts/audit-gate.mjs` (`npm audit --omit=dev` minus the already-dismissed advisories in `scripts/audit-allowlist.json`) must be clean (the b-ark and b-mobile-pc workflows run it);
    anything tolerated is recorded as a dismissed Dependabot alert with a reason.
 
 ### Which tags does a change need?
@@ -218,7 +218,7 @@ npm ci
 npm run typecheck
 npm run lint
 npm test
-npm audit --omit=dev --audit-level=high       # same gate CI enforces
+node scripts/audit-gate.mjs                        # same gate CI enforces (npm audit minus scripts/audit-allowlist.json)
 npm run build:release                         # writes bare version into version.generated.json
 ```
 

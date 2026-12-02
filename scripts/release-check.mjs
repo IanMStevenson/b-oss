@@ -153,9 +153,9 @@ export function checkFamily(root, family, version, { audit = true, runExternal =
   if (audit && runExternal)
     out.push(
       run(
-        'npm audit (production, high)',
-        'npm',
-        ['audit', '--omit=dev', '--audit-level=high'],
+        'npm audit (production, high; allowlist applies)',
+        'node',
+        ['scripts/audit-gate.mjs'],
         root,
       ),
     );

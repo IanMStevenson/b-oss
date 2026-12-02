@@ -57,7 +57,7 @@ jobs:
             echo "::warning::npm ci failed (attempt $i), retrying"; sleep $((i * 20))
           done
           exit 1
-      - run: npm audit --omit=dev --audit-level=high
+      - run: node scripts/audit-gate.mjs
       - run: npm run build --workspace=packages/b-api
       - run: npm run build --workspace=packages/backup-engine
       - run: npm run build --workspace=packages/b-view-backup
@@ -122,7 +122,7 @@ jobs:
       - run: npm ci
         env:
           ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
-      - run: npm audit --omit=dev --audit-level=high
+      - run: node scripts/audit-gate.mjs
       - name: Build settings (gitignored file the extension build needs)
         env:
           CHROME_CLIENT_ID: ${{ secrets.VITE_CHROME_CLIENT_ID }}

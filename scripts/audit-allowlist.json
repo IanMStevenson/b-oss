@@ -1,0 +1,9 @@
+{
+  "_comment": "Advisories the dependency audit gate (scripts/audit-gate.mjs) ignores. Add an ID only after dismissing its Dependabot alert on GitHub with Ian's explicit confirmation; the reason here must match. Anything not listed still fails the gate.",
+  "advisories": {
+    "GHSA-x8j4-g9rr-8j87": "react-router matchPath/matchRoutes ReDoS. Fix needs react-router 7+, but @ionic/react-router needs react-router <7 (b-oss#472). Client-side router in a local app; paths are app-controlled, not server input. Dismissed on GitHub as tolerable risk. Revisit when Ionic supports v7.",
+    "GHSA-7m2v-44vx-v55w": "react-router redirect() tab-character bypass. Same blocker and reason as GHSA-x8j4-g9rr-8j87.",
+    "GHSA-wrjc-x8rr-h8h6": "react-router open redirect via backslash in <Link>/useNavigate. Same blocker as above; navigate() only targets fixed routes.",
+    "GHSA-337j-9hxr-rhxg": "react-router deserializeErrors() in SSR hydration. Same blocker as above; b-mobile is client-only with no SSR hydration."
+  }
+}
