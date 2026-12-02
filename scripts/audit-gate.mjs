@@ -20,6 +20,16 @@ export function spawnOptions(platform = process.platform) {
   return { shell: platform === 'win32' };
 }
 
+/** Runs the production audit as JSON. `spawn` and `platform` are injectable for the test. */
+export function runAudit(spawn = spawnSync, platform = process.platform) {
+  return spawn('npm', ['audit', '--omit=dev', '--json'], {
+    cwd: ROOT,
+    encoding: 'utf8',
+    maxBuffer: 64 << 20,
+    ...spawnOptions(platform),
+  });
+}
+
 /** The GHSA id at the end of an advisory URL, or the URL itself. */
 function idOf(advisory) {
   return advisory.url?.split('/').pop() || String(advisory.source ?? advisory.title);
@@ -50,11 +60,7 @@ function main() {
   const { advisories } = JSON.parse(
     readFileSync(join(ROOT, 'scripts/audit-allowlist.json'), 'utf8'),
   );
-  const r = spawnSync('npm', ['audit', '--omit=dev', '--json'], {
-    cwd: ROOT,
-    encoding: 'utf8',
-    maxBuffer: 64 << 20,
-  });
+  const r = runAudit();
   let report;
   try {
     report = JSON.parse(r.stdout);
