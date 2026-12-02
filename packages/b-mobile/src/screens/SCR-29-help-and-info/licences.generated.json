@@ -30,35 +30,35 @@
     },
     {
       "name": "@bbob/plugin-helper",
-      "version": "4.4.1",
+      "version": "4.5.0",
       "license": "MIT",
       "repository": "https://github.com/JiLiZART/bbob",
       "texts": [1]
     },
     {
       "name": "@bbob/preset",
-      "version": "4.4.1",
+      "version": "4.5.0",
       "license": "MIT",
       "repository": "https://github.com/JiLiZART/bbob",
       "texts": [1]
     },
     {
       "name": "@bbob/react",
-      "version": "4.4.1",
+      "version": "4.5.0",
       "license": "MIT",
       "repository": "https://github.com/JiLiZART/bbob",
       "texts": [1]
     },
     {
       "name": "@bbob/types",
-      "version": "4.4.1",
+      "version": "4.5.0",
       "license": "MIT",
       "repository": "https://github.com/JiLiZART/bbob",
       "texts": [1]
     },
     {
       "name": "@capacitor/android",
-      "version": "8.6.2",
+      "version": "8.6.3",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/capacitor",
       "texts": [2]
@@ -79,35 +79,35 @@
     },
     {
       "name": "@capacitor/camera",
-      "version": "8.2.6",
+      "version": "8.2.7",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/capacitor-camera",
       "texts": [3]
     },
     {
       "name": "@capacitor/core",
-      "version": "8.6.2",
+      "version": "8.6.3",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/capacitor",
       "texts": [2]
     },
     {
       "name": "@capacitor/file-transfer",
-      "version": "2.0.6",
+      "version": "2.0.7",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/capacitor-file-transfer",
       "texts": [4]
     },
     {
       "name": "@capacitor/filesystem",
-      "version": "8.1.5",
+      "version": "8.1.6",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/capacitor-filesystem",
       "texts": [4]
     },
     {
       "name": "@capacitor/geolocation",
-      "version": "8.2.4",
+      "version": "8.2.6",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/capacitor-geolocation",
       "texts": [4]
@@ -177,21 +177,21 @@
     },
     {
       "name": "@ionic/core",
-      "version": "9.0.11",
+      "version": "9.0.14",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/ionic-framework",
       "texts": [7]
     },
     {
       "name": "@ionic/react",
-      "version": "9.0.11",
+      "version": "9.0.14",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/ionic-framework",
       "texts": [7]
     },
     {
       "name": "@ionic/react-router",
-      "version": "9.0.11",
+      "version": "9.0.14",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/ionic-framework",
       "texts": [7]
@@ -247,14 +247,14 @@
     },
     {
       "name": "@maplibre/geojson-vt",
-      "version": "6.3.0",
+      "version": "7.0.1",
       "license": "ISC",
       "repository": "https://github.com/maplibre/geojson-vt",
       "texts": [15]
     },
     {
       "name": "@maplibre/maplibre-gl-style-spec",
-      "version": "26.7.0",
+      "version": "26.11.0",
       "license": "ISC",
       "repository": "https://github.com/maplibre/maplibre-style-spec",
       "texts": [16]
@@ -282,7 +282,7 @@
     },
     {
       "name": "@stencil/core",
-      "version": "4.45.2",
+      "version": "4.45.5",
       "license": "MIT",
       "repository": "https://github.com/stenciljs/core",
       "texts": [20]
@@ -429,7 +429,7 @@
     },
     {
       "name": "ionicons",
-      "version": "8.1.0",
+      "version": "8.1.1",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/ionicons",
       "texts": [37]
@@ -457,23 +457,23 @@
     },
     {
       "name": "lucide-react",
-      "version": "1.73.0",
+      "version": "1.83.0",
       "license": "ISC",
       "repository": "https://github.com/lucide-icons/lucide",
       "texts": [41]
     },
     {
       "name": "maplibre-gl",
-      "version": "6.18.0",
+      "version": "6.20.0",
       "license": "BSD-3-Clause",
       "repository": "https://github.com/maplibre/maplibre-gl-js",
       "texts": [42]
     },
     {
       "name": "minimatch",
-      "version": "11.0.5",
+      "version": "11.0.10",
       "license": "BlueOak-1.0.0",
-      "repository": "git@github.com:isaacs/minimatch",
+      "repository": "ssh://git@github.com/isaacs/minimatch",
       "texts": [43]
     },
     {
@@ -513,7 +513,7 @@
     },
     {
       "name": "pbf",
-      "version": "5.1.2",
+      "version": "5.2.1",
       "license": "BSD-3-Clause",
       "repository": "ssh://git@github.com/mapbox/pbf",
       "texts": [49]
@@ -541,7 +541,7 @@
     },
     {
       "name": "prosemirror-history",
-      "version": "1.5.1",
+      "version": "1.5.2",
       "license": "MIT",
       "repository": "https://code.haverbeke.berlin/prosemirror/prosemirror-history",
       "texts": [52]
@@ -576,7 +576,7 @@
     },
     {
       "name": "prosemirror-view",
-      "version": "1.42.9",
+      "version": "1.44.0",
       "license": "MIT",
       "repository": "https://code.haverbeke.berlin/prosemirror/prosemirror-view",
       "texts": [52]
@@ -646,7 +646,7 @@
     },
     {
       "name": "react-zoom-pan-pinch",
-      "version": "4.2.0",
+      "version": "4.4.0",
       "license": "MIT",
       "repository": "https://github.com/BetterTyped/react-zoom-pan-pinch",
       "texts": [59]
@@ -657,13 +657,6 @@
       "license": "MIT",
       "repository": "https://github.com/floatdrop/require-from-string",
       "texts": [60]
-    },
-    {
-      "name": "resolve-protobuf-schema",
-      "version": "2.1.0",
-      "license": "MIT",
-      "repository": "https://github.com/mafintosh/resolve-protobuf-schema",
-      "texts": [53]
     },
     {
       "name": "rope-sequence",
