@@ -52,9 +52,13 @@ case "$cmd" in
   start)
     if "$ADB_BIN" devices | grep -q "^$SERIAL.device$"; then echo "already running"; exit 0; fi
     [ -r /dev/kvm ] && [ -w /dev/kvm ] || { echo "no access to /dev/kvm: the user must be in group kvm (sudo usermod -aG kvm \$USER, then re-login / restart the agent runner)" >&2; exit 1; }
+    # One emulator takes 4-6 GB. Starting it without that much free can stall the whole machine.
+    need="${EMU_MIN_FREE_MB:-6000}"
+    have="$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo)"
+    [ "$have" -ge "$need" ] || { echo "only ${have} MB memory available, need ${need} MB: not starting (EMU_MIN_FREE_MB overrides)" >&2; exit 1; }
     # -no-window: headless. -gpu swiftshader_indirect: software GL, no host GPU needed.
     # Default quick-boot loads/saves the snapshot "default_boot" automatically.
-    setsid nohup "$EMU" -avd "$AVD" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
+    nohup "$EMU" -avd "$AVD" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \
       -port "${EMU_PORT:-5554}" ${EMU_PROXY:+-http-proxy $EMU_PROXY} -no-metrics -netdelay none -netspeed full -memory 2048 >"${EMU_LOG:-/tmp/emulator-$AVD.log}" 2>&1 &
     adb wait-for-device
     until [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; do sleep 2; done
