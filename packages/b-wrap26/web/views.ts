@@ -116,14 +116,16 @@ function making(status: WrapStatus, now: number): string {
   const share = job.total ? Math.min(1, job.read / job.total) : 0;
   const progress = [4, 5 + Math.round(share * 70), 80, job.state === 'drawing' ? 92 : 84][at] ?? 4;
   const minutes = job.resumeAt ? Math.ceil((job.resumeAt - now) / 60_000) : 0;
-  const waiting =
-    job.state === 'queued'
-      ? job.ahead > 0
+  // A wrap whose drawing failed is queued again, and should say why rather than that it queues.
+  const trouble = job.resumeWhy === 'unreachable' || job.resumeWhy === 'renderer';
+  const paused = job.resumeAt !== null && job.resumeAt > now && (minutes > 1 || trouble);
+  const waiting = paused
+    ? `${PAUSES[job.resumeWhy ?? 'limit']} ${minutes > 1 ? `in about ${minutes} minutes` : 'shortly'}.`
+    : job.state !== 'queued'
+      ? ''
+      : job.ahead > 0
         ? `${job.ahead} ${job.ahead === 1 ? 'wrap' : 'wraps'} ahead of yours.`
-        : 'Waiting for room to draw your cards.'
-      : minutes > 1
-        ? `${PAUSES[job.resumeWhy ?? 'limit']} in about ${minutes} minutes.`
-        : '';
+        : 'Waiting for room to draw your cards.';
   const current = status.wrap ? '<p><a href="#ready">Back to your current wrap</a></p>' : '';
   return `<h1>Making your wrap</h1><div class="progress"><b style="width:${progress}%"></b></div>
 <ol class="stages">${stages.map((s, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}">${s}</li>`).join('')}</ol>

@@ -84,6 +84,17 @@ describe('containerRenderer', () => {
     expect(asked).toEqual(['renderer-0', 'renderer-1']);
   });
 
+  it('tries the next when one cannot be had', async () => {
+    const { asked, render } = answering([504, 200]);
+    await render();
+    expect(asked).toEqual(['renderer-0', 'renderer-1']);
+  });
+
+  it('says unavailable only when none can be had, and busy if one was only busy', async () => {
+    await expect(answering([504, 504]).render()).rejects.toMatchObject({ reason: 'unavailable' });
+    await expect(answering([503, 504]).render()).rejects.toMatchObject({ reason: 'busy' });
+  });
+
   it('reports busy when they all are', async () => {
     const { asked, render } = answering([503, 503]);
     await expect(render()).rejects.toMatchObject({ reason: 'busy' });

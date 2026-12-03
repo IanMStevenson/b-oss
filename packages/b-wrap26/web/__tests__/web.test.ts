@@ -122,6 +122,16 @@ describe('render', () => {
     );
   });
 
+  it('says what is wrong while a failed drawing waits to be tried again', () => {
+    const waiting = { ...job, state: 'queued' as const, resumeWhy: 'renderer' as const };
+    expect(page(signedIn({ job: { ...waiting, resumeAt: 30_000 } }))).toContain(
+      'trouble drawing cards just now. Trying again shortly',
+    );
+    expect(page(signedIn({ job: { ...waiting, resumeWhy: 'limit', resumeAt: 15_000 } }))).toContain(
+      'Waiting for room',
+    );
+  });
+
   it('never lets a name or label become markup', () => {
     const status = signedIn({ wrap, consentPending: true });
     for (const html of [page(status), page(signedIn({ wrap }), '#view')]) {

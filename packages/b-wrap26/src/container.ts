@@ -69,17 +69,22 @@ export async function forward(
   return unavailable();
 }
 
-/** Tries each of the renderers there may be until one is not busy. */
+/** Tries each of the renderers there may be until one takes the work. If none does but one was
+ * only busy, the answer is busy: that one is worth waiting for. */
 export function containerRenderer(
   slot: (name: string) => { fetch(url: string, init: RequestInit): Promise<Response> },
   most: number,
 ): Renderer {
   return httpRenderer(BASE, async (url, init) => {
-    for (let i = 0; i < most - 1; i++) {
+    let busy = false;
+    for (let i = 0; ; i++) {
       const response = await slot(`renderer-${i}`).fetch(url, init);
-      if (response.status !== 503) return response;
+      if (response.status !== 503 && response.status !== 504) return response;
+      busy ||= response.status === 503;
+      if (i + 1 >= most) {
+        return busy ? new Response(null, { status: 503 }) : response;
+      }
       await response.body?.cancel();
     }
-    return slot(`renderer-${Math.max(0, most - 1)}`).fetch(url, init);
   });
 }

@@ -106,6 +106,8 @@ One layout: what happened, what was kept, one button.
 | Our fault                          | "Something went wrong on our side."                                                                       | Try again                                          |
 | Monthly cap reached                | "We've made all the wraps we can this month."                                                             | none                                               |
 
+"Our fault" includes a renderer that could not be had for about two hours; until then Making it says "We're having trouble drawing cards just now."
+
 While a pause or retry is still running, the member stays on **Making it**.
 
 A wrap that fails or is cancelled does not use up the day's wrap; there is a limit of three starts a day.

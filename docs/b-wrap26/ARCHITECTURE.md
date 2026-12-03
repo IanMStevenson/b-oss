@@ -88,5 +88,6 @@ Expiry: 31 March 2027.
 - On a rate-limit reply: keep what was read, sleep until reset, resume. No action from the member.
 - Simultaneous wraps queue only for containers, up to a configured cap; the member sees progress and can close the page.
 - If Blipfoto is unreachable: retry with backoff; give up after 24 hours with a clear message.
+- If no renderer can be started or answers: retry with backoff; give up after about two hours as our fault. A renderer that is only busy is waited for.
 - Caps on concurrent containers and on wraps per month. Once a day and the monthly cap are enforced from `usage`, so deleting a wrap does not reset them. Only a wrap that finishes counts against either; failed and cancelled ones do not, up to three starts a day.
 - No e-mail in the first version; a possible later feature.
