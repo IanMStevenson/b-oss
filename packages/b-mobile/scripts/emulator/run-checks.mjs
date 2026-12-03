@@ -552,7 +552,8 @@ const checks = {
    * One login per run: it is deliberately not part of the default set.
    */
   async oauth() {
-    const envFile = `${homedir()}/.config/b-mobile/emulator-account.env`;
+    const envFile =
+      process.env.EMU_ACCOUNT_ENV ?? `${homedir()}/.config/b-mobile/emulator-account.env`;
     if (!existsSync(envFile)) {
       check('credentials file present', true, 'skipped: no emulator-account.env');
       return;
