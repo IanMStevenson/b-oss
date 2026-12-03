@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ian Stevenson
 
-# b-wrap26. Nothing here is deployed yet, and the Cloudflare resources do not exist (the D1 id below
-# is a placeholder). See README.md.
+# b-wrap26. Deployed by .github/workflows/deploy-b-wrap26.yml, which fills in the database id and
+# adds the public address (scripts/deploy-config.mjs). As it stands this is the local setup.
 
 name = "b-wrap26"
 main = "src/index.ts"
@@ -49,6 +49,8 @@ new_sqlite_classes = ["RenderContainer"]
 crons = ["*/15 * * * *"]
 
 [vars]
+# Where Blipfoto sends a member back to. Local runs override it in .dev.vars.
+REDIRECT_URI = "https://wrap26.b-oss.dev/auth/callback"
 # The most renders at once, and the most finished wraps in a calendar month.
 MAX_RENDERS = "2"
 MONTHLY_CAP = "150"
