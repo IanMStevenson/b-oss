@@ -15,4 +15,5 @@ While drawing, the page runs no script and can load only the bundled fonts and p
 `PHOTO_HOSTS`. A card whose photo cannot be fetched fails the whole render (`MissingPhotoError`), so a
 holed wrap is never stored; a few missing cover thumbnails are tolerated.
 
-The service interface the Worker will call is not here yet.
+The web service calls it over HTTP: `--serve <port>`, then `POST /render` with the figures answers with
+the manifest and the images (base64). It draws one wrap at a time and answers 503 while busy.

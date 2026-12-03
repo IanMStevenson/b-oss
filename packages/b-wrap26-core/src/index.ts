@@ -4,5 +4,6 @@
 export * from './types.js';
 export * from './stats.js';
 export * from './cards.js';
+export * from './manifest.js';
 export * from './collect.js';
 export { plainText } from './words.js';

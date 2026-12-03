@@ -5,7 +5,14 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
-import { buildCards, namesOthers, type CardKind, type WrapStats } from '@b-oss/b-wrap26-core';
+import {
+  buildCards,
+  namesOthers,
+  type LinkArea,
+  type Manifest,
+  type RenderedCard,
+  type WrapStats,
+} from '@b-oss/b-wrap26-core';
 import { chromium, type Browser, type Page } from 'playwright-core';
 
 import { drawCard } from './cards.js';
@@ -19,32 +26,6 @@ export const TEMPLATE_VERSION = 1;
 const ORIGIN = 'http://cards.invalid';
 /** With more than this share of mosaic tiles missing, the cover is not worth keeping. */
 const MOST_TILES_LOST = 0.2;
-
-export interface LinkArea {
-  /** Fractions of the card's width and height. */
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  href: string;
-  label: string;
-}
-
-export interface RenderedCard {
-  file: string;
-  kind: CardKind;
-  title: string;
-  alt: string;
-  namesOthers: boolean;
-  links: LinkArea[];
-}
-
-export interface Manifest {
-  templateVersion: number;
-  width: number;
-  height: number;
-  cards: RenderedCard[];
-}
 
 export class MissingPhotoError extends Error {
   constructor(

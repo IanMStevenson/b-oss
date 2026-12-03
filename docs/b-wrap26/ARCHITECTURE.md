@@ -8,7 +8,7 @@ Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087
 - A web app of its own at `wrap26.b-oss.dev` (the `b-oss.dev` zone is on Cloudflare), linked from the b-oss website. Package name `b-wrap26`.
 - **Worker**: web pages, API, serving stored files.
 - **Workflow**: one instance per wrap; retries, sleeps and resumes.
-- **Render queue**: caps how many containers run at once.
+- **Render queue**: caps how many containers run at once (a drawing slot each wrap claims in D1, waiting while none is free).
 - **Container**: draws cards and encodes video.
 - **D1**: small records. **R2**: files, private, served only through the Worker.
 
@@ -19,7 +19,7 @@ Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087
 | `GET /auth/login`                               | none           | Sets a fresh `state` and redirects to Blipfoto to ask for read-only access                                                              |
 | `GET /auth/callback`                            | `state`        | Checks `state`, exchanges the code for a token, confirms it was issued to this app, reads username and privacy, sets an HttpOnly cookie |
 | `GET /api/consent`                              | cookie         | Current unread comment total, for the page shown before a wrap                                                                          |
-| `DELETE /api/session`                           | cookie         | Sign out; revokes any token still held                                                                                                  |
+| `DELETE /api/session`                           | cookie         | Sign out; revokes a token not yet consented to (a wrap being made keeps its own)                                                        |
 | `GET /api/wrap`                                 | cookie         | State, progress, queue position and estimate, card list                                                                                 |
 | `POST /api/wrap`                                | cookie         | Queue a wrap (once a day); starts the Workflow                                                                                          |
 | `POST /api/wrap/cancel`                         | cookie         | Stop a running wrap, delete what was read, revoke the token                                                                             |

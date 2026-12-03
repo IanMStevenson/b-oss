@@ -85,6 +85,7 @@ describe('typecheckSteps', () => {
       ['-p', 'packages/b-mobile/tsconfig.node.json', '--noEmit'],
       ['-p', 'packages/b-push', '--noEmit'],
       ['-p', 'packages/b-status', '--noEmit'],
+      ['-p', 'packages/b-wrap26', '--noEmit'],
     ]);
   });
 

@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Copyright (C) 2026 Ian Stevenson
+
+# b-wrap26. For now this only runs locally (`wrangler dev --local`, see README.md): nothing here
+# is deployed, and the Cloudflare resources do not exist yet.
+
+name = "b-wrap26"
+main = "src/index.ts"
+compatibility_date = "2026-08-04"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "b-wrap26"
+database_id = "local"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "b-wrap26"
+
+[[workflows]]
+name = "b-wrap26-wrap"
+binding = "WRAP"
+class_name = "WrapWorkflow"
+
+# Sweep tokens and expire.
+[triggers]
+crons = ["*/15 * * * *"]
+
+[vars]
+# The most renders at once, and the most finished wraps in a calendar month.
+MAX_RENDERS = "2"
+MONTHLY_CAP = "150"
+
+[observability]
+enabled = true
