@@ -24,6 +24,14 @@ Items marked **planned** are not in place until the PR named beside them has mer
 - **Workflows:** every third-party action is pinned to a commit SHA (with the version in a comment), and
   Dependabot updates the pins monthly (`github-actions` ecosystem in `.github/dependabot.yml`). Every workflow
   sets explicit `permissions:`, read-only unless it needs more.
+- **`pull_request_target`:** GitHub blocks this event in public repositories unless an Actions policy allows it
+  ([GitHub's docs](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target)).
+  The repository policy `allow-cla` (Settings, Actions, Policies) allows `pull_request_target` and
+  `issue_comment` for `.github/workflows/cla.yml` only, with no actor rule. Without it the CLA check ends in
+  `startup_failure` ([b-oss#1095](https://github.com/IanMStevenson/b-oss/issues/1095)). Such a workflow runs
+  with a write token, so it must never check out or run pull request code.
+- **CLA signatures** are committed by the CLA workflow to `signatures/cla.json` on the `cla-signatures` branch.
+  That branch must stay unprotected, because the action pushes to it directly.
 - Store publication (Play, Microsoft Store, Chrome Web Store) is always a manual upload. CI only builds.
 
 ## 2. Environments
