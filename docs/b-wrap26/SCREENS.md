@@ -1,10 +1,11 @@
-# b-wrapped — screens
+# b-wrap26 — screens
 
 Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Nothing here is built.
 How it works underneath is in [ARCHITECTURE.md](ARCHITECTURE.md). Wording in quotes is draft copy.
 
 ## Rules for every page
 
+- The service is **b-wrap26**, a web app of its own at `wrap26.b-oss.dev`, linked from [b-oss.dev](https://b-oss.dev).
 - Unofficial service: every page says it is not run by or endorsed by Blipfoto, and links to **About and privacy**.
 - One web app for phones and desktops. Cards are 9:16 images drawn on the server and scaled to fit.
 - Signed-in pages need a Blipfoto sign-in. The only page about someone's journal that works without one is a shared page.
@@ -15,11 +16,11 @@ How it works underneath is in [ARCHITECTURE.md](ARCHITECTURE.md). Wording in quo
 
 ```
 1 Welcome → 2 Blipfoto sign-in → 3 Returning
-                                   ├─ no wrap yet → 4 Before we start → 5 Making it → 7 Your wrap
-                                   └─ has a wrap ──────────────────────────────────→ 7 Your wrap
-7 Your wrap → 8 Download images · 9 Video · 10 Create link → 11 Manage link · 12 Delete
-Visitor with a link → 13 Shared page, or 14 Link not available
-Any time: 6 Problem · 15 About and privacy · 16 Closed
+                                   ├─ no wrap yet → 4 Before we start → 5 Making it → 7 Your wrap is ready
+                                   └─ has a wrap ──────────────────────────────────→ 7 Your wrap is ready
+7 Your wrap is ready → 8 View · 9 Download images · 10 Video · 11 Create link → 12 Manage link · 13 Delete
+Visitor with a link → 14 Shared page, or 15 Link not available
+Any time: 6 Problem · 16 About and privacy · 17 Closed
 ```
 
 ## 1. Welcome
@@ -41,7 +42,7 @@ Blipfoto's own page, asking for read-only access. We design nothing here.
 - A spinner and "Signing you in".
 - **Declined:** "You didn't give access, so nothing was read." → Welcome.
 - **Failed or stale request:** "Sign-in didn't complete." Button: **Try again**.
-- **Has a wrap:** the new token is revoked at once → Your wrap. Except when signing in through **Make it again**, which keeps it → Before we start.
+- **Has a wrap:** the new token is revoked at once → Your wrap is ready. Except when signing in through **Make it again**, which keeps it → Before we start.
 - **No wrap:** → Before we start.
 
 ## 4. Before we start
@@ -63,7 +64,7 @@ Blipfoto's own page, asking for read-only access. We design nothing here.
 - When waiting for drawing capacity: "{n} wraps ahead of yours."
 - When paused on the request limit: "Pausing for Blipfoto's request limit. Resuming in about {m} minutes."
 - Button: **Cancel** (confirm; deletes what was read and revokes the token).
-- Finishes by moving to Your wrap.
+- Finishes by moving to Your wrap is ready.
 
 ## 6. Problems
 
@@ -81,16 +82,33 @@ While a pause or retry is still running, the member stays on **Making it**.
 
 A wrap that fails or is cancelled does not use up the day's wrap; there is a limit of three starts a day.
 
-## 7. Your wrap
+## 7. Your wrap is ready
 
-**Purpose:** private viewing, and the hub for everything else.
+**Purpose:** choose what to do with it. The landing page for any member who has a wrap.
+
+- "Your 2026 is wrapped", the cover card, and "Made on {date}. Figures are as they were then."
+- Four choices, each with an idea of what it is good for:
+
+| Choice                      | Goes to                                     | Suggested use                                                                                                  |
+| --------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| **Look through your cards** | 8 View                                      | "Enjoy it yourself first. Nothing is shared."                                                                  |
+| **Share a web link**        | 11 Create link, or 12 Manage link once made | "Send to friends and family by message or e-mail, or post it on Facebook. They can tap through to your blips." |
+| **Make a video**            | 10 Video                                    | "For Instagram Reels, TikTok or a WhatsApp status. Add music in the app you post from."                        |
+| **Download the images**     | 9 Download images                           | "For Instagram or Facebook stories, or to keep or print your favourites."                                      |
+
+- Each choice shows its state: "Link is on", "Video ready".
+- "Not sure? Look through your cards first. You can come back here at any time."
+- Smaller actions: **Make it again** · **Delete my wrap** · **Sign out**.
+- **Make it again:** once a day. Needs a fresh Blipfoto sign-in and goes through Before we start. The current wrap stays until the new one is ready. A live link then shows the new cards, with the same selection.
+
+## 8. View
+
+**Purpose:** private viewing.
 
 - Card viewer: one card at a time, progress bars, swipe, tap or arrow keys.
 - Linked areas on cards: a photo opens its blip, a member's name opens their journal, each cover thumbnail opens its blip. A tap elsewhere moves on. Links open in a new tab.
 - Each card has a text description for screen readers.
-- Actions: **Share a link** (or **Manage your link**) · **Download images** · **Video** · **Make it again** · **Delete my wrap**.
-- "Made on {date}. Figures are as they were then."
-- **Make it again:** once a day. Needs a fresh Blipfoto sign-in and goes through Before we start. The current wrap stays until the new one is ready. A live link then shows the new cards, with the same selection.
+- **Back** to Your wrap is ready; **Download this card**.
 
 ### Cards
 
@@ -114,26 +132,27 @@ Cards without enough data are left out.
 | Blip of the year                            | always                                                | no                  | the blip            |
 | Top blips                                   | always                                                | no                  | the blips           |
 
-## Choosing cards (used by 8, 9 and 10)
+## Choosing cards (used by 9, 10 and 11)
 
 A grid of small cards with ticks. **Select all** / **Clear**. Cards that name other members carry a label and start **unticked** when the result is for sharing (video and link); for downloads everything starts ticked.
 
-## 8. Download images
+## 9. Download images
 
 - Card chooser.
 - **Download** (one zip, 1080×1920 images).
 - **Share** where the device can hand files to other apps; hidden otherwise.
-- "To save a single card, open it and use Download this card."
+- "To save a single card, open it in View and use Download this card."
 
-## 9. Video
+## 10. Video
 
+- Made only when asked for.
 - **None yet:** card chooser, estimated length (about 3 seconds a card), **Make video**. "The video has no sound. You can add music in the app you post it to."
 - **Making:** "Making your video, usually a minute or two. You can close this page."
 - **Ready:** player, **Download**, **Share** (where supported), **Choose different cards**.
 - **Failed:** message and **Try again**.
 - One video is kept per wrap; making another replaces it.
 
-## 10. Create link
+## 11. Create link
 
 - Card chooser, plus "Include my video" when there is one, with a note if its cards include any that are unticked here.
 - Privacy warning, always: "Anyone with this link can see the cards you've chosen, including your photos, blip titles and figures, without signing in. They can pass the link on. You can turn it off at any time, but copies people have saved stay with them."
@@ -141,7 +160,7 @@ A grid of small cards with ticks. **Select all** / **Clear**. Cards that name ot
 - Added for protected journals: "Your journal is protected. Anyone with this link will see these cards and photos without being your follower."
 - Tick box: "I understand who can see this." **Create link** stays disabled until ticked.
 
-## 11. Manage link
+## 12. Manage link
 
 - The link, **Copy**, **Share** (where supported), **Open**.
 - Which cards it shows, and **Change** (same address; the warning and tick box appear again).
@@ -149,11 +168,11 @@ A grid of small cards with ticks. **Select all** / **Clear**. Cards that name ot
 - "This link stops working on 31 March 2027."
 - Reached only after Blipfoto sign-in, so only the journal's owner can change or revoke a link.
 
-## 12. Delete my wrap
+## 13. Delete my wrap
 
 Confirmation: "This deletes your cards, video and link. It can't be undone. We keep only a record of when you last made a wrap, so you can make a new one a day after that." **Delete** · **Keep**. Then Welcome, signed out.
 
-## 13. Shared page
+## 14. Shared page
 
 **Who:** anyone with the link. No sign-in.
 
@@ -163,17 +182,17 @@ Confirmation: "This deletes your cards, video and link. It can't be undone. We k
 - Link previews show the title and the cover card (or the first chosen card).
 - Asks search engines not to list it.
 
-## 14. Link not available
+## 15. Link not available
 
 "This wrap isn't available. The owner may have turned the link off, or it has expired." **Make your own.** The same page for every reason.
 
-## 15. About and privacy
+## 16. About and privacy
 
 Who runs it and that it is unofficial; what is read; what is stored and for how long, including the usage record kept after deletion; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete; how to get in touch; the open-source code.
 
-## 16. Closed
+## 17. Closed
 
-After the end date, every address shows: "b-wrapped has closed. Stored wraps have been deleted."
+After the end date, every address shows: "b-wrap26 has closed. Stored wraps have been deleted."
 
 ## Not in the first version
 
@@ -181,7 +200,5 @@ E-mail when a wrap is ready; year-on-year comparison; places and tags cards; pos
 
 ## Open questions
 
-1. The public name and web address.
-2. Whether the video is made only on request (assumed above).
-3. How long a sign-in lasts on this site (suggested: 7 days).
-4. Whether "once a day" is the right limit for making it again.
+1. How long a sign-in lasts on this site (suggested: 7 days).
+2. Whether "once a day" is the right limit for making it again.

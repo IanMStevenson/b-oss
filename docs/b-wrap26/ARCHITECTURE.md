@@ -1,9 +1,10 @@
-# b-wrapped — architecture
+# b-wrap26 — architecture
 
 Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Nothing here is built. Screens are in [SCREENS.md](SCREENS.md).
 
 ## Parts
 
+- A web app of its own at `wrap26.b-oss.dev` (the `b-oss.dev` zone is on Cloudflare), linked from the b-oss website. Package name `b-wrap26`.
 - **Worker**: web pages, API, serving stored files.
 - **Workflow**: one instance per wrap; retries, sleeps and resumes.
 - **Render queue**: caps how many containers run at once.
