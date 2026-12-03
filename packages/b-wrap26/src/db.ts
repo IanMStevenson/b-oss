@@ -36,6 +36,7 @@ export interface JobRow {
   blips_read: number;
   blips_total: number;
   resume_at: number | null;
+  resume_why: 'limit' | 'unreachable' | null;
   error: JobError | null;
   created_at: number;
   updated_at: number;
@@ -124,7 +125,7 @@ export const createJob = (
   );
 
 export type JobChange = Partial<
-  Pick<JobRow, 'state' | 'blips_read' | 'blips_total' | 'resume_at' | 'error'>
+  Pick<JobRow, 'state' | 'blips_read' | 'blips_total' | 'resume_at' | 'resume_why' | 'error'>
 >;
 
 /** Changes a job only while it is still the same one: a cancelled or replaced job is left be. */

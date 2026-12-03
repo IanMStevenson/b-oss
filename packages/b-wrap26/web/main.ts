@@ -1,0 +1,220 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Ian Stevenson
+
+// Fetches where the member stands, shows the matching screen and acts on what they press.
+
+import { load, send, unreadTotal, type Loaded, type WrapStatus } from './api.js';
+import { header } from './chrome.js';
+import { canShareImages, saveCard, saveZip, shareCards } from './save.js';
+import { screenFor, type Screen } from './screen.js';
+import { render, type Local } from './views.js';
+
+const POLL_MS = 3000;
+
+const part = (id: string): HTMLElement => {
+  const found = document.getElementById(id);
+  if (!found) throw new Error(`Page lacks #${id}`);
+  return found;
+};
+
+let loaded: Loaded = { kind: 'signed-out' };
+let screen: Screen = { name: 'welcome', notice: null };
+const local: Local = {
+  card: 0,
+  chosen: new Set(),
+  unread: undefined,
+  recounted: false,
+  busy: null,
+  canShare: canShareImages(),
+  watched: false,
+};
+let shown = '';
+let timer: ReturnType<typeof setTimeout> | undefined;
+
+const status = (): WrapStatus | null => (loaded.kind === 'signed-in' ? loaded.status : null);
+
+function draw(): void {
+  screen = screenFor(loaded, location.hash, location.search);
+  const { bar, drawer } = header(screen);
+  const body = render(screen, local, Date.now());
+  document.body.classList.toggle('viewing', screen.name === 'view');
+  // Redrawn only on a change, so that a poll does not disturb focus or reload images.
+  const next = `${bar}\n${drawer}\n${body}`;
+  if (next === shown) return;
+  shown = next;
+  part('bar').innerHTML = bar;
+  part('drawer').innerHTML = drawer;
+  part('main').innerHTML = body;
+}
+
+/** Things to do on arriving at a screen. */
+function arrive(previous: Screen['name']): void {
+  if (screen.name === previous) return;
+  if (screen.name === 'making') local.watched = true;
+  window.scrollTo(0, 0);
+  if (screen.name === 'view') local.card = 0;
+  if (screen.name === 'download') {
+    local.chosen = new Set(status()?.wrap?.cards.map((_, i) => i + 1));
+    draw();
+  }
+  if (screen.name === 'before' && screen.status.consentPending && !screen.status.refusal) {
+    local.unread = undefined;
+    local.recounted = false;
+    draw();
+    void unreadTotal().then((n) => {
+      local.unread = n;
+      draw();
+    });
+  }
+}
+
+function update(): void {
+  const previous = screen.name;
+  draw();
+  arrive(previous);
+  clearTimeout(timer);
+  const job = status()?.job;
+  if (job && job.state !== 'failed') timer = setTimeout(() => void refresh(), POLL_MS);
+}
+
+async function refresh(): Promise<void> {
+  const next = await load();
+  // A poll that fails changes nothing; the next one may not.
+  if (!(next.kind === 'offline' && loaded.kind === 'signed-in')) loaded = next;
+  update();
+}
+
+async function working(message: string, work: () => Promise<void>): Promise<void> {
+  local.busy = message;
+  draw();
+  try {
+    await work();
+    local.busy = null;
+  } catch (error) {
+    // Closing the share sheet is not a failure.
+    local.busy =
+      error instanceof Error && error.name === 'AbortError' ? null : "That didn't work. Try again.";
+  }
+  draw();
+}
+
+function goTo(hash: string): void {
+  history.replaceState(null, '', `/${hash}`);
+}
+
+async function leave(method: 'POST' | 'DELETE', path: string, hash: string): Promise<void> {
+  if (!(await send(method, path))) window.alert("That didn't work. Try again.");
+  else goTo(hash);
+  await refresh();
+}
+
+async function start(): Promise<void> {
+  const now = await unreadTotal();
+  if (now !== local.unread) {
+    local.unread = now;
+    local.recounted = true;
+    draw();
+    return;
+  }
+  local.busy = 'Starting…';
+  draw();
+  await leave('POST', '/api/wrap', '');
+  local.busy = null;
+  update();
+}
+
+const chosen = (): number[] => [...local.chosen].sort((a, b) => a - b);
+
+function step(by: number): void {
+  const last = (status()?.wrap?.cards.length ?? 1) - 1;
+  local.card = Math.max(0, Math.min(last, local.card + by));
+  draw();
+}
+
+function act(name: string, arg: string): void {
+  const mine = status();
+  switch (name) {
+    case 'reload':
+      void refresh();
+      break;
+    case 'start':
+      void start();
+      break;
+    case 'sign-out':
+      void leave('DELETE', '/api/session', '');
+      break;
+    case 'cancel-wrap':
+      if (window.confirm('Cancel this wrap? What was read is deleted.')) {
+        void leave('POST', '/api/wrap/cancel', '');
+      }
+      break;
+    case 'dismiss':
+      void leave('POST', '/api/wrap/cancel', '#ready');
+      break;
+    case 'delete':
+      void leave('DELETE', '/api/wrap', '');
+      break;
+    case 'again':
+      if (
+        window.confirm(
+          "Make it again? Once a day. You'll sign in with Blipfoto again, and your current wrap stays until the new one is ready.",
+        )
+      ) {
+        location.assign('/auth/login?again=1');
+      }
+      break;
+    case 'step':
+      step(Number(arg));
+      break;
+    case 'pick':
+      if (!local.chosen.delete(Number(arg))) local.chosen.add(Number(arg));
+      draw();
+      break;
+    case 'all':
+      local.chosen = new Set(mine?.wrap?.cards.map((_, i) => i + 1));
+      draw();
+      break;
+    case 'none':
+      local.chosen = new Set();
+      draw();
+      break;
+    case 'save-card':
+      if (mine)
+        void saveCard(mine, Number(arg)).catch(() => window.alert("That didn't work. Try again."));
+      break;
+    case 'zip':
+      if (mine) void working('Gathering your cards…', () => saveZip(mine, chosen()));
+      break;
+    case 'share':
+      if (mine) void working('Gathering your cards…', () => shareCards(mine, chosen()));
+      break;
+  }
+}
+
+document.addEventListener('click', (event) => {
+  const target = event.target instanceof Element ? event.target : null;
+  const pressed = target?.closest<HTMLElement>('[data-act]');
+  const menu = pressed?.dataset['act'] === 'menu';
+  document.body.classList.toggle('menu', menu);
+  if (pressed && !menu) act(pressed.dataset['act'] ?? '', pressed.dataset['arg'] ?? '');
+});
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape') document.body.classList.remove('menu');
+  if (screen.name === 'view' && event.key === 'ArrowRight') step(1);
+  if (screen.name === 'view' && event.key === 'ArrowLeft') step(-1);
+});
+
+let touched: number | null = null;
+document.addEventListener('touchstart', (e) => (touched = e.touches[0]?.clientX ?? null), {
+  passive: true,
+});
+document.addEventListener('touchend', (e) => {
+  const moved = (e.changedTouches[0]?.clientX ?? 0) - (touched ?? 0);
+  if (screen.name !== 'view' || touched === null || Math.abs(moved) < 50) return;
+  e.preventDefault();
+  step(moved < 0 ? 1 : -1);
+});
+
+window.addEventListener('hashchange', update);
+void refresh();

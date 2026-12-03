@@ -16,6 +16,7 @@ client_id=$(sed -nE 's/^VITE_BLIPFOTO_CLIENT_ID="?([^"[:space:]]+).*/\1/p' "$roo
 
 cd "$root"
 for p in b-api b-api-web b-wrap26-core; do npm run build -w "@b-oss/$p" >/dev/null; done
+npm run build:web -w @b-oss/b-wrap26 >/dev/null
 
 args=(--rm -d --name b-wrap26-renderer --network host -e NODE_USE_ENV_PROXY=1)
 for v in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY no_proxy NO_PROXY; do

@@ -25,6 +25,8 @@ CREATE TABLE IF NOT EXISTS jobs (
   blips_read INTEGER NOT NULL DEFAULT 0,
   blips_total INTEGER NOT NULL DEFAULT 0,
   resume_at INTEGER,
+  -- Why it is waiting until then: 'limit' or 'unreachable'.
+  resume_why TEXT,
   error TEXT,
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL

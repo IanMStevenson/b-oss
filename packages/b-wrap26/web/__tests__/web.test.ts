@@ -1,0 +1,143 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Ian Stevenson
+
+import { describe, expect, it } from 'vitest';
+
+import type { Loaded, WrapStatus } from '../api.js';
+import { header } from '../chrome.js';
+import { screenFor } from '../screen.js';
+import { render, type Local } from '../views.js';
+import { crc32, zip } from '../zip.js';
+
+const card = {
+  file: '01.jpg',
+  kind: 'cover' as const,
+  title: 'Cover',
+  alt: 'The "cover"',
+  namesOthers: false,
+  links: [{ x: 0.1, y: 0.2, w: 0.3, h: 0.4, href: 'https://x.test/?a="b"', label: '<i>' }],
+};
+
+const base: WrapStatus = {
+  username: '<owner>',
+  protected: false,
+  consentPending: false,
+  refusal: null,
+  wrap: null,
+  job: null,
+};
+const wrap = { id: 'w1', madeAt: Date.parse('2026-12-03T10:00:00Z'), cards: [card, card] };
+const job = {
+  state: 'reading' as const,
+  read: 50,
+  total: 300,
+  resumeAt: null,
+  resumeWhy: null,
+  error: null,
+  ahead: 0,
+};
+
+const local = (over: Partial<Local> = {}): Local => ({
+  card: 0,
+  chosen: new Set([1]),
+  unread: 3,
+  recounted: false,
+  busy: null,
+  canShare: false,
+  watched: false,
+  ...over,
+});
+
+const signedIn = (over: Partial<WrapStatus>): Loaded => ({
+  kind: 'signed-in',
+  status: { ...base, ...over },
+});
+
+const name = (loaded: Loaded, hash = '', query = '') => screenFor(loaded, hash, query).name;
+
+const page = (loaded: Loaded, hash = '', over: Partial<Local> = {}) =>
+  render(screenFor(loaded, hash, ''), local(over), 0);
+
+describe('screenFor', () => {
+  it('lands each kind of visitor where the design says', () => {
+    expect(name({ kind: 'signed-out' })).toBe('welcome');
+    expect(name({ kind: 'signed-out' }, '', '?signin=unconfirmed')).toBe('unconfirmed');
+    expect(name({ kind: 'closed' }, '#about')).toBe('closed');
+    expect(name(signedIn({ consentPending: true }))).toBe('before');
+    expect(name(signedIn({}))).toBe('before');
+    expect(name(signedIn({ job }))).toBe('making');
+    expect(name(signedIn({ job: { ...job, state: 'failed' } }))).toBe('problem');
+    expect(name(signedIn({ wrap }))).toBe('ready');
+    expect(name(signedIn({ wrap, job }))).toBe('making');
+    expect(name(signedIn({ wrap, consentPending: true }))).toBe('before');
+  });
+
+  it('opens the owner screens only when there is a wrap', () => {
+    expect(name(signedIn({ wrap }), '#view')).toBe('view');
+    expect(name(signedIn({ wrap, job }), '#ready')).toBe('ready');
+    expect(name(signedIn({}), '#view')).toBe('before');
+    expect(name({ kind: 'signed-out' }, '#delete')).toBe('welcome');
+  });
+});
+
+describe('render', () => {
+  it('warns about unread comments before anything is read', () => {
+    const html = page(signedIn({ consentPending: true, protected: true }));
+    expect(html).toContain('You currently have 3 unread comments');
+    expect(html).toContain('will be marked as read');
+    expect(html).toContain('Your journal is protected');
+    expect(page(signedIn({ consentPending: true }), '', { unread: 0 })).not.toContain('currently');
+  });
+
+  it('will not continue before the count is in, or past a limit', () => {
+    expect(page(signedIn({ consentPending: true }), '', { unread: undefined })).toMatch(
+      /data-act="start" disabled/,
+    );
+    const refused = page(signedIn({ consentPending: true, refusal: { refused: 'monthly-cap' } }));
+    expect(refused).not.toContain('data-act="start"');
+  });
+
+  it('says why it is waiting', () => {
+    const waiting = { ...job, resumeAt: 9 * 60_000 };
+    expect(page(signedIn({ job: { ...waiting, resumeWhy: 'limit' } }))).toContain(
+      'request limit. Resuming in about 9 minutes',
+    );
+    expect(page(signedIn({ job: { ...waiting, resumeWhy: 'unreachable' } }))).toContain(
+      "can't reach Blipfoto",
+    );
+  });
+
+  it('never lets a name or label become markup', () => {
+    const status = signedIn({ wrap, consentPending: true });
+    for (const html of [page(status), page(signedIn({ wrap }), '#view')]) {
+      expect(html).not.toContain('<owner>');
+      expect(html).not.toContain('<i>');
+    }
+    expect(header(screenFor(signedIn({ wrap }), '', '')).drawer).toContain('&lt;owner&gt;');
+  });
+
+  it('lays the linked areas over the card', () => {
+    expect(page(signedIn({ wrap }), '#view')).toContain('left:10.00%;top:20.00%;width:30.00%');
+  });
+
+  it('offers sharing only where the device can', () => {
+    expect(page(signedIn({ wrap }), '#download')).not.toContain('data-act="share"');
+    expect(page(signedIn({ wrap }), '#download', { canShare: true })).toContain('data-act="share"');
+  });
+});
+
+describe('zip', () => {
+  it('computes the standard checksum', () => {
+    expect(crc32(new TextEncoder().encode('123456789'))).toBe(0xcbf43926);
+  });
+
+  it('stores each file with a directory entry', () => {
+    const parts = zip([{ name: 'a.jpg', data: new Uint8Array([1, 2, 3]) }]);
+    const bytes = new Uint8Array(parts.flatMap((part) => [...part]));
+    const view = new DataView(bytes.buffer);
+    expect(view.getUint32(0, true)).toBe(0x04034b50);
+    expect(view.getUint32(bytes.length - 22, true)).toBe(0x06054b50);
+    // Where the directory starts: after one local header, its name and its data.
+    expect(view.getUint32(bytes.length - 6, true)).toBe(30 + 5 + 3);
+  });
+});

@@ -86,6 +86,7 @@ describe('typecheckSteps', () => {
       ['-p', 'packages/b-push', '--noEmit'],
       ['-p', 'packages/b-status', '--noEmit'],
       ['-p', 'packages/b-wrap26', '--noEmit'],
+      ['-p', 'packages/b-wrap26/web', '--noEmit'],
     ]);
   });
 

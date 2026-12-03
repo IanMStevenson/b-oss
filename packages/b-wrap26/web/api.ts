@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Ian Stevenson
+
+// The Worker's answers, as the pages see them (src/routes.ts).
+
+import type { RenderedCard } from '@b-oss/b-wrap26-core';
+
+export interface WrapStatus {
+  username: string;
+  protected: boolean;
+  /** Signed in and not yet agreed: the token is waiting. */
+  consentPending: boolean;
+  refusal:
+    | { refused: 'made-today' | 'too-many-starts'; again: number }
+    | { refused: 'monthly-cap' }
+    | null;
+  wrap: { id: string; madeAt: number; cards: RenderedCard[] } | null;
+  job: {
+    state: 'waiting' | 'reading' | 'people' | 'queued' | 'drawing' | 'failed';
+    read: number;
+    total: number;
+    resumeAt: number | null;
+    resumeWhy: 'limit' | 'unreachable' | null;
+    error: 'no-blips' | 'unreachable' | 'access-ended' | 'internal' | null;
+    ahead: number;
+  } | null;
+}
+
+export type Loaded =
+  | { kind: 'signed-in'; status: WrapStatus }
+  | { kind: 'signed-out' }
+  | { kind: 'closed' }
+  | { kind: 'offline' };
+
+export async function load(): Promise<Loaded> {
+  try {
+    const response = await fetch('/api/wrap');
+    if (response.status === 401) return { kind: 'signed-out' };
+    if (response.status === 410) return { kind: 'closed' };
+    if (!response.ok) return { kind: 'offline' };
+    return { kind: 'signed-in', status: (await response.json()) as WrapStatus };
+  } catch {
+    return { kind: 'offline' };
+  }
+}
+
+/** The current unread comment total, or null when it cannot be had. */
+export async function unreadTotal(): Promise<number | null> {
+  try {
+    const response = await fetch('/api/consent');
+    if (!response.ok) return null;
+    return ((await response.json()) as { unread: number }).unread;
+  } catch {
+    return null;
+  }
+}
+
+export async function send(method: 'POST' | 'DELETE', path: string): Promise<boolean> {
+  try {
+    return (await fetch(path, { method })).ok;
+  } catch {
+    return false;
+  }
+}
+
+export const cardUrl = (wrapId: string, number: number): string =>
+  `/api/wrap/cards/${number}?wrap=${encodeURIComponent(wrapId)}`;

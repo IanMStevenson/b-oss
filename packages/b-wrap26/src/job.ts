@@ -134,11 +134,12 @@ async function attempt<T>(run: Run, name: string, work: (job: JobRow) => Promise
       backoff = Math.min(MOST_BACKOFF, backoff * 2);
       if (lost > GIVE_UP_SECONDS) throw new Stop('unreachable');
     }
+    const why = outcome.kind === 'wait' ? 'limit' : 'unreachable';
     await run.steps.run(`${name}-${i}-pause`, () =>
       updateJob(
         run.ctx.db,
         run.jobId,
-        { resume_at: run.ctx.now() + seconds * 1000 },
+        { resume_at: run.ctx.now() + seconds * 1000, resume_why: why },
         run.ctx.now(),
       ).then(() => null),
     );

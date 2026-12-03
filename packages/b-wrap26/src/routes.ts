@@ -53,6 +53,7 @@ async function status(ctx: Context, session: Session): Promise<Response> {
           read: job.blips_read,
           total: job.blips_total,
           resumeAt: job.resume_at,
+          resumeWhy: job.resume_why,
           error: job.error,
           ahead: job.state === 'queued' ? await queuedAhead(ctx.db, job) : 0,
         }
@@ -106,7 +107,12 @@ async function card(ctx: Context, session: Session, number: number): Promise<Res
   const image = found ? await ctx.files.get(`${prefix}${found.file}`) : null;
   if (!image) return error(404, 'not-found');
   return new Response(image, {
-    headers: { ...SECURITY, 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, no-store' },
+    // The pages ask with the wrap's id in the address, so a new wrap is a new address.
+    headers: {
+      ...SECURITY,
+      'Content-Type': 'image/jpeg',
+      'Cache-Control': 'private, max-age=3600',
+    },
   });
 }
 
