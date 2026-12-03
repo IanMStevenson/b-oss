@@ -22,21 +22,21 @@ const { values: o } = parseArgs({
 });
 mkdirSync(o.out, { recursive: true });
 
-// Sizes in dp, from Google's adaptive app quality guidelines and Play's foldable screenshot guide.
-// The emulator's software renderer caps a display at 1920 px on either axis (the screen grab comes
-// back at most 1920 wide or tall), so the density is lowered where needed to keep the dp size right.
-// Screenshots for Play's pixel sizes are scaled from these.
-const MAX_PX = 1920;
+// Display sizes in px at 420 dpi: the sizes Play's foldable screenshot guide names, so a screenshot at
+// each is exactly what Play Console asks for (folded 600x960 dp, unfolded 1:1 802x802 dp, 4:3 1024x768 dp).
+// The AVD's own screen must be at least as large as the biggest (emu.sh setup with AVD_LCD=2688x2016):
+// on a phone-sized AVD the emulator caps a resized display at about 1920 px.
 const SIZES = {
-  phone: [412, 915],
-  'folded-10x16': [600, 960],
-  'unfolded-1x1': [802, 802],
-  'unfolded-4x3': [1024, 768],
+  phone: [1080, 2400],
+  'folded-10x16': [1260, 2016],
+  'unfolded-1x1': [2106, 2106],
+  'unfolded-4x3': [2688, 2016],
 };
-/** The display (px) and density for a dp size, at 420 dpi or lower if the cap needs it. */
-function display([wdp, hdp]) {
-  const dpi = Math.min(420, Math.floor((MAX_PX * 160) / Math.max(wdp, hdp)));
-  return { dpi, w: Math.round((wdp * dpi) / 160), h: Math.round((hdp * dpi) / 160) };
+const DPI = 420;
+const toDp = (px) => (px * 160) / DPI;
+/** The display (px) and density for a size. */
+function display([w, h]) {
+  return { dpi: DPI, w, h };
 }
 
 const results = [];
@@ -147,7 +147,7 @@ async function foldChecks() {
   ];
   for (const [name, size, rot] of steps) {
     setSize(size, rot);
-    const [W, H] = rot % 2 ? [size[1], size[0]] : size;
+    const [W, H] = (rot % 2 ? [size[1], size[0]] : size).map(toDp);
     // Poll for the viewport to reach the new width (up to 8 s) and report how long it took.
     const t0 = Date.now();
     let p;
@@ -164,11 +164,15 @@ async function foldChecks() {
       check(`${where}: page still reachable`, false, p.error);
       continue;
     }
-    check(`${where}: content fills the display width`, Math.abs(p.w - W) <= 2, `${p.w} dp of ${W}`);
+    check(
+      `${where}: content fills the display width`,
+      Math.abs(p.w - W) <= 2,
+      `${p.w} dp of ${Math.round(W)}`,
+    );
     check(
       `${where}: content fills the display height (less system bars)`,
       p.h >= H - 120 && p.h <= H + 2,
-      `${p.h} dp of ${H}`,
+      `${p.h} dp of ${Math.round(H)}`,
     );
     check(`${where}: page not reloaded (marker kept)`, p.marker === 'alive');
     check(`${where}: typed text kept`, p.typed === 'fold test', String(p.typed));
