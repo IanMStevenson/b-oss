@@ -1,0 +1,26 @@
+{
+  "name": "@b-oss/b-wrap26-render",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "b-wrap26's renderer: draws a wrap's cards in headless Chromium, records their linked areas and makes the video. Runs in a container.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "image": "scripts/build-image.sh"
+  },
+  "dependencies": {
+    "@b-oss/b-api-web": "*",
+    "@b-oss/b-wrap26-core": "*",
+    "@fontsource/anton": "5.3.0",
+    "@fontsource/inter": "5.3.0",
+    "playwright-core": "^1.65.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "vitest": "^5.1.2"
+  }
+}

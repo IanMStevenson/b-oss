@@ -68,6 +68,7 @@ describe('typecheckSteps', () => {
         'packages/b-api-web',
         'packages/b-notify-core',
         'packages/b-wrap26-core',
+        'packages/b-wrap26-render',
         'packages/backup-engine',
         'packages/b-ark-ui-components',
         'packages/b-ark-ui-electron',
