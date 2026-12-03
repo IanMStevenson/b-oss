@@ -24,5 +24,6 @@ jobs:
         with:
           path-to-signatures: 'signatures/cla.json'
           path-to-document: 'https://github.com/IanMStevenson/b-oss/blob/main/CLA.md'
-          branch: 'main'
+          # Must not require a pull request or checks: the action commits signatures straight to it (b-oss#1095).
+          branch: 'cla-signatures'
           allowlist: IanMStevenson,dependabot[bot],ims-dev-*-agent[bot]
