@@ -232,7 +232,9 @@ const checks = {
     }
     // blipfoto.com web links reach the app only when the user has opted in (activity-alias).
     L.stop();
-    L.clearData(); // the default (not opted in), whatever was left behind
+    // Reinstall to test the default: clearing data keeps an activity-alias that was enabled.
+    L.adb('uninstall', L.PKG);
+    L.adb('install', o.integ);
     L.launch();
     let c = await L.connect();
     await c.waitFor(`document.querySelector('ion-menu')`);
@@ -249,12 +251,13 @@ const checks = {
     await c.evaluate(
       `Capacitor.Plugins.Preferences.set({ key: 'b-mobile:device-prefs', value: JSON.stringify({ schema: 2, overrides: { openBlipfotoLinksInApp: true, seenFirstRunExplainer: true } }) })`,
     );
+    await L.sleep(2000); // let the preference reach disk before the app is killed
     await c.close();
     L.stop();
     L.launch();
     c = await L.connect();
     await c.waitFor(`document.querySelector('ion-menu')`);
-    await L.sleep(2000);
+    await L.sleep(5000); // a first run after reinstalling is slow
     check(
       'opting in enables the blipfoto.com link handler',
       /BlipfotoWebLinkAlias/.test(
