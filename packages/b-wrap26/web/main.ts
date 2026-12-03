@@ -25,6 +25,7 @@ const local: Local = {
   unread: undefined,
   recounted: false,
   busy: null,
+  failure: null,
   canShare: canShareImages(),
   watched: false,
 };
@@ -52,11 +53,12 @@ function arrive(previous: Screen['name']): void {
   if (screen.name === previous) return;
   if (screen.name === 'making') local.watched = true;
   window.scrollTo(0, 0);
+  local.failure = null;
   if (screen.name === 'view') local.card = 0;
-  if (screen.name === 'download') {
+  if (screen.name === 'download')
     local.chosen = new Set(status()?.wrap?.cards.map((_, i) => i + 1));
-    draw();
-  }
+  // What was just drawn may show what was left from last time.
+  draw();
   if (screen.name === 'before' && screen.status.consentPending && !screen.status.refusal) {
     local.unread = undefined;
     local.recounted = false;
@@ -85,17 +87,21 @@ async function refresh(): Promise<void> {
 }
 
 async function working(message: string, work: () => Promise<void>): Promise<void> {
+  if (local.busy) return;
   local.busy = message;
+  local.failure = null;
   draw();
   try {
     await work();
-    local.busy = null;
   } catch (error) {
     // Closing the share sheet is not a failure.
-    local.busy =
-      error instanceof Error && error.name === 'AbortError' ? null : "That didn't work. Try again.";
+    if (!(error instanceof Error && error.name === 'AbortError')) {
+      local.failure = "That didn't work. Try again.";
+    }
+  } finally {
+    local.busy = null;
+    draw();
   }
-  draw();
 }
 
 function goTo(hash: string): void {
@@ -108,20 +114,17 @@ async function leave(method: 'POST' | 'DELETE', path: string, hash: string): Pro
   await refresh();
 }
 
-async function start(): Promise<void> {
-  const now = await unreadTotal();
-  if (now !== local.unread) {
-    local.unread = now;
-    local.recounted = true;
-    draw();
-    return;
-  }
-  local.busy = 'Starting…';
-  draw();
-  await leave('POST', '/api/wrap', '');
-  local.busy = null;
-  update();
-}
+/** Continue on "Before we start": the unread total is checked again first. */
+const start = (): Promise<void> =>
+  working('Starting…', async () => {
+    const now = await unreadTotal();
+    if (now !== local.unread) {
+      local.unread = now;
+      local.recounted = true;
+      return;
+    }
+    await leave('POST', '/api/wrap', '');
+  }).then(update);
 
 const chosen = (): number[] => [...local.chosen].sort((a, b) => a - b);
 

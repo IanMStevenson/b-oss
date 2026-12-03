@@ -17,7 +17,10 @@ export interface Local {
   unread: number | null | undefined;
   /** The total changed between showing the page and pressing Continue. */
   recounted: boolean;
+  /** Work under way: buttons that would start more of it are disabled. */
   busy: string | null;
+  /** Why the last thing asked for did not happen. */
+  failure: string | null;
   canShare: boolean;
   /** A wrap has been seen being made on this visit, so its owner is not just coming back. */
   watched: boolean;
@@ -63,6 +66,11 @@ function refused(refusal: NonNullable<WrapStatus['refusal']>): string {
   return `That is enough tries for today: try again after ${when(refusal.again)}.`;
 }
 
+const progress = (local: Local): string => {
+  const said = local.busy ?? local.failure;
+  return said ? `<p role="status">${esc(said)}</p>` : '';
+};
+
 function before(status: WrapStatus, local: Local): string {
   const head = `<h1>Before we start</h1><p>Signed in as <b>${esc(status.username)}</b>.</p>`;
   const cancel = button('Cancel and sign out', 'sign-out');
@@ -74,16 +82,18 @@ function before(status: WrapStatus, local: Local): string {
   const count =
     local.unread === undefined
       ? '<p class="dim">Checking your unread comments…</p>'
-      : local.unread
-        ? `<p><b>You currently have ${local.unread} unread comments in total.</b> ${external('https://www.blipfoto.com/', 'Read my comments first')}</p>`
-        : '';
+      : local.unread === null
+        ? "<p><b>We couldn't check how many unread comments you have just now.</b></p>"
+        : local.unread > 0
+          ? `<p><b>You currently have ${local.unread} unread comments in total.</b> ${external('https://www.blipfoto.com/', 'Read my comments first')}</p>`
+          : '';
   const recounted = local.recounted
-    ? '<p><b>That number has changed since this page was shown. Press Continue again if you are happy.</b></p>'
+    ? '<p><b>This has changed since the page was shown. Press Continue again if you are happy.</b></p>'
     : '';
   return `${head}<h2>What we read</h2><p>Your 2026 blips, their figures, camera details and comments; your followers and who you follow.</p>
 <div class="box warn">${count}<p>Unread comments on your 2026 blips will be marked as read. Comments that arrive while this runs may be marked as read too.</p>${recounted}</div>
 ${status.protected ? '<div class="box">Your journal is protected. Your wrap is private unless you choose to share it.</div>' : ''}
-${local.busy ? `<p class="dim">${esc(local.busy)}</p>` : ''}${row(button('Continue', 'start', { style: 'go', disabled: local.unread === undefined || local.busy !== null }), cancel)}`;
+${progress(local)}${row(button('Continue', 'start', { style: 'go', disabled: local.unread === undefined || local.busy !== null }), cancel)}`;
 }
 
 function making(status: WrapStatus, now: number): string {
@@ -173,7 +183,7 @@ function view(status: WrapStatus, local: Local): string {
   return `${back}<div class="stage"><div class="bars">${bars}</div><img src="${cardUrl(wrap.id, at + 1)}" alt="${esc(card.alt)}">
 <button class="tap previous" data-act="step" data-arg="-1" aria-label="Previous card"></button><button class="tap next" data-act="step" data-arg="1" aria-label="Next card"></button>${linkAreas(card)}</div>
 <p class="dim centred">Card ${at + 1} of ${wrap.cards.length}: ${esc(card.title)}. Tap right for next, left for back.</p>
-${row(button('Download this card', 'save-card', { arg: String(at + 1) }))}`;
+${progress(local)}${row(button('Download this card', 'save-card', { arg: String(at + 1), disabled: local.busy !== null }))}`;
 }
 
 function download(status: WrapStatus, local: Local): string {
@@ -185,7 +195,7 @@ function download(status: WrapStatus, local: Local): string {
   });
   const none = local.chosen.size === 0 || local.busy !== null;
   return `${back}<h1>Download images</h1>${row(button('Select all', 'all'), button('Clear', 'none'))}<div class="grid">${cards.join('')}</div>
-<p class="dim">${local.chosen.size} of ${wrap.cards.length} cards chosen.</p>${local.busy ? `<p>${esc(local.busy)}</p>` : ''}
+<p class="dim">${local.chosen.size} of ${wrap.cards.length} cards chosen.</p>${progress(local)}
 ${row(button('Download (zip)', 'zip', { style: 'go', disabled: none }), local.canShare ? button('Share', 'share', { disabled: none }) : '')}
 <p class="dim">To save a single card, open it in View and use Download this card.</p>`;
 }

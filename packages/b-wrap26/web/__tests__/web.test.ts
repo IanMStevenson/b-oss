@@ -43,6 +43,7 @@ const local = (over: Partial<Local> = {}): Local => ({
   unread: 3,
   recounted: false,
   busy: null,
+  failure: null,
   canShare: false,
   watched: false,
   ...over,
@@ -95,6 +96,20 @@ describe('render', () => {
     );
     const refused = page(signedIn({ consentPending: true, refusal: { refused: 'monthly-cap' } }));
     expect(refused).not.toContain('data-act="start"');
+  });
+
+  it('says so when the unread count cannot be had', () => {
+    const html = page(signedIn({ consentPending: true }), '', { unread: null });
+    expect(html).toContain("couldn't check how many unread comments");
+    expect(html).toContain('will be marked as read');
+  });
+
+  it('leaves the buttons usable after a failure, and not during work', () => {
+    const failed = { failure: "That didn't work. Try again." };
+    expect(page(signedIn({ wrap }), '#download', failed)).not.toMatch(/data-act="zip" disabled/);
+    expect(page(signedIn({ wrap }), '#download', { busy: 'Gathering' })).toMatch(
+      /data-act="zip" disabled/,
+    );
   });
 
   it('says why it is waiting', () => {
