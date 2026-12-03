@@ -22,15 +22,22 @@ const { values: o } = parseArgs({
 });
 mkdirSync(o.out, { recursive: true });
 
-// px at 420 dpi (the AVD's density), the sizes Play's foldable screenshot guide uses, so a screenshot
-// at each is exactly the size Play Console asks for.
+// Sizes in dp, from Google's adaptive app quality guidelines and Play's foldable screenshot guide.
+// The emulator's software renderer caps a display at 1920 px on either axis (the screen grab comes
+// back at most 1920 wide or tall), so the density is lowered where needed to keep the dp size right.
+// Screenshots for Play's pixel sizes are scaled from these.
+const MAX_PX = 1920;
 const SIZES = {
-  phone: [1080, 2400],
-  'folded-10x16': [1260, 2016], // 600x960 dp
-  'unfolded-1x1': [2106, 2106], // 802x802 dp
-  'unfolded-4x3': [2688, 2016], // 1024x768 dp
+  phone: [412, 915],
+  'folded-10x16': [600, 960],
+  'unfolded-1x1': [802, 802],
+  'unfolded-4x3': [1024, 768],
 };
-const DENSITY = 420;
+/** The display (px) and density for a dp size, at 420 dpi or lower if the cap needs it. */
+function display([wdp, hdp]) {
+  const dpi = Math.min(420, Math.floor((MAX_PX * 160) / Math.max(wdp, hdp)));
+  return { dpi, w: Math.round((wdp * dpi) / 160), h: Math.round((hdp * dpi) / 160) };
+}
 
 const results = [];
 let current = null;
@@ -49,9 +56,10 @@ function screencap(file) {
   writeFileSync(file, png);
 }
 
-function setSize([w, h], rotation = 0) {
-  L.sh(`wm size ${w}x${h}`);
-  L.sh(`wm density ${DENSITY}`);
+function setSize(dp, rotation = 0) {
+  const d = display(dp);
+  L.sh(`wm size ${d.w}x${d.h}`);
+  L.sh(`wm density ${d.dpi}`);
   L.sh('settings put system accelerometer_rotation 0');
   L.sh(`settings put system user_rotation ${rotation}`);
 }
@@ -139,24 +147,28 @@ async function foldChecks() {
   ];
   for (const [name, size, rot] of steps) {
     setSize(size, rot);
-    await L.sleep(2500);
-    const p = await probe(c2).catch((e) => ({ error: e.message }));
     const [W, H] = rot % 2 ? [size[1], size[0]] : size;
+    // Poll for the viewport to reach the new width (up to 8 s) and report how long it took.
+    const t0 = Date.now();
+    let p;
+    do {
+      await L.sleep(500);
+      p = await probe(c2).catch((e) => ({ error: e.message }));
+    } while (!p.error && Math.abs(p.w - W) > 2 && Date.now() - t0 < 8000);
+    await L.sleep(1000);
+    p = await probe(c2).catch((e) => ({ error: e.message }));
+    console.log(`  ${name}: viewport settled after ~${Date.now() - t0 - 1000} ms`);
     const where = `${name}${rot ? ` (rot ${rot * 90})` : ''}`;
     check(`${where}: same process`, L.pid() === pid0, `${pid0} -> ${L.pid()}`);
     if (p.error) {
       check(`${where}: page still reachable`, false, p.error);
       continue;
     }
-    check(
-      `${where}: content fills the display width`,
-      Math.abs(p.w * p.dpr - W) <= 3,
-      `${Math.round(p.w * p.dpr)} px of ${W}`,
-    );
+    check(`${where}: content fills the display width`, Math.abs(p.w - W) <= 2, `${p.w} dp of ${W}`);
     check(
       `${where}: content fills the display height (less system bars)`,
-      p.h * p.dpr >= H - 400 && p.h * p.dpr <= H + 3,
-      `${Math.round(p.h * p.dpr)} px of ${H}`,
+      p.h >= H - 120 && p.h <= H + 2,
+      `${p.h} dp of ${H}`,
     );
     check(`${where}: page not reloaded (marker kept)`, p.marker === 'alive');
     check(`${where}: typed text kept`, p.typed === 'fold test', String(p.typed));

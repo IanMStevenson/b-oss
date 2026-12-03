@@ -90,9 +90,9 @@ cold boot about 75 s; first-time `setup` about 20 min through the proxy.
 `node foldable-checks.mjs [--apk <debug.apk>] --out <dir>` (b-oss#1070) puts the emulator through the display sizes
 Google Play's [adaptive app quality guidelines](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality)
 and [screenshot guide](https://developer.android.com/google/play/requirements/screenshots-android-cli) name (folded
-1260x2016, unfolded 1:1 2106x2106, unfolded 4:3 2688x2016, all at 420 dpi) with `wm size`, plus rotation. At each step
+600x960 dp, unfolded 1:1 802x802 dp, unfolded 4:3 1024x768 dp) with `wm size`, plus rotation. The emulator's software renderer caps a display at 1920 px on an axis, so the density is lowered where needed to keep the dp size right. At each step
 it checks the app is the same process and page (no restart), typed text and the screen are kept, and the content fills
-the display (no letterboxing). It restores the display size and rotation on exit. It does not pause other users of the
+the display (no letterboxing). The viewport takes up to about a second to settle after a size change, so it polls for it. Needs its own AVD and port if another session is using the emulator (`AVD=bmobile-fold EMU_PORT=5556 ./emu.sh setup`, then the same variables for `start` and the script): `emu.sh stop` kills every emulator of the same AVD name. It restores the display size and rotation on exit. It does not pause other users of the
 emulator: run it only when nothing else is using it.
 
 Limits: `wm size` gives the same configuration changes a fold produces but there is no hinge, so Jetpack WindowManager
