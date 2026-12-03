@@ -12,18 +12,20 @@ Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087
 
 ## Request-time interfaces (all quick; none does heavy work)
 
-| Route                                           | Auth           | Does                                                                                           |
-| ----------------------------------------------- | -------------- | ---------------------------------------------------------------------------------------------- |
-| `GET /auth/callback`                            | none           | Static page: reads the token from the address fragment, checks `state`, posts it               |
-| `POST /api/session`                             | Blipfoto token | Confirms the token was issued to this app, reads username and privacy, sets an HttpOnly cookie |
-| `DELETE /api/session`                           | cookie         | Sign out                                                                                       |
-| `GET /api/wrap`                                 | cookie         | State, progress, queue position and estimate, card list                                        |
-| `POST /api/wrap`                                | cookie         | Queue a wrap (once a day); starts the Workflow                                                 |
-| `DELETE /api/wrap`                              | cookie         | Delete everything held for this member                                                         |
-| `GET /api/wrap/cards/:n`, `/video`              | cookie         | Private files                                                                                  |
-| `POST /api/wrap/video`                          | cookie         | Request a video for a chosen card set                                                          |
-| `PUT` / `DELETE /api/wrap/share`                | cookie         | Create, change or remove the share link                                                        |
-| `GET /s/:id`, `/s/:id/cards/:n`, `/s/:id/video` | unguessable id | Shared page with link preview, and its files                                                   |
+| Route                                           | Auth           | Does                                                                                                                                    |
+| ----------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /auth/login`                               | none           | Sets a fresh `state` and redirects to Blipfoto to ask for read-only access                                                              |
+| `GET /auth/callback`                            | `state`        | Checks `state`, exchanges the code for a token, confirms it was issued to this app, reads username and privacy, sets an HttpOnly cookie |
+| `GET /api/consent`                              | cookie         | Current unread comment total, for the page shown before a wrap                                                                          |
+| `DELETE /api/session`                           | cookie         | Sign out; revokes any token still held                                                                                                  |
+| `GET /api/wrap`                                 | cookie         | State, progress, queue position and estimate, card list                                                                                 |
+| `POST /api/wrap`                                | cookie         | Queue a wrap (once a day); starts the Workflow                                                                                          |
+| `POST /api/wrap/cancel`                         | cookie         | Stop a running wrap, delete what was read, revoke the token                                                                             |
+| `DELETE /api/wrap`                              | cookie         | Delete the member's cards, video, link and figures                                                                                      |
+| `GET /api/wrap/cards/:n`, `/video`              | cookie         | Private files                                                                                                                           |
+| `POST /api/wrap/video`                          | cookie         | Request a video for a chosen card set                                                                                                   |
+| `PUT` / `DELETE /api/wrap/share`                | cookie         | Create, change or remove the share link                                                                                                 |
+| `GET /s/:id`, `/s/:id/cards/:n`, `/s/:id/video` | unguessable id | Shared page with link preview, and its files                                                                                            |
 
 ## Triggered work
 
@@ -31,19 +33,21 @@ Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /api/wrap`       | Workflow: check allowance, list the journal, read entries in checkpointed batches, followers and following, calculate, draw cards, mark ready, revoke any held token |
 | `POST /api/wrap/video` | Encode in the container (once per card set)                                                                                                                          |
-| Daily schedule         | Delete expired wraps and stale tokens                                                                                                                                |
+| Every 15 minutes       | Revoke and delete tokens not consented to within an hour, and any left behind by a wrap that is no longer running                                                    |
+| Daily schedule         | Delete expired wraps                                                                                                                                                 |
 
 ## Storage
 
-| Where        | What                                                                            | Kept                           |
-| ------------ | ------------------------------------------------------------------------------- | ------------------------------ |
-| D1 `wraps`   | username, year, state, progress, protected or not, template version, timestamps | until deleted or expiry        |
-| D1 `shares`  | random id, wrap, chosen cards, when consent was given                           | as above                       |
-| D1 `tokens`  | AES-GCM-encrypted read token, only while a wrap runs                            | minutes; swept after 24 h      |
-| R2 `raw/`    | fetched batches (resume points)                                                 | deleted when the wrap is ready |
-| R2 `wraps/`  | stats JSON, card images, link-area manifest, videos                             | until deleted or expiry        |
-| Render queue | waiting wraps                                                                   | transient                      |
-| Device       | session cookie                                                                  | session                        |
+| Where        | What                                                                                    | Kept                                                                                                |
+| ------------ | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| D1 `wraps`   | username, year, state, progress, protected or not, template version, timestamps         | until deleted or expiry                                                                             |
+| D1 `shares`  | random id, wrap, chosen cards, when consent was given                                   | as above                                                                                            |
+| D1 `tokens`  | AES-GCM-encrypted read token                                                            | from sign-in until the wrap finishes, is cancelled or fails for good; an hour if never consented to |
+| D1 `usage`   | keyed hash of the username and when a wrap was last started; a count of wraps per month | until 31 March 2027, **including after Delete**                                                     |
+| R2 `raw/`    | fetched batches (resume points)                                                         | deleted when the wrap is ready                                                                      |
+| R2 `wraps/`  | stats JSON, card images, link-area manifest, videos                                     | until deleted or expiry                                                                             |
+| Render queue | waiting wraps                                                                           | transient                                                                                           |
+| Device       | session cookie                                                                          | session                                                                                             |
 
 Expiry: 31 March 2027.
 
@@ -52,7 +56,8 @@ Expiry: 31 March 2027.
 - All data for a wrap is read with the member's own read-only token, for public and protected journals alike.
 - Request limits are per access token ([API notes](../../packages/b-api/docs/api-general.md#rate-limits)): 450 per 15 minutes ([figure](../../packages/b-api/docs/integration-testing.md#rate-limits)). A year needs about 350 to 390 calls, so each wrap runs within its member's own allowance. The app has a separate allowance.
 - Reading an entry with its comments clears that member's unread comment notifications for the entry ([API reference](../../packages/b-api/docs/api-reference.md)). The member is warned, and shown the unread total (`messages/totals/unread`, which has no side effect), before anything is read.
-- The session endpoint confirms the token was issued to this app before trusting the username. The token is stored encrypted only until the wrap finishes, is cancelled, fails for good, or an hour passes without consent; then it is revoked.
+- Sign-in uses Blipfoto's **web app** type with an `https` return address and the authorisation-code flow ([API notes](../../packages/b-api/docs/api-general.md#oauth-for-web-apps)). The token goes from Blipfoto to the Worker and never reaches the browser. Not yet proven: the notes list the client secret among the parameters of the first redirect, which would expose it in the browser; check this when the app is registered.
+- The Worker confirms a new token was issued to this app (`GET oauth/token`) before trusting the username. The token is stored encrypted, for as long as the storage table says, then revoked. A returning member with a finished wrap needs no token, so theirs is revoked at once.
 
 ## Sharing and revocation
 
@@ -66,5 +71,5 @@ Expiry: 31 March 2027.
 - On a rate-limit reply: keep what was read, sleep until reset, resume. No action from the member.
 - Simultaneous wraps queue only for containers, up to a configured cap; the member sees progress and can close the page.
 - If Blipfoto is unreachable: retry with backoff; give up after 24 hours with a clear message.
-- Caps on concurrent containers and on wraps per month.
+- Caps on concurrent containers and on wraps per month. Once a day and the monthly cap are enforced from `usage`, so deleting a wrap does not reset them.
 - No e-mail in the first version; a possible later feature.

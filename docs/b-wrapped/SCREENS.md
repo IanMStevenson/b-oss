@@ -149,7 +149,7 @@ A grid of small cards with ticks. **Select all** / **Clear**. Cards that name ot
 
 ## 12. Delete my wrap
 
-Confirmation: "This deletes your cards, video and link. It can't be undone. You can make a new wrap tomorrow." **Delete** · **Keep**. Then Welcome, signed out.
+Confirmation: "This deletes your cards, video and link. It can't be undone. We keep only a record of when you last made a wrap, so you can make a new one a day after that." **Delete** · **Keep**. Then Welcome, signed out.
 
 ## 13. Shared page
 
@@ -167,7 +167,7 @@ Confirmation: "This deletes your cards, video and link. It can't be undone. You 
 
 ## 15. About and privacy
 
-Who runs it and that it is unofficial; what is read; what is stored and for how long; that the access token is held only while a wrap is made; what a link exposes; how to delete; how to get in touch; the open-source code.
+Who runs it and that it is unofficial; what is read; what is stored and for how long, including the usage record kept after deletion; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete; how to get in touch; the open-source code.
 
 ## 16. Closed
 
