@@ -64,22 +64,25 @@
         <!-- Opt-in web-link handling (devicePrefsStore.openBlipfotoLinksInApp, §16). Disabled by
              default so the app doesn't appear in the chooser for blipfoto.com links until the
              user turns this on in Settings; toggled at runtime via
-             PackageManager.setComponentEnabledSetting() from BlipfotoLinksPlugin. Deliberately
-             not android:autoVerify — App Links would need assetlinks.json hosted on
-             blipfoto.com, which isn't ours to place, so enabling this adds the app to the
-             chooser rather than silently hijacking links. -->
-        <activity-alias
+             PackageManager.setComponentEnabledSetting() from BlipfotoLinksPlugin. A forwarding
+             Activity of its own, not an alias of MainActivity, so that disabling it never closes
+             the running app (b-oss#1107). Deliberately not android:autoVerify — App Links would
+             need assetlinks.json hosted on blipfoto.com, which isn't ours to place, so enabling
+             this adds the app to the chooser rather than silently hijacking links. -->
+        <activity
             android:name=".BlipfotoWebLinkAlias"
-            android:targetActivity=".MainActivity"
             android:enabled="false"
-            android:exported="true">
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay">
             <intent-filter android:label="@string/title_activity_main">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="https" android:host="www.blipfoto.com" />
             </intent-filter>
-        </activity-alias>
+        </activity>
 
         <provider
             android:name="androidx.core.content.FileProvider"

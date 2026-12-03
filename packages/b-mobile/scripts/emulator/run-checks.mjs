@@ -230,9 +230,9 @@ const checks = {
       check(`${label}: no console errors`, real(c.errors).length === 0, real(c.errors).join(' | '));
       await c.close();
     }
-    // blipfoto.com web links reach the app only when the user has opted in (activity-alias).
+    // blipfoto.com web links reach the app only when the user has opted in (a link activity).
     L.stop();
-    // Reinstall to test the default: clearing data keeps an activity-alias that was enabled.
+    // Reinstall to test the default: clearing data keeps the link activity enabled.
     L.adb('uninstall', L.PKG);
     L.adb('install', o.integ);
     L.launch();
@@ -247,7 +247,7 @@ const checks = {
       resolveBefore.trim().split('\n').pop(),
     );
     // Opt in the way a user does: the preference (not the plugin) is the source of truth, and the
-    // app re-syncs the activity-alias from it on every launch, so set it, then restart.
+    // app re-syncs the link activity from it on every launch, so set it, then restart.
     await c.evaluate(
       `Capacitor.Plugins.Preferences.set({ key: 'b-mobile:device-prefs', value: JSON.stringify({ schema: 2, overrides: { openBlipfotoLinksInApp: true, seenFirstRunExplainer: true } }) })`,
     );
@@ -298,11 +298,61 @@ const checks = {
       stuck.length === 0,
       stuck.join(', '),
     );
-    await c.evaluate(`Capacitor.Plugins.Preferences.remove({ key: 'b-mobile:device-prefs' })`);
+    // That last run was started by a link: turning the setting off in it must not close the app.
+    await c.evaluate(
+      `void setTimeout(() => Capacitor.Plugins.BlipfotoLinks.setEnabled({ enabled: false }), 100)`,
+    );
+    await L.sleep(6000);
+    const afterOff = L.sh('dumpsys activity activities | grep -m1 topResumedActivity').trim();
+    check(
+      'turning link handling off in an app started by a link leaves it open',
+      afterOff.includes(`${L.PKG}/`),
+      afterOff,
+    );
+    await c.close();
+    // Clearing data loses the preference but leaves the link activity enabled: the next launch must disable
+    // it (b-oss#1107). This also leaves the default behind for the later checks.
+    L.stop();
+    L.clearData();
+    L.launch();
+    c = await L.connect();
+    await c.waitFor(`document.querySelector('ion-menu')`);
+    await L.sleep(5000);
+    const resolveAfterClear = L.sh(
+      `cmd package resolve-activity --brief -a android.intent.action.VIEW -d https://www.blipfoto.com/entry/5000000000 -c android.intent.category.BROWSABLE ${L.PKG}`,
+    );
+    check(
+      'blipfoto.com link is no longer handled after clearing app data and launching',
+      !/BlipfotoLinks|bmobile.*Alias|MainActivity/i.test(
+        resolveAfterClear.trim().split('\n').pop(),
+      ),
+      resolveAfterClear.trim().split('\n').pop(),
+    );
+    // The same, when the first launch after clearing is itself a blipfoto.com link: disabling the
+    // component the link came in through must not close the app.
+    await c.evaluate(
+      `Capacitor.Plugins.Preferences.set({ key: 'b-mobile:device-prefs', value: JSON.stringify({ schema: 2, overrides: { openBlipfotoLinksInApp: true, seenFirstRunExplainer: true } }) })`,
+    );
+    await L.sleep(2000);
     await c.close();
     L.stop();
-    L.launch(); // hydrate re-syncs the alias to the (default) off preference
-    await L.sleep(3000);
+    L.launch();
+    await L.sleep(5000);
+    L.stop();
+    L.clearData();
+    L.view('https://www.blipfoto.com/entry/5000000000');
+    c = await L.connect();
+    await c.waitFor(`document.querySelector('ion-menu')`);
+    await L.sleep(8000);
+    // On top, not merely alive: closing the task leaves the process running.
+    const top = L.sh('dumpsys activity activities | grep -m1 topResumedActivity').trim();
+    const stayed = top.includes(`${L.PKG}/`);
+    check('a link as the first launch after clearing data leaves the app open', stayed, top);
+    if (stayed) {
+      const opened = await path(c);
+      check('…showing the entry', opened === '/entry/5000000000', opened);
+    }
+    await c.close();
   },
 
   async share() {

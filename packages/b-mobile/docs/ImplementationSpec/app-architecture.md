@@ -478,11 +478,15 @@ schemes have no ownership check, and this is an unofficial app); unhyphenated to
 validators. **The redirect needs its trailing slash**: Blipfoto's registration rejects
 `bmobile://oauth`, and matching is exact-string, so every use is `bmobile://oauth/`.
 
-**Opt-in web links:** the `https://www.blipfoto.com` filter is on `<activity-alias
-.BlipfotoWebLinkAlias>`, **disabled by default** and **not** `autoVerify` (App Links would need
+**Opt-in web links:** the `https://www.blipfoto.com` filter is on `.BlipfotoWebLinkAlias`, a small
+activity that hands the URL to `MainActivity` and finishes. It is not an `<activity-alias>`:
+disabling an alias closes a running app that was started through it (b-oss#1107). It is
+**disabled by default** and **not** `autoVerify` (App Links would need
 `assetlinks.json` on blipfoto.com). `BlipfotoLinksPlugin` toggles it with
 `PackageManager.setComponentEnabledSetting()` from `devicePrefsStore.openBlipfotoLinksInApp`, adding
-the app to the chooser rather than hijacking links. On Android 12+ that is not enough: a generic
+the app to the chooser rather than hijacking links. It keeps its enabled state through a clear of
+app data, which the setting does not, so every launch re-syncs it from the setting (b-oss#1107).
+On Android 12+ that is not enough: a generic
 web link goes only to an app the user has approved for the domain (App info → Open by default → Add
 link), so turning the toggle on shows a "One more step" alert whose button opens that screen
 (`ACTION_APP_OPEN_BY_DEFAULT_SETTINGS`, via `BlipfotoLinksPlugin.openApprovalSettings`; b-oss#915). Declining the alert (Not now, or tapping outside) turns the toggle back off, so it never shows a feature as on that is not working.
@@ -501,7 +505,7 @@ on Android 10+, the app's own Pictures folder below). No exact-alarm permissions
 **Manifest and native code:**
 
 - `android:allowBackup="false"`; `MainActivity` is `singleTask` with `bmobile://` VIEW and
-  `ACTION_SEND image/*` filters; the disabled `BlipfotoWebLinkAlias` (§16); a `FileProvider`.
+  `ACTION_SEND image/*` filters; the disabled link activity `BlipfotoWebLinkAlias` (§16); a `FileProvider`.
 - **Channels** created by `MainActivity` at every launch: `activity`, `system_alerts` and
   `reminders` (there is no `uploads` channel). b-push sets the channel on each message; FCM's default is `activity`.
 - **Local plugins** registered in `MainActivity`, each with a `src/platform/` wrapper:

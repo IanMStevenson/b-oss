@@ -12,7 +12,7 @@
 //   so there is no FLW-01 gate to apply here — unlike the share intent (FLW-12), which
 //   is a write action.
 // - `https://www.blipfoto.com/…` — the opt-in web link (§16; only ever reaches the app at all
-//   when `devicePrefsStore.openBlipfotoLinksInApp`'s native `<activity-alias>` is enabled,
+//   when `devicePrefsStore.openBlipfotoLinksInApp`'s native link activity is enabled,
 //   platform/blipfotoLinks.ts). Resolved by b-api-web's `parseSiteUrl`, the one
 //   place the site's link grammar (`blipfoto.com/entry/{id}`, `blipfoto.com/{username}`,
 //   `blipfoto.com/me/followers/requests`) is written down; SCR-23's notification links use it too.
