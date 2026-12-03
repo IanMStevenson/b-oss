@@ -4,6 +4,7 @@ Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087
 
 ## Parts
 
+- Styled from the `b-visual` tokens and dark theme.
 - A web app of its own at `wrap26.b-oss.dev` (the `b-oss.dev` zone is on Cloudflare), linked from the b-oss website. Package name `b-wrap26`.
 - **Worker**: web pages, API, serving stored files.
 - **Workflow**: one instance per wrap; retries, sleeps and resumes.
@@ -59,6 +60,12 @@ Expiry: 31 March 2027.
 - Reading an entry with its comments clears that member's unread comment notifications for the entry ([API reference](../../packages/b-api/docs/api-reference.md)). The member is warned, and shown the unread total (`messages/totals/unread`, which has no side effect), before anything is read.
 - Sign-in uses Blipfoto's **web app** type with an `https` return address and the authorisation-code flow ([API notes](../../packages/b-api/docs/api-general.md#oauth-for-web-apps)). The token goes from Blipfoto to the Worker and never reaches the browser. Not yet proven: the notes list the client secret among the parameters of the first redirect, which would expose it in the browser; check this when the app is registered.
 - The Worker confirms a new token was issued to this app (`GET oauth/token`) before trusting the username. The token is stored encrypted, for as long as the storage table says, then revoked. A returning member with a finished wrap needs no token, so theirs is revoked at once, unless they signed in through **Make it again**: `GET /auth/login` records that intent against the `state`, and the callback then keeps the token and goes to the consent page.
+
+## Returning members
+
+- A wrap is keyed by username, which is the only account identifier available.
+- Because a username can change hands, a sign-in that matches a stored wrap is checked before the wrap is shown: one of the wrap's blips is read with the new token (without comments) and must still belong to that username. If several tried blips do not, the old wrap and its link are deleted and the member starts afresh.
+- The check happens before the token of a returning member is revoked.
 
 ## Sharing and revocation
 

@@ -12,6 +12,31 @@ How it works underneath is in [ARCHITECTURE.md](ARCHITECTURE.md). Wording in quo
 - Signed-in pages show the username and **Sign out**.
 - A wrap covers the signed-in member's own journal, for 2026.
 
+## Look
+
+b-wrap26 should look like part of b-oss.
+
+- The dark theme b-mobile uses: the `b-visual` tokens and themes with `data-theme="dark"`, and Roboto.
+- A green top bar with the b-oss icon and "b-wrap26". On wide windows it carries links to the b-oss home, b-mobile, b-ark and the Blipfoto status page; on narrow ones a menu drawer holds them, with My wrap, About and privacy and Sign out.
+- A footer in the b-oss website's style: copyright line, About and privacy, b-oss.dev, GitHub, Contact.
+- Cards are viewed on a black background (View and Shared page). Cards keep their own colours.
+- The b-oss website links to b-wrap26.
+
+## Coming back, on any device
+
+A wrap is held by the service against the member's Blipfoto account, not on a device. Signing in with Blipfoto on any phone or computer reaches it; there is no pairing step or code.
+
+| On return the wrap is                 | They land on                                                                  |
+| ------------------------------------- | ----------------------------------------------------------------------------- |
+| Ready                                 | 7, headed "Welcome back, {username}", showing the state of any link and video |
+| Being made                            | 5, with current progress                                                      |
+| Failed                                | 6                                                                             |
+| Never started, deleted, or never made | 4                                                                             |
+
+- Signing in on one device does not sign out another.
+- Welcome says: "Made one already? Sign in on any phone or computer to get back to it."
+- A member who has changed their Blipfoto username since making a wrap will not find it under the new name. They can make a new one; to have the old one and its link removed before it expires, they get in touch.
+
 ## Map
 
 ```
