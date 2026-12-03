@@ -3,9 +3,10 @@
 
 import { BlipfotoClient } from '@b-oss/b-api';
 
+import { containerRenderer } from './container.js';
 import type { Context } from './context.js';
 import { r2Files } from './files.js';
-import { httpRenderer } from './renderer.js';
+import { httpRenderer, type Renderer } from './renderer.js';
 
 export interface Env {
   DB: D1Database;
@@ -15,7 +16,10 @@ export interface Env {
   TOKEN_KEY: string;
   SIGNING_KEY: string;
   REDIRECT_URI: string;
-  RENDERER_URL: string;
+  /** The renderer containers (RenderContainer). */
+  RENDERER: DurableObjectNamespace;
+  /** A renderer to use instead of the containers: local development. */
+  RENDERER_URL?: string;
   /** Overridden only to point local development at the stand-in. */
   BLIPFOTO_AUTHORIZE_URL?: string;
   BLIPFOTO_API_URL?: string;
@@ -23,17 +27,17 @@ export interface Env {
   MONTHLY_CAP: string;
 }
 
-const REQUIRED = [
-  'BLIPFOTO_CLIENT_ID',
-  'TOKEN_KEY',
-  'SIGNING_KEY',
-  'REDIRECT_URI',
-  'RENDERER_URL',
-] as const;
+const REQUIRED = ['BLIPFOTO_CLIENT_ID', 'TOKEN_KEY', 'SIGNING_KEY', 'REDIRECT_URI'] as const;
+
+function renderer(env: Env, most: number): Renderer {
+  if (env.RENDERER_URL) return httpRenderer(env.RENDERER_URL);
+  return containerRenderer((name) => env.RENDERER.get(env.RENDERER.idFromName(name)), most);
+}
 
 export function context(env: Env): Context {
   const missing = REQUIRED.filter((name) => !env[name]);
   if (missing.length) throw new Error(`Not configured: ${missing.join(', ')}`);
+  const maxRenders = Number(env.MAX_RENDERS) || 1;
   return {
     config: {
       clientId: env.BLIPFOTO_CLIENT_ID,
@@ -41,13 +45,13 @@ export function context(env: Env): Context {
       authorizeUrl: env.BLIPFOTO_AUTHORIZE_URL || 'https://www.blipfoto.com/oauth/authorize',
       tokenKey: env.TOKEN_KEY,
       signingKey: env.SIGNING_KEY,
-      maxRenders: Number(env.MAX_RENDERS) || 1,
+      maxRenders,
       monthlyCap: Number(env.MONTHLY_CAP) || 0,
     },
     db: env.DB,
     files: r2Files(env.FILES),
     api: (token) => new BlipfotoClient(token, env.BLIPFOTO_API_URL || undefined),
-    renderer: httpRenderer(env.RENDERER_URL),
+    renderer: renderer(env, maxRenders),
     startWorkflow: async (params) => {
       await env.WRAP.create({ id: params.jobId, params });
     },

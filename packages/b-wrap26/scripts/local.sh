@@ -51,4 +51,4 @@ VARS
 npx wrangler d1 execute b-wrap26 --local --file src/schema.sql >/dev/null
 # The proxy variables are for the outside world; the Worker here only calls this machine.
 env -u http_proxy -u https_proxy -u HTTP_PROXY -u HTTPS_PROXY \
-  npx wrangler dev --local --ip "$host" --port "$port"
+  npx wrangler dev --local --ip "$host" --port "$port" --enable-containers=false

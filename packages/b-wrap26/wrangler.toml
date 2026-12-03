@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Copyright (C) 2026 Ian Stevenson
 
-# b-wrap26. For now this only runs locally (`wrangler dev --local`, see README.md): nothing here
-# is deployed, and the Cloudflare resources do not exist yet.
+# b-wrap26. Nothing here is deployed yet, and the Cloudflare resources do not exist (the D1 id below
+# is a placeholder). See README.md.
 
 name = "b-wrap26"
 main = "src/index.ts"
@@ -26,6 +26,23 @@ bucket_name = "b-wrap26"
 name = "b-wrap26-wrap"
 binding = "WRAP"
 class_name = "WrapWorkflow"
+
+# The renderer (b-wrap26-render). `npm run image:context -w @b-oss/b-wrap26-render` prepares the
+# build context before a deploy. max_instances and MAX_RENDERS go together.
+[[containers]]
+class_name = "RenderContainer"
+image = "../b-wrap26-render/docker/Dockerfile"
+image_build_context = "../b-wrap26-render/dist/image"
+instance_type = "standard-2"
+max_instances = 2
+
+[[durable_objects.bindings]]
+name = "RENDERER"
+class_name = "RenderContainer"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RenderContainer"]
 
 # Sweep tokens and expire.
 [triggers]

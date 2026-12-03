@@ -10,7 +10,8 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "image": "scripts/build-image.sh"
+    "image": "scripts/build-image.sh",
+    "image:context": "scripts/build-image.sh --context-only"
   },
   "dependencies": {
     "@b-oss/b-api-web": "*",

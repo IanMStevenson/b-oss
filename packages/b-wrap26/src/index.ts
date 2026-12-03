@@ -11,6 +11,8 @@ import { makeWrap } from './job.js';
 import { handle } from './routes.js';
 import { sweep } from './sweep.js';
 
+export { RenderContainer } from './render-container.js';
+
 export class WrapWorkflow extends WorkflowEntrypoint<Env, { jobId: string; member: string }> {
   async run(
     event: Readonly<WorkflowEvent<{ jobId: string; member: string }>>,
