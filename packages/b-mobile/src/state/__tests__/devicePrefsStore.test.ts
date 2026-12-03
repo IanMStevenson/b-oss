@@ -7,6 +7,11 @@
 
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { useDevicePrefsStore } from '../devicePrefsStore.js';
+import { setBlipfotoLinksEnabled } from '../../platform/blipfotoLinks.js';
+
+vi.mock('../../platform/blipfotoLinks.js', () => ({
+  setBlipfotoLinksEnabled: vi.fn().mockResolvedValue(undefined),
+}));
 
 vi.mock('../../platform/prefs.js', () => ({
   getPref: vi.fn().mockResolvedValue(null),
@@ -177,6 +182,18 @@ describe('devicePrefsStore — override-only persistence', () => {
     await store.getState().hydrate();
     expect(store.getState().thumbnailMargins).toBe('normal');
     expect(setPref).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['nothing saved, as after clearing app data', null, false],
+    ['corrupt storage', '{not json', false],
+    ['storage that is not an object', '42', false],
+    ['the setting saved on', '{"schema":2,"overrides":{"openBlipfotoLinksInApp":true}}', true],
+  ])('syncs the native link handler on launch: %s', async (_case, stored, enabled) => {
+    const { store } = await fresh(stored);
+    vi.mocked(setBlipfotoLinksEnabled).mockClear();
+    await store.getState().hydrate();
+    expect(setBlipfotoLinksEnabled).toHaveBeenCalledExactlyOnceWith(enabled);
   });
 
   it('falls back to defaults for corrupt or empty storage', async () => {

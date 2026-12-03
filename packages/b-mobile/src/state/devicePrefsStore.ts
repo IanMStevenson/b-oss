@@ -107,6 +107,10 @@ export const useDevicePrefsStore = create<DevicePrefsState>((set, get) => {
     hydrated: false,
 
     hydrate: async () => {
+      // The native <activity-alias> keeps its state apart from the preferences: clearing app data
+      // loses the setting but leaves an enabled alias on, so every launch re-syncs it, including
+      // one with nothing (or nothing readable) saved (b-oss#1107).
+      const syncLinks = (enabled: boolean): void => void setBlipfotoLinksEnabled(enabled);
       const raw = await getPref(PREFS_KEY);
       if (raw) {
         try {
@@ -115,10 +119,7 @@ export const useDevicePrefsStore = create<DevicePrefsState>((set, get) => {
             const effective = { ...profile().prefs, ...read.overrides };
             set({ ...effective, overrides: read.overrides, hydrated: true });
             if (read.migrated) persist(read.overrides);
-            // A fresh install always starts with the native <activity-alias> disabled (§16) — if a
-            // restored/synced backup folder carries a previously-enabled toggle, the native side
-            // needs re-syncing at launch, since nothing else does this on the app's behalf.
-            void setBlipfotoLinksEnabled(effective.openBlipfotoLinksInApp);
+            syncLinks(effective.openBlipfotoLinksInApp);
             return;
           }
         } catch {
@@ -126,6 +127,7 @@ export const useDevicePrefsStore = create<DevicePrefsState>((set, get) => {
         }
       }
       set({ hydrated: true });
+      syncLinks(profile().prefs.openBlipfotoLinksInApp);
     },
 
     setConfirmAccountBeforeReaction: (value) => change({ confirmAccountBeforeReaction: value }),

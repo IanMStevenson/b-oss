@@ -298,11 +298,47 @@ const checks = {
       stuck.length === 0,
       stuck.join(', '),
     );
-    await c.evaluate(`Capacitor.Plugins.Preferences.remove({ key: 'b-mobile:device-prefs' })`);
+    await c.close();
+    // Clearing data loses the preference but not the enabled alias: the next launch must disable
+    // it (b-oss#1107). This also leaves the default behind for the later checks.
+    L.stop();
+    L.clearData();
+    L.launch();
+    c = await L.connect();
+    await c.waitFor(`document.querySelector('ion-menu')`);
+    await L.sleep(5000);
+    const resolveAfterClear = L.sh(
+      `cmd package resolve-activity --brief -a android.intent.action.VIEW -d https://www.blipfoto.com/entry/5000000000 -c android.intent.category.BROWSABLE ${L.PKG}`,
+    );
+    check(
+      'blipfoto.com link is no longer handled after clearing app data and launching',
+      !/BlipfotoLinks|bmobile.*Alias|MainActivity/i.test(
+        resolveAfterClear.trim().split('\n').pop(),
+      ),
+      resolveAfterClear.trim().split('\n').pop(),
+    );
+    // The same, when the first launch after clearing is itself a blipfoto.com link: disabling the
+    // alias the app was started through must not close it.
+    await c.evaluate(
+      `Capacitor.Plugins.Preferences.set({ key: 'b-mobile:device-prefs', value: JSON.stringify({ schema: 2, overrides: { openBlipfotoLinksInApp: true, seenFirstRunExplainer: true } }) })`,
+    );
+    await L.sleep(2000);
     await c.close();
     L.stop();
-    L.launch(); // hydrate re-syncs the alias to the (default) off preference
-    await L.sleep(3000);
+    L.launch();
+    await L.sleep(5000);
+    L.stop();
+    L.clearData();
+    L.view('https://www.blipfoto.com/entry/5000000000');
+    c = await L.connect();
+    await c.waitFor(`document.querySelector('ion-menu')`);
+    await L.sleep(8000);
+    check(
+      'a link as the first launch after clearing data opens, and the app stays open',
+      !!L.pid() && (await path(c)) === '/entry/5000000000',
+      await path(c),
+    );
+    await c.close();
   },
 
   async share() {
