@@ -36,6 +36,8 @@ const local: Local = {
   watched: false,
 };
 let shown = '';
+/** The screen last arrived at, and the wrap it was showing. */
+let arrived = '';
 let timer: ReturnType<typeof setTimeout> | undefined;
 
 const status = (): WrapStatus | null => (loaded.kind === 'signed-in' ? loaded.status : null);
@@ -55,8 +57,12 @@ function draw(): void {
 }
 
 /** Things to do on arriving at a screen. */
-function arrive(previous: Screen['name']): void {
-  if (screen.name === previous) return;
+function arrive(): void {
+  // A wrap made again counts as arriving afresh: ticks and consent given for the old cards must not
+  // carry over to the new ones, which have the same numbers.
+  const here = `${screen.name} ${status()?.wrap?.id ?? ''}`;
+  if (here === arrived) return;
+  arrived = here;
   if (screen.name === 'making') local.watched = true;
   window.scrollTo(0, 0);
   local.failure = null;
@@ -85,9 +91,8 @@ function arrive(previous: Screen['name']): void {
 }
 
 function update(): void {
-  const previous = screen.name;
   draw();
-  arrive(previous);
+  arrive();
   clearTimeout(timer);
   const job = status()?.job;
   if (job && job.state !== 'failed') timer = setTimeout(() => void refresh(), POLL_MS);
@@ -145,7 +150,11 @@ const chosen = (): number[] => [...local.chosen].sort((a, b) => a - b);
 const saveLink = (wrap: string): Promise<void> =>
   working('Saving…', async () => {
     const body = { wrap, cards: chosen(), understood: local.understood };
-    if (!(await send('PUT', '/api/wrap/share', body))) throw new Error('share');
+    if (!(await send('PUT', '/api/wrap/share', body))) {
+      // The wrap may have been made again meanwhile: show what there is now.
+      await refresh();
+      throw new Error('share');
+    }
     goTo('#link');
     await refresh();
   });

@@ -128,7 +128,8 @@ async function share(ctx: Context, session: Session, request: Request): Promise<
 export async function handle(ctx: Context, request: Request): Promise<Response> {
   const url = new URL(request.url);
   const route = `${request.method} ${url.pathname}`;
-  const shared = request.method === 'GET' && url.pathname.startsWith('/s/');
+  // HEAD too: some link previewers ask that first.
+  const shared = ['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith('/s/');
   if (ctx.now() >= CLOSES_AT) return shared ? closedShare() : error(410, 'closed');
   if (shared) return serveShare(ctx, url);
   if (route === 'GET /auth/login') return login(ctx, request);

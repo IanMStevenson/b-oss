@@ -79,6 +79,15 @@ describe('a shared link', () => {
     expect(await link()).toBeNull();
   });
 
+  it('answers a previewer that asks for the head first', async () => {
+    const w = world();
+    const { put, link } = await owner(w);
+    await put([1]);
+    const id = (await link())?.id ?? '';
+    const head = await handle(w.ctx, new Request(`${ORIGIN}/s/${id}`, { method: 'HEAD' }));
+    expect(head.status).toBe(200);
+  });
+
   it('keeps its address when changed, and stops at once when turned off', async () => {
     const w = world();
     const { b, put, link } = await owner(w);

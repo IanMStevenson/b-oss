@@ -66,17 +66,15 @@ export async function choose(
   if (picked.some((card) => !card)) return 'bad-request';
   const keys = picked.flatMap((card) => (card ? [cardKey(card)] : []));
   const existing = await getShare(ctx.db, member);
-  await putShare(
-    ctx.db,
-    {
-      member,
-      id: existing?.id ?? randomId(),
-      cards: JSON.stringify([...new Set(keys)]),
-      consented_at: ctx.now(),
-    },
-    wrap.id,
-  );
-  return 'saved';
+  const row = {
+    member,
+    id: existing?.id ?? randomId(),
+    cards: JSON.stringify([...new Set(keys)]),
+    consented_at: ctx.now(),
+  };
+  await putShare(ctx.db, row, wrap.id);
+  // Nothing is written if the wrap was replaced or deleted while this ran.
+  return (await getWrap(ctx.db, member))?.id === wrap.id ? 'saved' : 'wrap-changed';
 }
 
 /** What a link shows just now, or null if it shows nothing. */

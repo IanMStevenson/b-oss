@@ -471,3 +471,15 @@ button.check {
   color: var(--ink);
   font: var(--text-sm) var(--font-sans);
 }
+
+/* Where a shared page, which has no menu, keeps the family links on a narrow screen. */
+.more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+}
+@media (min-width: 760px) {
+  .more {
+    display: none;
+  }
+}

@@ -42,6 +42,7 @@ ${extra}</head>
 <footer>
 <p>b-wrap26 is an unofficial service, not run or endorsed by Blipfoto. Available until 31 March 2027.</p>
 <p>&copy; b-oss : open-source tools for Blipfoto users</p>
+<p class="more">${FAMILY}</p>
 <p><a href="/#about">About and privacy</a> · <a href="https://b-oss.dev/" target="_blank" rel="noopener">b-oss.dev</a> · <a href="/">Make your own</a></p>
 </footer>
 </body>
