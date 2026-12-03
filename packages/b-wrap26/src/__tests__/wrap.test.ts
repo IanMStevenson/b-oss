@@ -128,6 +128,19 @@ describe('a first wrap', () => {
     expect((await b.status()).wrap).not.toBeNull();
   });
 
+  it('gives up within hours on a renderer that cannot be had', async () => {
+    const w = world();
+    let asked = 0;
+    w.ctx.renderer = () => {
+      asked++;
+      return Promise.reject(new RendererError('unavailable'));
+    };
+    const { run, b } = await started(w);
+    await makeWrap(w.ctx, steps(w), run);
+    expect((await b.status()).job).toMatchObject({ state: 'failed', error: 'internal' });
+    expect(asked).toBeLessThan(25);
+  });
+
   it('marks our own failures as such', async () => {
     const w = world();
     w.ctx.renderer = () => Promise.reject(new RendererError('failed'));

@@ -96,6 +96,12 @@ ${status.protected ? '<div class="box">Your journal is protected. Your wrap is p
 ${progress(local)}${row(button('Continue', 'start', { style: 'go', disabled: local.unread === undefined || local.busy !== null }), cancel)}`;
 }
 
+const PAUSES = {
+  limit: "Pausing for Blipfoto's request limit. Resuming",
+  unreachable: "We can't reach Blipfoto just now. Trying again",
+  renderer: "We're having trouble drawing cards just now. Trying again",
+};
+
 function making(status: WrapStatus, now: number): string {
   const job = status.job;
   if (!job) return '';
@@ -116,9 +122,7 @@ function making(status: WrapStatus, now: number): string {
         ? `${job.ahead} ${job.ahead === 1 ? 'wrap' : 'wraps'} ahead of yours.`
         : 'Waiting for room to draw your cards.'
       : minutes > 1
-        ? job.resumeWhy === 'unreachable'
-          ? `We can't reach Blipfoto just now. Trying again in about ${minutes} minutes.`
-          : `Pausing for Blipfoto's request limit. Resuming in about ${minutes} minutes.`
+        ? `${PAUSES[job.resumeWhy ?? 'limit']} in about ${minutes} minutes.`
         : '';
   const current = status.wrap ? '<p><a href="#ready">Back to your current wrap</a></p>' : '';
   return `<h1>Making your wrap</h1><div class="progress"><b style="width:${progress}%"></b></div>

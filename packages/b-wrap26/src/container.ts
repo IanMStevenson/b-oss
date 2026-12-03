@@ -24,7 +24,7 @@ export interface ContainerLike {
   getTcpPort(port: number): { fetch(url: string, init?: RequestInit): Promise<Response> };
 }
 
-const busy = (): Response => Response.json({ error: 'busy' }, { status: 503 });
+const unavailable = (): Response => Response.json({ error: 'unavailable' }, { status: 504 });
 
 async function answers(container: ContainerLike): Promise<boolean> {
   try {
@@ -37,8 +37,8 @@ async function answers(container: ContainerLike): Promise<boolean> {
   }
 }
 
-/** Passes a request to the container, starting it first if need be. One that cannot be had just
- * now answers as a busy one does, so that the wrap waits its turn. */
+/** Passes a request to the container, starting it first if need be. One that cannot be started or
+ * never answers is reported as unavailable: unlike a busy one, it is not waited for for ever. */
 export async function forward(
   container: ContainerLike,
   url: string,
@@ -59,14 +59,14 @@ export async function forward(
     await container.setInactivityTimeout(IDLE_MS);
   } catch (error) {
     console.error('[b-wrap26] renderer did not start', error instanceof Error ? error.message : '');
-    return busy();
+    return unavailable();
   }
   for (let i = 0; i < POLLS; i++) {
     if (await answers(container)) return container.getTcpPort(RENDER_PORT).fetch(url, init);
     await pause(POLL_MS);
   }
   console.error('[b-wrap26] renderer did not answer');
-  return busy();
+  return unavailable();
 }
 
 /** Tries each of the renderers there may be until one is not busy. */

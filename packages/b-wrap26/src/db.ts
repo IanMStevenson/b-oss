@@ -36,7 +36,7 @@ export interface JobRow {
   blips_read: number;
   blips_total: number;
   resume_at: number | null;
-  resume_why: 'limit' | 'unreachable' | null;
+  resume_why: 'limit' | 'unreachable' | 'renderer' | null;
   error: JobError | null;
   created_at: number;
   updated_at: number;

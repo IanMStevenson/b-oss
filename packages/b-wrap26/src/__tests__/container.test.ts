@@ -48,9 +48,9 @@ describe('forward', () => {
     expect(state.starts).toHaveLength(0);
   });
 
-  it('answers busy when no container can be had', async () => {
+  it('says unavailable, not busy, when no container can be had', async () => {
     const never = fake(Number.POSITIVE_INFINITY).container;
-    expect((await forward(never, 'http://renderer/render', {}, pause)).status).toBe(503);
+    expect((await forward(never, 'http://renderer/render', {}, pause)).status).toBe(504);
     const refused: ContainerLike = {
       ...never,
       running: false,
@@ -58,7 +58,7 @@ describe('forward', () => {
         throw new Error('no instance');
       },
     };
-    expect((await forward(refused, 'http://renderer/render', {}, pause)).status).toBe(503);
+    expect((await forward(refused, 'http://renderer/render', {}, pause)).status).toBe(504);
   });
 });
 
