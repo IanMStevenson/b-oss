@@ -1,0 +1,20 @@
+{
+  "name": "@b-oss/b-wrap26-core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "b-wrap26's pure logic: reading a member's year through b-api, the year's figures and which cards to draw.",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@b-oss/b-api": "*"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}

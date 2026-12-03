@@ -46,6 +46,7 @@ const BUILD_GROUP = [
   'b-api',
   'b-api-web',
   'b-notify-core',
+  'b-wrap26-core',
   'backup-engine',
   'b-ark-ui-components',
   'b-ark-ui-electron',
