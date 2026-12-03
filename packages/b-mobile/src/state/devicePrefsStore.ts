@@ -9,7 +9,7 @@
 // store: `uploadFullSize` (SCR-25 Misc — persisted now; SCR-10/SCR-13's compose path never reads
 // it, since no client-side downscaling exists anywhere in this app yet — that's a real gap
 // predating this phase, not something Phase 8 papers over),
-// `openBlipfotoLinksInApp` (SCR-29's link-handling toggle — §16's opt-in `<activity-alias>`,
+// `openBlipfotoLinksInApp` (SCR-29's link-handling toggle — §16's opt-in link activity,
 // wired to a real native effect in Phase 10 via platform/blipfotoLinks.ts), and
 // `notificationPollingIntervalMinutes` (SCR-25 Notifications' Advanced control — stored locally
 // since there's no deployed b-push registration to PATCH yet; Phase 9 wires the live call).
@@ -107,8 +107,8 @@ export const useDevicePrefsStore = create<DevicePrefsState>((set, get) => {
     hydrated: false,
 
     hydrate: async () => {
-      // The native <activity-alias> keeps its state apart from the preferences: clearing app data
-      // loses the setting but leaves an enabled alias on, so every launch re-syncs it, including
+      // The native link activity keeps its state apart from the preferences: clearing app data
+      // loses the setting but leaves it enabled, so every launch re-syncs it, including
       // one with nothing (or nothing readable) saved (b-oss#1107).
       const syncLinks = (enabled: boolean): void => void setBlipfotoLinksEnabled(enabled);
       const raw = await getPref(PREFS_KEY);
