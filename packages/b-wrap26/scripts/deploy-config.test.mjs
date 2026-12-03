@@ -28,7 +28,7 @@ describe('deploying b-wrap26', () => {
     const none = heldSecrets({
       status: 1,
       stdout: '',
-      stderr: 'Worker does not exist [code: 10007]',
+      stderr: 'Worker "b-wrap26" not found.',
     });
     expect(Object.keys(secretsToSend(none, 'id', () => 'k'))).toEqual([
       'BLIPFOTO_CLIENT_ID',
@@ -41,6 +41,9 @@ describe('deploying b-wrap26', () => {
       stderr: '',
     });
     expect(secretsToSend(held, 'id', () => 'k')).toEqual({ BLIPFOTO_CLIENT_ID: 'id' });
-    expect(() => heldSecrets({ status: 1, stdout: '', stderr: 'fetch failed' })).toThrow();
+    expect(heldSecrets({ status: 1, stdout: '', stderr: 'missing [code: 10007]' })).toEqual([]);
+    for (const stderr of ['fetch failed', 'Account not found', 'zone does not exist']) {
+      expect(() => heldSecrets({ status: 1, stdout: '', stderr })).toThrow();
+    }
   });
 });

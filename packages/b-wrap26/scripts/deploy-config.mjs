@@ -24,7 +24,8 @@ export function databaseId(listJson, name) {
  * "none" only when it says there is no Worker yet: guessing otherwise would replace live keys. */
 export function heldSecrets({ status, stdout, stderr }) {
   if (status === 0) return JSON.parse(stdout).map((s) => s.name);
-  if (/code: 10007|does not exist|not found/i.test(`${stdout}\n${stderr}`)) return [];
+  // Wrangler's own words for a missing Worker, or Cloudflare's code for it. Nothing looser.
+  if (/code: 10007\b|Worker "b-wrap26" not found/.test(`${stdout}\n${stderr}`)) return [];
   throw new Error(`Could not list the Worker's secrets:\n${stderr || stdout}`);
 }
 

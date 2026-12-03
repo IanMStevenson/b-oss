@@ -20,6 +20,9 @@
 /packages/b-push/ @IanMStevenson
 /packages/b-status/ @IanMStevenson
 
+# b-wrap26 is deployed by a workflow that runs its scripts and configuration with a Cloudflare token.
+/packages/b-wrap26/ @IanMStevenson
+
 # Store listings, graphics and the data-safety answers: what each store shows users.
 /packages/*/store/ @IanMStevenson
 /packages/b-mobile/docs/play-data-safety.md @IanMStevenson

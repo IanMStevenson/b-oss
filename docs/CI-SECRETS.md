@@ -18,7 +18,7 @@ Items marked **planned** are not in place until the PR named beside them has mer
 - The ruleset's bypass list has not been verified here; this document makes no claim about it.
 - **CODEOWNERS** (`.github/CODEOWNERS`) lists what must not change without the owner: the protection itself
   (`.github/`), anything that runs with secrets or publishes, anything that deploys from `main` (`b-site`,
-  `b-push`, `b-status`), the supply chain (root `package.json`, lockfile, `.npmrc`), store-facing text
+  `b-push`, `b-status`), `b-wrap26` (deployed by tag), the supply chain (root `package.json`, lockfile, `.npmrc`), store-facing text
   (`packages/*/store/`), release docs and `scripts/`, and the licence, CLA and security policy. Services that
   deploy from `main` are gated by code-owner review.
 - **Workflows:** every third-party action is pinned to a commit SHA (with the version in a comment), and
