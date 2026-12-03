@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Ian Stevenson
 
 // app-architecture.md §16 — the one resolver for all three inbound URL-based paths, so cold start
-// (`platform/deepLinks.ts#getLaunchUrl`) and warm start (`onAppUrlOpen`) can't diverge:
+// and warm start (both `platform/deepLinks.ts#onAppUrlOpen`) can't diverge:
 //
 // - `bmobile://oauth/…` — the OAuth redirect. Recognised so it's never routed (flows/
 //   oauthRound.ts's own, separately-scoped `onAppUrlOpen` listener consumes it while a round is
