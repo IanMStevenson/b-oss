@@ -66,11 +66,11 @@ Expiry: 31 March 2027.
 - A wrap is keyed by username, which is the only account identifier available.
 - Because a username can change hands, a sign-in that matches a stored wrap is checked before the wrap is shown: blips recorded in the wrap are read with the new token, without comments. Up to three are tried (fewer if the wrap has fewer), stopping at the first clear answer.
 
-| Result                                                                                            | Meaning                    | Action                                                                                                   |
-| ------------------------------------------------------------------------------------------------- | -------------------------- | -------------------------------------------------------------------------------------------------------- |
-| A tried blip reads and belongs to the signed-in username                                          | same member                | show the wrap                                                                                            |
-| A tried blip reads and belongs to a different username                                            | the name has changed hands | delete the old wrap and its link; the member starts afresh                                               |
-| No clear answer: Blipfoto unreachable or rate limiting, or every tried blip deleted or unreadable | unknown                    | neither show nor delete; say we could not confirm the wrap, and offer to try again later or get in touch |
+| Result                                                                                            | Meaning                    | Action                                                                                                                         |
+| ------------------------------------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| A tried blip reads and belongs to the signed-in username                                          | same member                | show the wrap                                                                                                                  |
+| A tried blip reads and belongs to a different username                                            | the name has changed hands | delete the old wrap and its link; the member starts afresh                                                                     |
+| No clear answer: Blipfoto unreachable or rate limiting, or every tried blip deleted or unreadable | unknown                    | neither show nor delete; say we could not confirm the wrap, revoke the token, and offer to sign in again later or get in touch |
 
 - A wrap is only ever deleted by this check on proof of a different owner.
 - The check happens before the token of a returning member is revoked.

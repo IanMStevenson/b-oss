@@ -42,7 +42,7 @@ A wrap is held by the service against the member's Blipfoto account, not on a de
 ```
 1 Welcome → 2 Blipfoto sign-in → 3 Returning
                                    ├─ no wrap yet → 4 Before we start → 5 Making it → 7 Your wrap is ready
-                                   └─ has a wrap ──────────────────────────────────→ 7 Your wrap is ready
+                                   └─ has a wrap, once confirmed as theirs ────────→ 7 ready, 5 being made, or 6 failed
 7 Your wrap is ready → 8 View · 9 Download images · 10 Video · 11 Create link → 12 Manage link · 13 Delete
 Visitor with a link → 14 Shared page, or 15 Link not available
 Any time: 6 Problem · 16 About and privacy · 17 Closed
@@ -67,7 +67,8 @@ Blipfoto's own page, asking for read-only access. We design nothing here.
 - A spinner and "Signing you in".
 - **Declined:** "You didn't give access, so nothing was read." → Welcome.
 - **Failed or stale request:** "Sign-in didn't complete." Button: **Try again**.
-- **Has a wrap:** the new token is revoked at once → Your wrap is ready. Except when signing in through **Make it again**, which keeps it → Before we start.
+- **Has a wrap:** it is first checked to be theirs (see Coming back); if that cannot be confirmed → 6.
+- **Has a finished wrap:** the new token is revoked at once → Your wrap is ready. Except when signing in through **Make it again**, which keeps it → Before we start.
 - **No wrap:** → Before we start.
 
 ## 4. Before we start
@@ -95,14 +96,14 @@ Blipfoto's own page, asking for read-only access. We design nothing here.
 
 One layout: what happened, what was kept, one button.
 
-| Case                               | Message                                                                      | Button        |
-| ---------------------------------- | ---------------------------------------------------------------------------- | ------------- |
-| No blips in 2026                   | "There are no 2026 blips in your journal yet."                               | Sign out      |
-| Blipfoto unreachable for 24 hours  | "We couldn't reach Blipfoto, so your wrap wasn't finished."                  | Start again   |
-| Access withdrawn part way          | "Access to your journal ended before we finished."                           | Sign in again |
-| Stored wrap not confirmed as yours | "We couldn't confirm this wrap is yours just now. Nothing has been changed." | Try again     |
-| Our fault                          | "Something went wrong on our side."                                          | Try again     |
-| Monthly cap reached                | "We've made all the wraps we can this month."                                | none          |
+| Case                               | Message                                                                                                   | Button                                             |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
+| No blips in 2026                   | "There are no 2026 blips in your journal yet."                                                            | Sign out                                           |
+| Blipfoto unreachable for 24 hours  | "We couldn't reach Blipfoto, so your wrap wasn't finished."                                               | Start again                                        |
+| Access withdrawn part way          | "Access to your journal ended before we finished."                                                        | Sign in again                                      |
+| Stored wrap not confirmed as yours | "We couldn't confirm this wrap is yours just now. Nothing has been changed." "Get in touch" link beneath. | Try again (signs in afresh; the token is not kept) |
+| Our fault                          | "Something went wrong on our side."                                                                       | Try again                                          |
+| Monthly cap reached                | "We've made all the wraps we can this month."                                                             | none                                               |
 
 While a pause or retry is still running, the member stays on **Making it**.
 
