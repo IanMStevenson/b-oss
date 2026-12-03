@@ -95,13 +95,14 @@ Blipfoto's own page, asking for read-only access. We design nothing here.
 
 One layout: what happened, what was kept, one button.
 
-| Case                              | Message                                                     | Button        |
-| --------------------------------- | ----------------------------------------------------------- | ------------- |
-| No blips in 2026                  | "There are no 2026 blips in your journal yet."              | Sign out      |
-| Blipfoto unreachable for 24 hours | "We couldn't reach Blipfoto, so your wrap wasn't finished." | Start again   |
-| Access withdrawn part way         | "Access to your journal ended before we finished."          | Sign in again |
-| Our fault                         | "Something went wrong on our side."                         | Try again     |
-| Monthly cap reached               | "We've made all the wraps we can this month."               | none          |
+| Case                               | Message                                                                      | Button        |
+| ---------------------------------- | ---------------------------------------------------------------------------- | ------------- |
+| No blips in 2026                   | "There are no 2026 blips in your journal yet."                               | Sign out      |
+| Blipfoto unreachable for 24 hours  | "We couldn't reach Blipfoto, so your wrap wasn't finished."                  | Start again   |
+| Access withdrawn part way          | "Access to your journal ended before we finished."                           | Sign in again |
+| Stored wrap not confirmed as yours | "We couldn't confirm this wrap is yours just now. Nothing has been changed." | Try again     |
+| Our fault                          | "Something went wrong on our side."                                          | Try again     |
+| Monthly cap reached                | "We've made all the wraps we can this month."                                | none          |
 
 While a pause or retry is still running, the member stays on **Making it**.
 
