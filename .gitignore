@@ -1,6 +1,7 @@
 # Local Worker state and secrets
 .wrangler/
 .dev.vars
+packages/b-wrap26/public/
 
 # Dependencies
 node_modules

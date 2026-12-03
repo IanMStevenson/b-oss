@@ -5,18 +5,21 @@
   "type": "module",
   "description": "b-wrap26, the unofficial year-in-review for a Blipfoto journal: the Cloudflare Worker, D1 records and wrap workflow.",
   "scripts": {
-    "build": "tsc",
-    "typecheck": "tsc --noEmit",
+    "build": "tsc && node scripts/build-web.mjs",
+    "build:web": "node scripts/build-web.mjs",
+    "typecheck": "tsc --noEmit && tsc -p web",
     "test": "vitest run",
     "dev": "wrangler dev --local",
     "stand-in": "node scripts/stand-in.mjs"
   },
   "dependencies": {
     "@b-oss/b-api": "*",
-    "@b-oss/b-wrap26-core": "*"
+    "@b-oss/b-wrap26-core": "*",
+    "@b-oss/b-visual": "*"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^5.20261128.1",
-    "vitest": "^5.1.2"
+    "vitest": "^5.1.2",
+    "esbuild": "^0.28.2"
   }
 }

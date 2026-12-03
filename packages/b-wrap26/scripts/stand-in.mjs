@@ -4,13 +4,14 @@
 // on to the real one with the app's own client id (so nothing is marked as read for anyone). It
 // also gives the Worker a way out from behind a proxy, which the local runtime lacks.
 //
-//   BLIPFOTO_CLIENT_ID=... node scripts/stand-in.mjs [port]
+//   BLIPFOTO_CLIENT_ID=... node scripts/stand-in.mjs [port] [host]
 
 import { createServer } from 'node:http';
 
 const clientId = process.env.BLIPFOTO_CLIENT_ID;
 if (!clientId) throw new Error('Set BLIPFOTO_CLIENT_ID');
 const port = Number(process.argv[2] ?? 8788);
+const host = process.argv[3] ?? '127.0.0.1';
 const REAL = 'https://api.blipfoto.com/4/';
 const PREFIX = 'stand-in:';
 
@@ -22,7 +23,7 @@ const send = (res, status, body, type = 'application/json', headers = {}) => {
 const ok = (res, data) => send(res, 200, JSON.stringify({ error: null, data }));
 
 createServer(async (req, res) => {
-  const url = new URL(req.url, `http://127.0.0.1:${port}`);
+  const url = new URL(req.url, `http://${host}:${port}`);
   const token = (req.headers.authorization ?? '').replace(/^Bearer /, '');
   const username = token.startsWith(PREFIX) ? decodeURIComponent(token.slice(PREFIX.length)) : '';
 
@@ -70,4 +71,4 @@ createServer(async (req, res) => {
   } catch {
     send(res, 502, '');
   }
-}).listen(port, '127.0.0.1', () => console.log(`stand-in on http://127.0.0.1:${port}`));
+}).listen(port, host, () => console.log(`stand-in on http://${host}:${port}`));
