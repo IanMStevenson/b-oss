@@ -149,7 +149,7 @@ Cards carry the wrapped journal's name (for example "{username}'s 2026, wrapped"
 | Cover                                       | always                                                | no                  | blips (thumbnails)  |
 | Days blipped and streak                     | always                                                | no                  |                     |
 | Views, stars, hearts, comments              | always                                                | no                  |                     |
-| Milestone: coming up, or passed             | within 60 blips, or passed this year                  | no                  | the blip, if passed |
+| Milestone: coming up, or passed             | passed during 2026; or, until 31 Dec, within 60 blips | no                  | the blip, if passed |
 | Most viewed / starred / hearted / commented | figure above zero and not won by the blip of the year | no                  | the blip            |
 | Hidden gem                                  | a suitable blip with 5 or more stars                  | no                  | the blip            |
 | Your kit                                    | camera details on 5 or more blips                     | no                  |                     |
