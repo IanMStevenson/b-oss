@@ -140,6 +140,8 @@ A wrap that fails or is cancelled does not use up the day's wrap; there is a lim
 
 Cards without enough data are left out.
 
+Cards carry the wrapped journal's name (for example "{username}'s 2026, wrapped" on the cover). The closing Top blips card is headed "b-wrap26 - your 2026 Blipfoto Wrapped".
+
 | Card                                        | Shown when                                            | Names other members | Links to            |
 | ------------------------------------------- | ----------------------------------------------------- | ------------------- | ------------------- |
 | Cover                                       | always                                                | no                  | blips (thumbnails)  |
