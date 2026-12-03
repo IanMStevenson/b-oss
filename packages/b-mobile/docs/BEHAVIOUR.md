@@ -36,7 +36,8 @@ Known Blipfoto API limits: [AppLimitations.md](AppLimitations.md). Paths are rel
 - **Browse**: 7 tabs — Recent, Following\*, Me\*, Popular, Milestones, New Blippers, Nearby
   (\*signed in). Only the active tab is mounted; choosing a tab starts it at page 1. Recent has a
   fixed 900-entry total; Me shows a calendar and the profile's entry total; Nearby needs location
-  ("Allow location" button if refused or no fix).
+  ("Allow location" button if refused or no fix). On Android, Nearby, the map's my-location button and
+  the location picker request a precise fix (b-oss#1109); approximate access also works.
 - **Source-list bar** (b-oss#819): opening an entry from a _source-list_ grid (Browse
   Recent / Following / Popular / Milestones / New Blippers / Nearby, Search entries, Tag entries, a
   profile's Faves — not Me or a journal's own Entries grid, where journal prev/next already does the

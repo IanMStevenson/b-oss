@@ -100,7 +100,10 @@ export async function getCurrentPosition(): Promise<Coordinates | null> {
   if (usesBrowserLocation()) return desktopPosition();
   await ensurePermission();
   try {
-    const position = await Geolocation.getCurrentPosition({ enableHighAccuracy: false });
+    // Every caller acts on a user's request for where they are now (tagging an entry, Nearby, the
+    // map's my-location), so ask for a precise fix. On Android 12+ this is what requests precise
+    // access; a user who grants only approximate still gets an approximate position (b-oss#1109).
+    const position = await Geolocation.getCurrentPosition({ enableHighAccuracy: true });
     return { lat: position.coords.latitude, lon: position.coords.longitude };
   } catch {
     // Permission is held but no fix could be obtained (GPS off, timed out, no signal) — distinct

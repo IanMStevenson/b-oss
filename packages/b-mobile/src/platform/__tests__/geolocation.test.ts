@@ -50,6 +50,14 @@ describe('getCurrentPosition', () => {
     plugin.checkPermissions.mockResolvedValue({ location: 'granted', coarseLocation: 'granted' });
     plugin.getCurrentPosition.mockResolvedValue({ coords: { latitude: 1, longitude: 2 } });
     await expect(getCurrentPosition()).resolves.toEqual({ lat: 1, lon: 2 });
+    expect(plugin.getCurrentPosition).toHaveBeenCalledWith({ enableHighAccuracy: true });
+  });
+
+  it('still reads a position when only approximate access is granted (b-oss#1109)', async () => {
+    plugin.checkPermissions.mockResolvedValue({ location: 'denied', coarseLocation: 'granted' });
+    plugin.getCurrentPosition.mockResolvedValue({ coords: { latitude: 1, longitude: 2 } });
+    await expect(getCurrentPosition()).resolves.toEqual({ lat: 1, lon: 2 });
+    expect(plugin.requestPermissions).not.toHaveBeenCalled();
   });
 
   it('rejects when permission is refused, and resolves null when no fix can be had', async () => {
