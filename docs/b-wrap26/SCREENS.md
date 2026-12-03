@@ -8,6 +8,7 @@ How it works underneath is in [ARCHITECTURE.md](ARCHITECTURE.md). Wording in quo
 - The service is **b-wrap26**, a web app of its own at `wrap26.b-oss.dev`, linked from [b-oss.dev](https://b-oss.dev).
 - Unofficial service: every page says it is not run by or endorsed by Blipfoto, and links to **About and privacy**.
 - One web app for phones and desktops. Cards are 9:16 images drawn on the server and scaled to fit.
+- A sign-in on this site lasts 7 days. A wrap can be made again once a day.
 - Signed-in pages need a Blipfoto sign-in. The only page about someone's journal that works without one is a shared page.
 - Signed-in pages show the username and **Sign out**.
 - A wrap covers the signed-in member's own journal, for 2026.
@@ -141,7 +142,7 @@ A wrap that fails or is cancelled does not use up the day's wrap; there is a lim
 
 Cards without enough data are left out.
 
-Cards carry the wrapped journal's name (for example "{username}'s 2026, wrapped" on the cover). The closing Top blips card is headed "b-wrap26 - your 2026 Blipfoto Wrapped".
+Cards carry the wrapped journal's name (for example "{username}'s 2026, wrapped" on the cover). The closing Top blips card is headed "2026 on Blipfoto - Wrapped".
 
 | Card                                        | Shown when                                            | Names other members | Links to            |
 | ------------------------------------------- | ----------------------------------------------------- | ------------------- | ------------------- |
@@ -226,8 +227,3 @@ After the end date, every address shows: "b-wrap26 has closed. Stored wraps have
 ## Not in the first version
 
 E-mail when a wrap is ready; year-on-year comparison; places and tags cards; posting directly to social platforms.
-
-## Open questions
-
-1. How long a sign-in lasts on this site (suggested: 7 days).
-2. Whether "once a day" is the right limit for making it again.
