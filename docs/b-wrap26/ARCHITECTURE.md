@@ -72,7 +72,8 @@ Expiry: 31 March 2027.
 | A tried blip reads and belongs to a different username                                            | the name has changed hands | delete the old wrap and its link; the member starts afresh                                                                     |
 | No clear answer: Blipfoto unreachable or rate limiting, or every tried blip deleted or unreadable | unknown                    | neither show nor delete; say we could not confirm the wrap, revoke the token, and offer to sign in again later or get in touch |
 
-- A wrap is only ever deleted by this check on proof of a different owner.
+- A wrap with recorded blips is only ever deleted by this check on proof of a different owner.
+- A wrap with no recorded blips (waiting, failed early, or no blips in the year) has no blips to check and no content to keep. If it is still running, its progress is shown only after the token it holds is confirmed to be for the same username (`GET oauth/token`); otherwise, and in every other such case, the record is discarded and the member goes to the consent page.
 - The check happens before the token of a returning member is revoked.
 
 ## Sharing and revocation
