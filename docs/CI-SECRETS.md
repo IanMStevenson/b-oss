@@ -31,7 +31,8 @@ Items marked **planned** are not in place until the PR named beside them has mer
   `startup_failure` ([b-oss#1095](https://github.com/IanMStevenson/b-oss/issues/1095)). Such a workflow runs
   with a write token, so it must never check out or run pull request code.
 - **CLA signatures** are committed by the CLA workflow to `signatures/cla.json` on the `cla-signatures` branch.
-  That branch must stay unprotected, because the action pushes to it directly.
+  The action pushes to it directly, so it must not require a pull request or status checks. A ruleset blocking
+  only deletion and force-push is fine and protects the record.
 - Store publication (Play, Microsoft Store, Chrome Web Store) is always a manual upload. CI only builds.
 
 ## 2. Environments
