@@ -1,0 +1,133 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Ian Stevenson
+
+// Shared links: choosing what one shows, and serving it to anyone who has it.
+
+import type { Manifest, RenderedCard } from '@b-oss/b-wrap26-core';
+
+import type { Context } from './context.js';
+import { randomId } from './crypto.js';
+import { getShare, getShareById, getWrap, putShare, type ShareRow, type WrapRow } from './db.js';
+import { getJson, wrapPrefix } from './files.js';
+import { closedPage, sharedPage, unavailablePage } from './share-page.js';
+
+/** What names a card from one wrap to the next. There is one of each kind, but several awards. */
+const cardKey = (card: RenderedCard): string =>
+  card.kind === 'award' ? `award:${card.title}` : card.kind;
+
+const manifestOf = (ctx: Context, wrap: WrapRow): Promise<Manifest | null> =>
+  getJson<Manifest>(ctx.files, `${wrapPrefix(wrap.id)}manifest.json`);
+
+function chosen(share: ShareRow, cards: RenderedCard[]): RenderedCard[] {
+  const keys = new Set(JSON.parse(share.cards) as string[]);
+  return cards.filter((card) => keys.has(cardKey(card)));
+}
+
+/** The member's link as their pages see it: the chosen cards by their numbers in the wrap. */
+export async function shareStatus(
+  ctx: Context,
+  member: string,
+  cards: RenderedCard[],
+): Promise<{ id: string; cards: number[] } | null> {
+  const share = await getShare(ctx.db, member);
+  if (!share) return null;
+  return { id: share.id, cards: chosen(share, cards).map((card) => cards.indexOf(card) + 1) };
+}
+
+interface Choice {
+  /** The wrap the numbers refer to. */
+  wrap: string;
+  cards: number[];
+  understood: true;
+}
+
+function isChoice(value: unknown): value is Choice {
+  const v = value as Partial<Choice> | null;
+  return (
+    typeof v?.wrap === 'string' &&
+    v.understood === true &&
+    Array.isArray(v.cards) &&
+    v.cards.length > 0 &&
+    v.cards.every((n) => Number.isInteger(n))
+  );
+}
+
+/** Creates the member's link, or changes what it shows; its address stays the same. */
+export async function choose(
+  ctx: Context,
+  member: string,
+  body: unknown,
+): Promise<'saved' | 'bad-request' | 'wrap-changed'> {
+  if (!isChoice(body)) return 'bad-request';
+  const wrap = await getWrap(ctx.db, member);
+  if (!wrap || wrap.id !== body.wrap) return 'wrap-changed';
+  const cards = (await manifestOf(ctx, wrap))?.cards ?? [];
+  const picked = body.cards.map((n) => cards[n - 1]);
+  if (picked.some((card) => !card)) return 'bad-request';
+  const keys = picked.flatMap((card) => (card ? [cardKey(card)] : []));
+  const existing = await getShare(ctx.db, member);
+  const row = {
+    member,
+    id: existing?.id ?? randomId(),
+    cards: JSON.stringify([...new Set(keys)]),
+    consented_at: ctx.now(),
+  };
+  await putShare(ctx.db, row, wrap.id);
+  // Nothing is written if the wrap was replaced or deleted while this ran.
+  return (await getWrap(ctx.db, member))?.id === wrap.id ? 'saved' : 'wrap-changed';
+}
+
+/** What a link shows just now, or null if it shows nothing. */
+async function shown(ctx: Context, id: string) {
+  const share = await getShareById(ctx.db, id);
+  const wrap = share ? await getWrap(ctx.db, share.member) : null;
+  const manifest = wrap ? await manifestOf(ctx, wrap) : null;
+  if (!share || !wrap || !manifest) return null;
+  const cards = chosen(share, manifest.cards);
+  return cards.length ? { wrap, cards } : null;
+}
+
+// Nothing is cached: a link that has been turned off stops at once.
+const HEADERS = {
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+  'X-Robots-Tag': 'noindex, nofollow',
+};
+
+const POLICY =
+  "default-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; " +
+  "frame-ancestors 'none'; style-src 'self' 'unsafe-inline'";
+
+const html = (body: string, status = 200): Response =>
+  new Response(body, {
+    status,
+    headers: {
+      ...HEADERS,
+      'Content-Type': 'text/html; charset=utf-8',
+      'Content-Security-Policy': POLICY,
+    },
+  });
+
+export const closedShare = (): Response => html(closedPage(), 410);
+
+/** Everything under /s/: the page, its list of cards and the card images. No sign-in. */
+export async function serveShare(ctx: Context, url: URL): Promise<Response> {
+  const unavailable = (): Response => html(unavailablePage(), 404);
+  const route = /^\/s\/([\w-]{1,64})(?:\/(wrap\.json|cards\/(\d{1,2})))?$/.exec(url.pathname);
+  const found = route?.[1] ? await shown(ctx, route[1]) : null;
+  if (!route || !found) return unavailable();
+  const [, id = '', part, number] = route;
+  const { wrap, cards } = found;
+  if (!part) return html(sharedPage(url.origin, id, wrap.username, cards));
+  if (part === 'wrap.json') {
+    return Response.json(
+      { cards: cards.map(({ title, alt, links }) => ({ title, alt, links })) },
+      { headers: HEADERS },
+    );
+  }
+  const card = cards[Number(number) - 1];
+  const image = card ? await ctx.files.get(`${wrapPrefix(wrap.id)}${card.file}`) : null;
+  if (!image) return unavailable();
+  return new Response(image, { headers: { ...HEADERS, 'Content-Type': 'image/jpeg' } });
+}

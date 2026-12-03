@@ -24,6 +24,7 @@ const base: WrapStatus = {
   consentPending: false,
   refusal: null,
   wrap: null,
+  share: null,
   job: null,
 };
 const wrap = { id: 'w1', madeAt: Date.parse('2026-12-03T10:00:00Z'), cards: [card, card] };
@@ -45,6 +46,10 @@ const local = (over: Partial<Local> = {}): Local => ({
   busy: null,
   failure: null,
   canShare: false,
+  canShareLink: false,
+  canCopy: false,
+  origin: 'https://wrap.test',
+  understood: false,
   watched: false,
   ...over,
 });
@@ -148,6 +153,35 @@ describe('render', () => {
   it('offers sharing only where the device can', () => {
     expect(page(signedIn({ wrap }), '#download')).not.toContain('data-act="share"');
     expect(page(signedIn({ wrap }), '#download', { canShare: true })).toContain('data-act="share"');
+  });
+});
+
+describe('a shared link', () => {
+  const shared = { id: 'abc', cards: [1] };
+
+  it('opens the form until there is a link, and then its management', () => {
+    expect(name(signedIn({ wrap }), '#link')).toBe('create-link');
+    expect(name(signedIn({ wrap, share: shared }), '#link')).toBe('manage-link');
+    expect(name(signedIn({ wrap, share: shared }), '#change')).toBe('create-link');
+    expect(page(signedIn({ wrap, share: shared }), '#link')).toContain('https://wrap.test/s/abc');
+  });
+
+  it('cannot be made until the warning is accepted', () => {
+    const html = page(signedIn({ wrap, protected: true }), '#link');
+    expect(html).toMatch(/data-act="share-link" disabled/);
+    expect(html).toContain('Anyone with this link can see');
+    expect(html).toContain('Your journal is protected');
+    expect(page(signedIn({ wrap }), '#link', { understood: true })).not.toMatch(
+      /data-act="share-link" disabled/,
+    );
+  });
+
+  it('warns when a chosen card names other members', () => {
+    const named = { ...wrap, cards: [card, { ...card, namesOthers: true }] };
+    expect(page(signedIn({ wrap: named }), '#link')).not.toContain("other members' names");
+    expect(page(signedIn({ wrap: named }), '#link', { chosen: new Set([2]) })).toContain(
+      "other members' names",
+    );
   });
 });
 

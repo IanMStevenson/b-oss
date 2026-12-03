@@ -6,7 +6,7 @@ logic is in `b-wrap26-core`; the cards are drawn by `b-wrap26-render`.
 
 The pages are in `web/` (plain TypeScript, styled from `b-visual`), built into `public/`.
 
-**Not deployed, and not complete:** no share links or video yet.
+**Not deployed, and not complete:** no video yet.
 
 ## Running it locally
 

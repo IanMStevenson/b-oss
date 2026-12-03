@@ -6,12 +6,13 @@ import type { Manifest } from '@b-oss/b-wrap26-core';
 import { callback, login } from './auth.js';
 import { CLOSES_AT, dropToken, heldToken, storeToken, type Context } from './context.js';
 import { randomId } from './crypto.js';
-import { createJob, getJob, getToken, getWrap, queuedAhead } from './db.js';
+import { createJob, deleteShare, getJob, getToken, getWrap, queuedAhead } from './db.js';
 import { getJson, wrapPrefix } from './files.js';
 import { forgetJob, forgetMember } from './forget.js';
 import { failJob } from './job.js';
 import { mayStart, noteStart } from './limits.js';
 import { readSession, setCookie, type Session } from './session.js';
+import { choose, closedShare, serveShare, shareStatus } from './share.js';
 
 const SECURITY = {
   'Cache-Control': 'no-store',
@@ -47,6 +48,7 @@ async function status(ctx: Context, session: Session): Promise<Response> {
     consentPending: token?.purpose === 'consent',
     refusal: await mayStart(ctx, member),
     wrap: wrap && manifest ? { id: wrap.id, madeAt: wrap.made_at, cards: manifest.cards } : null,
+    share: manifest ? await shareStatus(ctx, member, manifest.cards) : null,
     job: job
       ? {
           state: job.state,
@@ -116,10 +118,20 @@ async function card(ctx: Context, session: Session, number: number): Promise<Res
   });
 }
 
+async function share(ctx: Context, session: Session, request: Request): Promise<Response> {
+  const body: unknown = await request.json().catch(() => null);
+  const outcome = await choose(ctx, session.member, body);
+  if (outcome === 'saved') return json({ saved: true });
+  return error(outcome === 'bad-request' ? 400 : 409, outcome);
+}
+
 export async function handle(ctx: Context, request: Request): Promise<Response> {
   const url = new URL(request.url);
   const route = `${request.method} ${url.pathname}`;
-  if (ctx.now() >= CLOSES_AT) return error(410, 'closed');
+  // HEAD too: some link previewers ask that first.
+  const shared = ['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith('/s/');
+  if (ctx.now() >= CLOSES_AT) return shared ? closedShare() : error(410, 'closed');
+  if (shared) return serveShare(ctx, url);
   if (route === 'GET /auth/login') return login(ctx, request);
   if (route === 'GET /auth/callback') return callback(ctx, request);
   if (!url.pathname.startsWith('/api/')) return error(404, 'not-found');
@@ -144,6 +156,11 @@ export async function handle(ctx: Context, request: Request): Promise<Response> 
     case 'POST /api/wrap/cancel':
       await forgetJob(ctx, member);
       return json({ cancelled: true });
+    case 'PUT /api/wrap/share':
+      return share(ctx, session, request);
+    case 'DELETE /api/wrap/share':
+      await deleteShare(ctx.db, member);
+      return json({ off: true });
     case 'DELETE /api/wrap':
       await forgetMember(ctx, member);
       return json({ deleted: true }, 200, signedOut(request));

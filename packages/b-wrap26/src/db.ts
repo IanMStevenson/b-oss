@@ -104,6 +104,36 @@ export const deleteWrap = (db: DbLike, member: string) =>
 
 export const allWraps = (db: DbLike) => all<WrapRow>(db, 'SELECT * FROM wraps');
 
+export interface ShareRow {
+  member: string;
+  id: string;
+  cards: string;
+  consented_at: number;
+}
+
+export const getShare = (db: DbLike, member: string) =>
+  first<ShareRow>(db, 'SELECT * FROM shares WHERE member = ?', member);
+
+export const getShareById = (db: DbLike, id: string) =>
+  first<ShareRow>(db, 'SELECT * FROM shares WHERE id = ?', id);
+
+/** Records a link, but only while the wrap it was chosen from is still the member's. */
+export const putShare = (db: DbLike, row: ShareRow, wrapId: string) =>
+  run(
+    db,
+    `INSERT OR REPLACE INTO shares (member, id, cards, consented_at)
+     SELECT ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM wraps WHERE member = ? AND id = ?)`,
+    row.member,
+    row.id,
+    row.cards,
+    row.consented_at,
+    row.member,
+    wrapId,
+  );
+
+export const deleteShare = (db: DbLike, member: string) =>
+  run(db, 'DELETE FROM shares WHERE member = ?', member);
+
 export const getJob = (db: DbLike, member: string) =>
   first<JobRow>(db, 'SELECT * FROM jobs WHERE member = ?', member);
 
@@ -245,7 +275,7 @@ export const setSessionsFrom = (db: DbLike, member: string, from: number) =>
   run(db, 'INSERT OR REPLACE INTO accounts (member, sessions_from) VALUES (?, ?)', member, from);
 
 export async function wipe(db: DbLike): Promise<void> {
-  for (const table of ['accounts', 'wraps', 'jobs', 'tokens', 'usage', 'months']) {
+  for (const table of ['accounts', 'wraps', 'shares', 'jobs', 'tokens', 'usage', 'months']) {
     await run(db, `DELETE FROM ${table}`);
   }
 }

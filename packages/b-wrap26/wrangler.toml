@@ -11,7 +11,7 @@ compatibility_date = "2026-08-04"
 # The pages (web/, built into public/ by scripts/build-web.mjs). The Worker answers the rest.
 [assets]
 directory = "./public"
-run_worker_first = ["/api/*", "/auth/*"]
+run_worker_first = ["/api/*", "/auth/*", "/s/*"]
 
 [[d1_databases]]
 binding = "DB"
