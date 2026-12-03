@@ -12,7 +12,7 @@ The pages are in `web/` (plain TypeScript, styled from `b-visual`), built into `
 
 ```bash
 npm run image -w @b-oss/b-wrap26-render
-packages/b-wrap26/scripts/local.sh        # http://127.0.0.1:8787/
+packages/b-wrap26/scripts/local.sh        # http://127.0.0.1:8787/ (HOST=<address> to use another)
 ```
 
 Blipfoto is replaced by `scripts/stand-in.mjs`: its sign-in page asks which public journal to wrap
