@@ -41,7 +41,7 @@ Blipfoto's own page, asking for read-only access. We design nothing here.
 - A spinner and "Signing you in".
 - **Declined:** "You didn't give access, so nothing was read." → Welcome.
 - **Failed or stale request:** "Sign-in didn't complete." Button: **Try again**.
-- **Has a wrap:** the new token is revoked at once → Your wrap.
+- **Has a wrap:** the new token is revoked at once → Your wrap. Except when signing in through **Make it again**, which keeps it → Before we start.
 - **No wrap:** → Before we start.
 
 ## 4. Before we start
@@ -78,6 +78,8 @@ One layout: what happened, what was kept, one button.
 | Monthly cap reached               | "We've made all the wraps we can this month."               | none          |
 
 While a pause or retry is still running, the member stays on **Making it**.
+
+A wrap that fails or is cancelled does not use up the day's wrap; there is a limit of three starts a day.
 
 ## 7. Your wrap
 

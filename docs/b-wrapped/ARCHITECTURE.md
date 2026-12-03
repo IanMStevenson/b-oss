@@ -38,16 +38,16 @@ Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087
 
 ## Storage
 
-| Where        | What                                                                                    | Kept                                                                                                |
-| ------------ | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| D1 `wraps`   | username, year, state, progress, protected or not, template version, timestamps         | until deleted or expiry                                                                             |
-| D1 `shares`  | random id, wrap, chosen cards, when consent was given                                   | as above                                                                                            |
-| D1 `tokens`  | AES-GCM-encrypted read token                                                            | from sign-in until the wrap finishes, is cancelled or fails for good; an hour if never consented to |
-| D1 `usage`   | keyed hash of the username and when a wrap was last started; a count of wraps per month | until 31 March 2027, **including after Delete**                                                     |
-| R2 `raw/`    | fetched batches (resume points)                                                         | deleted when the wrap is ready                                                                      |
-| R2 `wraps/`  | stats JSON, card images, link-area manifest, videos                                     | until deleted or expiry                                                                             |
-| Render queue | waiting wraps                                                                           | transient                                                                                           |
-| Device       | session cookie                                                                          | session                                                                                             |
+| Where        | What                                                                                                 | Kept                                                                                                |
+| ------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| D1 `wraps`   | username, year, state, progress, protected or not, template version, timestamps                      | until deleted or expiry                                                                             |
+| D1 `shares`  | random id, wrap, chosen cards, when consent was given                                                | as above                                                                                            |
+| D1 `tokens`  | AES-GCM-encrypted read token                                                                         | from sign-in until the wrap finishes, is cancelled or fails for good; an hour if never consented to |
+| D1 `usage`   | keyed hash of the username, today's starts and when a wrap last finished; a count of wraps per month | until 31 March 2027, **including after Delete**                                                     |
+| R2 `raw/`    | fetched batches (resume points)                                                                      | deleted when the wrap is ready                                                                      |
+| R2 `wraps/`  | stats JSON, card images, link-area manifest, videos                                                  | until deleted or expiry                                                                             |
+| Render queue | waiting wraps                                                                                        | transient                                                                                           |
+| Device       | session cookie                                                                                       | session                                                                                             |
 
 Expiry: 31 March 2027.
 
@@ -57,7 +57,7 @@ Expiry: 31 March 2027.
 - Request limits are per access token ([API notes](../../packages/b-api/docs/api-general.md#rate-limits)): 450 per 15 minutes ([figure](../../packages/b-api/docs/integration-testing.md#rate-limits)). A year needs about 350 to 390 calls, so each wrap runs within its member's own allowance. The app has a separate allowance.
 - Reading an entry with its comments clears that member's unread comment notifications for the entry ([API reference](../../packages/b-api/docs/api-reference.md)). The member is warned, and shown the unread total (`messages/totals/unread`, which has no side effect), before anything is read.
 - Sign-in uses Blipfoto's **web app** type with an `https` return address and the authorisation-code flow ([API notes](../../packages/b-api/docs/api-general.md#oauth-for-web-apps)). The token goes from Blipfoto to the Worker and never reaches the browser. Not yet proven: the notes list the client secret among the parameters of the first redirect, which would expose it in the browser; check this when the app is registered.
-- The Worker confirms a new token was issued to this app (`GET oauth/token`) before trusting the username. The token is stored encrypted, for as long as the storage table says, then revoked. A returning member with a finished wrap needs no token, so theirs is revoked at once.
+- The Worker confirms a new token was issued to this app (`GET oauth/token`) before trusting the username. The token is stored encrypted, for as long as the storage table says, then revoked. A returning member with a finished wrap needs no token, so theirs is revoked at once, unless they signed in through **Make it again**: `GET /auth/login` records that intent against the `state`, and the callback then keeps the token and goes to the consent page.
 
 ## Sharing and revocation
 
@@ -71,5 +71,5 @@ Expiry: 31 March 2027.
 - On a rate-limit reply: keep what was read, sleep until reset, resume. No action from the member.
 - Simultaneous wraps queue only for containers, up to a configured cap; the member sees progress and can close the page.
 - If Blipfoto is unreachable: retry with backoff; give up after 24 hours with a clear message.
-- Caps on concurrent containers and on wraps per month. Once a day and the monthly cap are enforced from `usage`, so deleting a wrap does not reset them.
+- Caps on concurrent containers and on wraps per month. Once a day and the monthly cap are enforced from `usage`, so deleting a wrap does not reset them. Only a wrap that finishes counts against either; failed and cancelled ones do not, up to three starts a day.
 - No e-mail in the first version; a possible later feature.
