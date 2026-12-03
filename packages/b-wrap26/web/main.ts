@@ -7,7 +7,9 @@ import { load, send, unreadTotal, type Loaded, type WrapStatus } from './api.js'
 import { header } from './chrome.js';
 import { canShareImages, saveCard, saveZip, shareCards } from './save.js';
 import { screenFor, type Screen } from './screen.js';
+import { linkAddress } from './link-views.js';
 import { render, type Local } from './views.js';
+import { onSteps } from './viewer.js';
 
 const POLL_MS = 3000;
 
@@ -22,11 +24,15 @@ let screen: Screen = { name: 'welcome', notice: null };
 const local: Local = {
   card: 0,
   chosen: new Set(),
+  understood: false,
   unread: undefined,
   recounted: false,
   busy: null,
   failure: null,
   canShare: canShareImages(),
+  canShareLink: typeof navigator.share === 'function',
+  canCopy: window.isSecureContext && 'clipboard' in navigator,
+  origin: location.origin,
   watched: false,
 };
 let shown = '';
@@ -57,6 +63,14 @@ function arrive(previous: Screen['name']): void {
   if (screen.name === 'view') local.card = 0;
   if (screen.name === 'download')
     local.chosen = new Set(status()?.wrap?.cards.map((_, i) => i + 1));
+  if (screen.name === 'create-link') {
+    const { wrap, share } = screen.status;
+    // What is already shared, or else every card that names nobody else.
+    local.chosen = new Set(
+      share?.cards ?? wrap?.cards.flatMap((card, i) => (card.namesOthers ? [] : [i + 1])),
+    );
+    local.understood = false;
+  }
   // What was just drawn may show what was left from last time.
   draw();
   if (screen.name === 'before' && screen.status.consentPending && !screen.status.refusal) {
@@ -128,9 +142,27 @@ const start = (): Promise<void> =>
 
 const chosen = (): number[] => [...local.chosen].sort((a, b) => a - b);
 
+const saveLink = (wrap: string): Promise<void> =>
+  working('Saving…', async () => {
+    const body = { wrap, cards: chosen(), understood: local.understood };
+    if (!(await send('PUT', '/api/wrap/share', body))) throw new Error('share');
+    goTo('#link');
+    await refresh();
+  });
+
+const address = (): string => {
+  const share = status()?.share;
+  return share ? linkAddress(location.origin, share.id) : '';
+};
+
 function step(by: number): void {
   const last = (status()?.wrap?.cards.length ?? 1) - 1;
   local.card = Math.max(0, Math.min(last, local.card + by));
+  draw();
+}
+
+function say(message: string): void {
+  local.failure = message;
   draw();
 }
 
@@ -181,6 +213,31 @@ function act(name: string, arg: string): void {
       local.chosen = new Set();
       draw();
       break;
+    case 'understood':
+      local.understood = !local.understood;
+      draw();
+      break;
+    case 'share-link':
+      if (mine?.wrap && local.understood) void saveLink(mine.wrap.id);
+      break;
+    case 'copy':
+      void navigator.clipboard.writeText(address()).then(
+        () => say('Copied.'),
+        () => say("That didn't work. Select the link and copy it."),
+      );
+      break;
+    case 'send-link':
+      void working('Sharing…', () => navigator.share({ url: address() }));
+      break;
+    case 'unshare':
+      if (
+        window.confirm(
+          'Turn off the link? It stops working at once. A new link would have a new address.',
+        )
+      ) {
+        void leave('DELETE', '/api/wrap/share', '#ready');
+      }
+      break;
     case 'save-card':
       if (mine)
         void saveCard(mine, Number(arg)).catch(() => window.alert("That didn't work. Try again."));
@@ -204,20 +261,9 @@ document.addEventListener('click', (event) => {
 
 document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape') document.body.classList.remove('menu');
-  if (screen.name === 'view' && event.key === 'ArrowRight') step(1);
-  if (screen.name === 'view' && event.key === 'ArrowLeft') step(-1);
 });
 
-let touched: number | null = null;
-document.addEventListener('touchstart', (e) => (touched = e.touches[0]?.clientX ?? null), {
-  passive: true,
-});
-document.addEventListener('touchend', (e) => {
-  const moved = (e.changedTouches[0]?.clientX ?? 0) - (touched ?? 0);
-  if (screen.name !== 'view' || touched === null || Math.abs(moved) < 50) return;
-  e.preventDefault();
-  step(moved < 0 ? 1 : -1);
-});
+onSteps(() => screen.name === 'view', step);
 
 window.addEventListener('hashchange', update);
 void refresh();

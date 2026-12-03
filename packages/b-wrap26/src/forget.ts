@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Ian Stevenson
 
 import { dropToken, type Context } from './context.js';
-import { deleteJob, deleteWrap, getJob, getWrap } from './db.js';
+import { deleteJob, deleteShare, deleteWrap, getJob, getWrap } from './db.js';
 import { rawPrefix, wrapPrefix } from './files.js';
 
 /** Stops a wrap being made and removes what was read. A finished wrap stays. */
@@ -18,6 +18,7 @@ export async function forgetJob(ctx: Context, member: string): Promise<void> {
 /** Everything held about a member's wrap. The usage count stays, so limits are not reset. */
 export async function forgetMember(ctx: Context, member: string): Promise<void> {
   const wrap = await getWrap(ctx.db, member);
+  await deleteShare(ctx.db, member);
   await deleteWrap(ctx.db, member);
   await forgetJob(ctx, member);
   if (wrap) await ctx.files.deletePrefix(wrapPrefix(wrap.id));

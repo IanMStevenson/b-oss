@@ -8,46 +8,9 @@ import { storeToken } from '../context.js';
 import { getJob, getToken, getWrap } from '../db.js';
 import { makeWrap } from '../job.js';
 import { RendererError } from '../renderer.js';
-import { handle } from '../routes.js';
 import { sweep } from '../sweep.js';
+import { browser } from './browser.js';
 import { steps, world, type World } from './fakes.js';
-
-const ORIGIN = 'https://wrap.test';
-
-/** A browser: keeps cookies between requests. */
-function browser(w: World) {
-  const jar = new Map<string, string>();
-  const send = async (method: string, path: string, headers: Record<string, string> = {}) => {
-    const cookie = [...jar].map(([k, v]) => `${k}=${v}`).join('; ');
-    const response = await handle(
-      w.ctx,
-      new Request(`${ORIGIN}${path}`, {
-        method,
-        headers: { Cookie: cookie, Origin: ORIGIN, ...headers },
-      }),
-    );
-    for (const set of response.headers.getSetCookie()) {
-      const [name = '', value = ''] = (set.split(';')[0] ?? '').split('=');
-      if (value) jar.set(name, value);
-      else jar.delete(name);
-    }
-    return response;
-  };
-  const signIn = async (username: string, again = false) => {
-    const away = await send('GET', `/auth/login${again ? '?again=1' : ''}`);
-    const state = new URL(away.headers.get('Location') ?? '').searchParams.get('state');
-    const back = await send('GET', `/auth/callback?code=${username}&state=${state}`);
-    return back.headers.get('Location');
-  };
-  const status = async () =>
-    (await send('GET', '/api/wrap')).json<{
-      consentPending: boolean;
-      wrap: { cards: unknown[] } | null;
-      job: { state: string; error: string | null; read: number; total: number } | null;
-      refusal: { refused: string } | null;
-    }>();
-  return { send, signIn, status, jar };
-}
 
 async function started(w: World, username = 'Owner') {
   const b = browser(w);

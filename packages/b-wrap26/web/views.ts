@@ -3,28 +3,15 @@
 
 // Each screen as markup. Pure: what is shown depends only on what is passed in.
 
-import type { RenderedCard } from '@b-oss/b-wrap26-core';
-
 import { cardUrl, type WrapStatus } from './api.js';
+import { chooser } from './chooser.js';
 import { button, date, esc, when } from './html.js';
+import { createLink, manageLink } from './link-views.js';
+import { back, progress, row, type Local } from './parts.js';
 import type { Screen } from './screen.js';
+import { viewer } from './viewer.js';
 
-/** What the member is doing on a screen, kept while the figures behind it are refreshed. */
-export interface Local {
-  card: number;
-  chosen: Set<number>;
-  /** undefined: still asking. null: could not be had. */
-  unread: number | null | undefined;
-  /** The total changed between showing the page and pressing Continue. */
-  recounted: boolean;
-  /** Work under way: buttons that would start more of it are disabled. */
-  busy: string | null;
-  /** Why the last thing asked for did not happen. */
-  failure: string | null;
-  canShare: boolean;
-  /** A wrap has been seen being made on this visit, so its owner is not just coming back. */
-  watched: boolean;
-}
+export type { Local } from './parts.js';
 
 const CONTACT = 'https://b-oss.dev/contact';
 const SOURCE = 'https://github.com/IanMStevenson/b-oss';
@@ -34,10 +21,6 @@ const external = (href: string, label: string): string =>
 
 const signIn = (label: string, again = false): string =>
   `<a class="button go" href="/auth/login${again ? '?again=1' : ''}">${esc(label)}</a>`;
-
-const row = (...items: string[]): string => `<div class="row">${items.join('')}</div>`;
-
-const back = '<p><a class="button" href="#ready">← Back</a></p>';
 
 function welcome(notice: 'declined' | 'failed' | 'unconfirmed' | null): string {
   const said =
@@ -65,11 +48,6 @@ function refused(refusal: NonNullable<WrapStatus['refusal']>): string {
   }
   return `That is enough tries for today: try again after ${when(refusal.again)}.`;
 }
-
-const progress = (local: Local): string => {
-  const said = local.busy ?? local.failure;
-  return said ? `<p role="status">${esc(said)}</p>` : '';
-};
 
 function before(status: WrapStatus, local: Local): string {
   const head = `<h1>Before we start</h1><p>Signed in as <b>${esc(status.username)}</b>.</p>`;
@@ -164,50 +142,31 @@ function ready(status: WrapStatus, local: Local): string {
       : '';
   const heading = local.watched ? 'Your 2026 is wrapped' : `Welcome back, ${esc(status.username)}`;
   return `<h1>${heading}</h1>${replacing}<div class="cover"><a href="#view"><img src="${cardUrl(wrap.id, 1)}" alt="${esc(wrap.cards[0]?.alt ?? 'Your cover card')}"></a><p class="dim">Made on ${date(wrap.madeAt)}. Figures are as they were then.</p></div>
-<div class="choices">${choice('#view', 'Look through your cards', 'Enjoy it yourself first. Nothing is shared.')}${choice('#download', 'Download the images', 'For Instagram or Facebook stories, or to keep or print your favourites.')}</div>
+<div class="choices">${choice('#view', 'Look through your cards', 'Enjoy it yourself first. Nothing is shared.')}${choice('#link', status.share ? 'Share a web link <em>Link is on</em>' : 'Share a web link', 'Send to friends and family by message or e-mail, or post it on Facebook. They can tap through to your blips.')}${choice('#download', 'Download the images', 'For Instagram or Facebook stories, or to keep or print your favourites.')}</div>
 <p class="dim">Not sure? Look through your cards first. You can come back here at any time, from any device.</p>
-<p class="dim">Sharing by web link and making a video are not available yet.</p>
+<p class="dim">Making a video is not available yet.</p>
 ${status.refusal ? `<p class="dim">${refused(status.refusal)}</p>` : ''}${row(button('Make it again', 'again', { disabled: status.refusal !== null || (job !== null && job.state !== 'failed') }), '<a class="button bad" href="#delete">Delete my wrap</a>', button('Sign out', 'sign-out'))}`;
-}
-
-function linkAreas(card: RenderedCard): string {
-  const pc = (v: number): string => `${(v * 100).toFixed(2)}%`;
-  return card.links
-    .map(
-      (l) =>
-        `<a class="area" href="${esc(l.href)}" target="_blank" rel="noopener" aria-label="${esc(l.label)}" title="${esc(l.label)}" style="left:${pc(l.x)};top:${pc(l.y)};width:${pc(l.w)};height:${pc(l.h)}"></a>`,
-    )
-    .join('');
 }
 
 function view(status: WrapStatus, local: Local): string {
   const wrap = status.wrap;
-  const at = Math.min(local.card, (wrap?.cards.length ?? 1) - 1);
-  const card = wrap?.cards[at];
-  if (!wrap || !card) return '';
-  const bars = wrap.cards.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('');
-  return `${back}<div class="stage"><div class="bars">${bars}</div><img src="${cardUrl(wrap.id, at + 1)}" alt="${esc(card.alt)}">
-<button class="tap previous" data-act="step" data-arg="-1" aria-label="Previous card"></button><button class="tap next" data-act="step" data-arg="1" aria-label="Next card"></button>${linkAreas(card)}</div>
-<p class="dim centred">Card ${at + 1} of ${wrap.cards.length}: ${esc(card.title)}. Tap right for next, left for back.</p>
+  if (!wrap) return '';
+  const at = Math.min(local.card, wrap.cards.length - 1);
+  return `${back}${viewer(wrap.cards, at, (n) => cardUrl(wrap.id, n))}
 ${progress(local)}${row(button('Download this card', 'save-card', { arg: String(at + 1), disabled: local.busy !== null }))}`;
 }
 
 function download(status: WrapStatus, local: Local): string {
   const wrap = status.wrap;
   if (!wrap) return '';
-  const cards = wrap.cards.map((card, i) => {
-    const on = local.chosen.has(i + 1);
-    return `<button class="pick ${on ? 'on' : ''}" data-act="pick" data-arg="${i + 1}" aria-pressed="${on}" aria-label="${esc(card.title)}"><img src="${cardUrl(wrap.id, i + 1)}" alt="">${card.namesOthers ? '<em>names others</em>' : ''}</button>`;
-  });
   const none = local.chosen.size === 0 || local.busy !== null;
-  return `${back}<h1>Download images</h1>${row(button('Select all', 'all'), button('Clear', 'none'))}<div class="grid">${cards.join('')}</div>
-<p class="dim">${local.chosen.size} of ${wrap.cards.length} cards chosen.</p>${progress(local)}
+  return `${back}<h1>Download images</h1>${chooser(wrap.cards, local.chosen, (n) => cardUrl(wrap.id, n))}${progress(local)}
 ${row(button('Download (zip)', 'zip', { style: 'go', disabled: none }), local.canShare ? button('Share', 'share', { disabled: none }) : '')}
 <p class="dim">To save a single card, open it in View and use Download this card.</p>`;
 }
 
 const remove = (): string =>
-  `<h1>Delete my wrap?</h1><p>This deletes your cards. It can't be undone. We keep only a record of when you last made a wrap, so you can make a new one a day after that.</p>${row(button('Delete', 'delete', { style: 'bad' }), '<a class="button go" href="#ready">Keep</a>')}`;
+  `<h1>Delete my wrap?</h1><p>This deletes your cards and link. It can't be undone. We keep only a record of when you last made a wrap, so you can make a new one a day after that.</p>${row(button('Delete', 'delete', { style: 'bad' }), '<a class="button go" href="#ready">Keep</a>')}`;
 
 function about(status: WrapStatus | null): string {
   const section = (title: string, body: string): string => `<h2>${title}</h2><p>${body}</p>`;
@@ -216,6 +175,7 @@ ${section('Who runs it', 'b-wrap26 is part of b-oss, a set of open-source tools 
 ${section('What is read', 'With your permission, read-only: your 2026 blips with their figures, camera details and comments, your followers and who you follow, and your total of unread comments. Reading a blip with its comments marks your unread comments on it as read.')}
 ${section('What is stored', 'The figures worked out from your year and the card images, until you delete them or until 31 March 2027. What is read along the way is deleted as soon as your cards are drawn.')}
 ${section('Your sign-in', 'The key Blipfoto gives us is stored encrypted only while your wrap is being made, then ended. If you sign in and do not go on, it is ended within about an hour. A cookie keeps you signed in to this site for 7 days.')}
+${section('Shared links', 'Nothing is shared unless you make a link. Anyone with it can see the cards you chose, without signing in, until you turn it off. If you make your wrap again, the link shows the new cards.')}
 ${section('Limits', 'So that we can allow one wrap a day, we keep a scrambled form of your username with the date you last made one. It stays until 31 March 2027, even if you delete your wrap.')}
 ${section('Deleting', 'Sign in and choose Delete my wrap. If you have changed your username since making it, or cannot sign in, get in touch.')}
 <h2>Get in touch</h2><p>${external(CONTACT, 'Contact b-oss')}</p><h2>The code</h2><p>${external(SOURCE, 'b-wrap26 is open source')} (GPL-3.0).</p>`;
@@ -239,6 +199,10 @@ export function render(screen: Screen, local: Local, now: number): string {
       return view(screen.status, local);
     case 'download':
       return download(screen.status, local);
+    case 'create-link':
+      return createLink(screen.status, local);
+    case 'manage-link':
+      return manageLink(screen.status, local);
     case 'delete':
       return remove();
     case 'about':

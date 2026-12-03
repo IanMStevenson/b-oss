@@ -15,6 +15,8 @@ export interface WrapStatus {
     | { refused: 'monthly-cap' }
     | null;
   wrap: { id: string; madeAt: number; cards: RenderedCard[] } | null;
+  /** The member's shared link, with the numbers of the cards it shows. */
+  share: { id: string; cards: number[] } | null;
   job: {
     state: 'waiting' | 'reading' | 'people' | 'queued' | 'drawing' | 'failed';
     read: number;
@@ -55,9 +57,18 @@ export async function unreadTotal(): Promise<number | null> {
   }
 }
 
-export async function send(method: 'POST' | 'DELETE', path: string): Promise<boolean> {
+export async function send(
+  method: 'POST' | 'PUT' | 'DELETE',
+  path: string,
+  body?: unknown,
+): Promise<boolean> {
   try {
-    return (await fetch(path, { method })).ok;
+    const init: RequestInit = { method };
+    if (body !== undefined) {
+      init.headers = { 'Content-Type': 'application/json' };
+      init.body = JSON.stringify(body);
+    }
+    return (await fetch(path, init)).ok;
   } catch {
     return false;
   }

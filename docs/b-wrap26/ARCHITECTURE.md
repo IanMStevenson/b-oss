@@ -14,20 +14,20 @@ Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087
 
 ## Request-time interfaces (all quick; none does heavy work)
 
-| Route                                           | Auth           | Does                                                                                                                                    |
-| ----------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /auth/login`                               | none           | Sets a fresh `state` and redirects to Blipfoto to ask for read-only access                                                              |
-| `GET /auth/callback`                            | `state`        | Checks `state`, exchanges the code for a token, confirms it was issued to this app, reads username and privacy, sets an HttpOnly cookie |
-| `GET /api/consent`                              | cookie         | Current unread comment total, for the page shown before a wrap                                                                          |
-| `DELETE /api/session`                           | cookie         | Sign out; revokes a token not yet consented to (a wrap being made keeps its own)                                                        |
-| `GET /api/wrap`                                 | cookie         | State, progress, queue position and estimate, card list                                                                                 |
-| `POST /api/wrap`                                | cookie         | Queue a wrap (once a day); starts the Workflow                                                                                          |
-| `POST /api/wrap/cancel`                         | cookie         | Stop a running wrap, delete what was read, revoke the token                                                                             |
-| `DELETE /api/wrap`                              | cookie         | Delete the member's cards, video, link and figures                                                                                      |
-| `GET /api/wrap/cards/:n`, `/video`              | cookie         | Private files                                                                                                                           |
-| `POST /api/wrap/video`                          | cookie         | Request a video for a chosen card set                                                                                                   |
-| `PUT` / `DELETE /api/wrap/share`                | cookie         | Create, change or remove the share link                                                                                                 |
-| `GET /s/:id`, `/s/:id/cards/:n`, `/s/:id/video` | unguessable id | Shared page with link preview, and its files                                                                                            |
+| Route                                                             | Auth           | Does                                                                                                                                    |
+| ----------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /auth/login`                                                 | none           | Sets a fresh `state` and redirects to Blipfoto to ask for read-only access                                                              |
+| `GET /auth/callback`                                              | `state`        | Checks `state`, exchanges the code for a token, confirms it was issued to this app, reads username and privacy, sets an HttpOnly cookie |
+| `GET /api/consent`                                                | cookie         | Current unread comment total, for the page shown before a wrap                                                                          |
+| `DELETE /api/session`                                             | cookie         | Sign out; revokes a token not yet consented to (a wrap being made keeps its own)                                                        |
+| `GET /api/wrap`                                                   | cookie         | State, progress, queue position and estimate, card list                                                                                 |
+| `POST /api/wrap`                                                  | cookie         | Queue a wrap (once a day); starts the Workflow                                                                                          |
+| `POST /api/wrap/cancel`                                           | cookie         | Stop a running wrap, delete what was read, revoke the token                                                                             |
+| `DELETE /api/wrap`                                                | cookie         | Delete the member's cards, video, link and figures                                                                                      |
+| `GET /api/wrap/cards/:n`, `/video`                                | cookie         | Private files                                                                                                                           |
+| `POST /api/wrap/video`                                            | cookie         | Request a video for a chosen card set                                                                                                   |
+| `PUT` / `DELETE /api/wrap/share`                                  | cookie         | Create, change or remove the share link                                                                                                 |
+| `GET /s/:id`, `/s/:id/wrap.json`, `/s/:id/cards/:n` (video later) | unguessable id | Shared page with link preview, and its files                                                                                            |
 
 ## Triggered work
 

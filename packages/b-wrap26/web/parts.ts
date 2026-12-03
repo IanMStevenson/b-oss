@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Ian Stevenson
+
+// What several screens share.
+
+import { esc } from './html.js';
+
+/** What the member is doing on a screen, kept while the figures behind it are refreshed. */
+export interface Local {
+  card: number;
+  chosen: Set<number>;
+  /** The tick on "Create link". */
+  understood: boolean;
+  /** undefined: still asking. null: could not be had. */
+  unread: number | null | undefined;
+  /** The total changed between showing the page and pressing Continue. */
+  recounted: boolean;
+  /** Work under way: buttons that would start more of it are disabled. */
+  busy: string | null;
+  /** Why the last thing asked for did not happen, or what did. */
+  failure: string | null;
+  canShare: boolean;
+  canShareLink: boolean;
+  canCopy: boolean;
+  /** This site's own address. */
+  origin: string;
+  /** A wrap has been seen being made on this visit, so its owner is not just coming back. */
+  watched: boolean;
+}
+
+export const row = (...items: string[]): string => `<div class="row">${items.join('')}</div>`;
+
+export const back = '<p><a class="button" href="#ready">← Back</a></p>';
+
+export const progress = (local: Local): string => {
+  const said = local.busy ?? local.failure;
+  return said ? `<p role="status">${esc(said)}</p>` : '';
+};

@@ -19,7 +19,11 @@ const icon = join(
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 await build({
-  entryPoints: { app: join(pkg, 'web/main.ts'), 'app-styles': join(pkg, 'web/styles.css') },
+  entryPoints: {
+    app: join(pkg, 'web/main.ts'),
+    share: join(pkg, 'web/share.ts'),
+    'app-styles': join(pkg, 'web/styles.css'),
+  },
   entryNames: '[name]',
   bundle: true,
   format: 'esm',

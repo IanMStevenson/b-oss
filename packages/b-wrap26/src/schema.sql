@@ -32,6 +32,15 @@ CREATE TABLE IF NOT EXISTS jobs (
   updated_at INTEGER NOT NULL
 );
 
+-- A member's shared link. It follows whatever wrap the member has; `cards` names the cards chosen,
+-- by key, so that the choice survives a wrap being made again.
+CREATE TABLE IF NOT EXISTS shares (
+  member TEXT PRIMARY KEY,
+  id TEXT NOT NULL UNIQUE,
+  cards TEXT NOT NULL,
+  consented_at INTEGER NOT NULL
+);
+
 -- Read tokens, encrypted. 'consent': signed in, not yet agreed. 'job': a wrap is being made.
 CREATE TABLE IF NOT EXISTS tokens (
   member TEXT PRIMARY KEY,
