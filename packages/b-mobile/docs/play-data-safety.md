@@ -97,9 +97,10 @@ my location on the map).
 **Why approximate location or the location button is not sufficient:**
 
 > b-mobile is a client for Blipfoto, a daily photo journal. Precise location is used only in the
-> foreground, when the user asks for where they are: (1) location tagging: while choosing a location
+> foreground, in response to a user action: (1) location tagging: while choosing a location
 > for their journal entry, the user taps "my location" to put the pin where they are, and the entry
-> records the particular place, such as a building or viewpoint; (2) Nearby: the user opens a list of
+> records the particular place, such as a building or viewpoint; the user can also take a photo for
+> an entry, and location access is requested so the phone's camera records where it was taken; (2) Nearby: the user opens a list of
 > entries photographed around them; (3) map: the user taps "my location" to centre the map on
 > themselves.
 >

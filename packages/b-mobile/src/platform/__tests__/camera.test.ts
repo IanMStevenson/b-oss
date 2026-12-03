@@ -45,7 +45,7 @@ function grantCamera(): void {
 }
 
 describe('takePhoto', () => {
-  it('geotag: asks for approximate location first, then returns the position embedded in the capture', async () => {
+  it('geotag: asks for precise location first, then returns the position embedded in the capture', async () => {
     grantCamera();
     geolocation.checkPermissions.mockResolvedValue({
       location: 'prompt',
@@ -60,9 +60,22 @@ describe('takePhoto', () => {
     const photo = await takePhoto({ geotag: true });
 
     expect(geolocation.requestPermissions).toHaveBeenCalledWith({
-      permissions: ['coarseLocation'],
+      permissions: ['location'],
     });
     expect(readPhotoGps).toHaveBeenCalledWith(capture.uri);
+    expect(photo?.gps).toEqual({ lat: 55.97, lon: -3.26 });
+  });
+
+  it('geotag: asks to upgrade from approximate, and goes on if that is declined', async () => {
+    grantCamera();
+    const approximate = { location: 'prompt', coarseLocation: 'granted' };
+    geolocation.checkPermissions.mockResolvedValue(approximate);
+    geolocation.requestPermissions.mockResolvedValue(approximate);
+    readPhotoGps.mockResolvedValue({ lat: 55.97, lon: -3.26 });
+
+    const photo = await takePhoto({ geotag: true });
+
+    expect(geolocation.requestPermissions).toHaveBeenCalledWith({ permissions: ['location'] });
     expect(photo?.gps).toEqual({ lat: 55.97, lon: -3.26 });
   });
 

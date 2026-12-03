@@ -499,7 +499,7 @@ a Capacitor major upgrade.
 
 **Permissions**, each requested at point of use: `INTERNET`; `POST_NOTIFICATIONS` (push, reminders);
 `CAMERA` (_Take a photo_ only); `ACCESS_COARSE_LOCATION`/`ACCESS_FINE_LOCATION` (Nearby,
-my-location). No storage permissions (the picker grants per item; `MediaSavePlugin` uses MediaStore
+my-location, tagging, _Take a photo_ geotag). No storage permissions (the picker grants per item; `MediaSavePlugin` uses MediaStore
 on Android 10+, the app's own Pictures folder below). No exact-alarm permissions (§12).
 
 **Manifest and native code:**

@@ -184,7 +184,7 @@ reminders,details,profile,notifications}`; the old `/settings/{general,journal,a
   `ACCESS_MEDIA_LOCATION` prompt; else none). The position is kept in the draft and sent with the
   entry (`lat`/`lon`) but shown on the map only once the user turns "Add to map" on (the picker
   then opens at it). Turning it off keeps the position. The phone's own location is never used.
-  "Take a photo" first asks for approximate location access (a refusal still takes the photo): the
+  "Take a photo" first asks for precise location access (approximate also works; a refusal still takes the photo): the
   system camera embeds where the photo was taken only when the requesting app holds a location
   permission. That embedded position is read from the capture the same way.
   Back with changes asks "Discard this entry?".
