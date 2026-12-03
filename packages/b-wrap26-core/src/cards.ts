@@ -8,7 +8,7 @@ import { METRICS } from './stats.js';
 import type { Metric, ScoredEntry, WrapStats } from './types.js';
 
 export type Card =
-  | { kind: 'cover'; thumbnails: string[] }
+  | { kind: 'cover'; mosaic: { entryId: string; thumbnailUrl: string }[] }
   | { kind: 'days' }
   | { kind: 'views' }
   | { kind: 'milestone' }
@@ -31,10 +31,14 @@ export const namesOthers = (card: Card): boolean => card.kind === 'fans' || card
 
 const MOSAIC = 144;
 
-function mosaic(entries: ScoredEntry[]): string[] {
+function mosaic(entries: ScoredEntry[]): { entryId: string; thumbnailUrl: string }[] {
   const step = entries.length > 99 ? Math.ceil(entries.length / 99) : 1;
-  const picked = entries.filter((_, i) => i % step === 0).map((e) => e.thumbnailUrl);
-  return Array.from({ length: MOSAIC }, (_, i) => picked[i % picked.length] ?? '');
+  const picked = entries
+    .filter((_, i) => i % step === 0)
+    .map((e) => ({ entryId: e.id, thumbnailUrl: e.thumbnailUrl }));
+  return Array.from({ length: MOSAIC }, (_, i) => picked[i % picked.length]).filter(
+    (tile) => tile !== undefined,
+  );
 }
 
 /** The most stars for its views, among blips no other card already features. */
@@ -84,7 +88,7 @@ export function buildCards(stats: WrapStats): Card[] {
   const busiest = stats.months.reduce((a, m) => (m.views > a.views ? m : a));
   const gem = hiddenGem(stats);
   const cards: (Card | false | null)[] = [
-    { kind: 'cover', thumbnails: mosaic(stats.entries) },
+    { kind: 'cover', mosaic: mosaic(stats.entries) },
     { kind: 'days' },
     { kind: 'views' },
     stats.milestone !== null && { kind: 'milestone' },

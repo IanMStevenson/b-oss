@@ -54,8 +54,13 @@ function streaks(year: number, dates: Set<string>, today: string) {
   return { days, longestStreak: longest, calendar, partial: last < end };
 }
 
-/** A round-numbered blip passed this year, or one coming within sixty blips. */
-function milestoneFor(entries: ScoredEntry[], lifetime: number): Milestone | null {
+/** A round-numbered blip passed during the year or, while it is still running, one coming within
+ * sixty blips. `lifetime` is the journal's count up to the end of the year. */
+function milestoneFor(
+  entries: ScoredEntry[],
+  lifetime: number,
+  running: boolean,
+): Milestone | null {
   const steps = [100, 250, 500];
   for (let n = 1000; n < lifetime + 2000; n += 1000) steps.push(n);
   const before = lifetime - entries.length;
@@ -64,6 +69,7 @@ function milestoneFor(entries: ScoredEntry[], lifetime: number): Milestone | nul
     const entry = entries[passed - before - 1];
     if (entry) return { kind: 'passed', number: passed, entryId: entry.id, lifetime };
   }
+  if (!running) return null;
   const next = steps.find((n) => n > lifetime);
   const latest = entries.at(-1);
   if (next === undefined || !latest || next - lifetime > 60) return null;
@@ -99,6 +105,8 @@ export function buildStats(input: {
   today: string;
   entries: EntryFacts[];
   people: People;
+  /** Blips dated after the year (`listYear`'s `after`). */
+  blipsAfterYear: number;
 }): WrapStats {
   const { username, year, today, people } = input;
   const inYear = input.entries.filter((e) => e.date.startsWith(`${year}-`));
@@ -138,9 +146,9 @@ export function buildStats(input: {
         }
       : null,
     milestone:
-      people.lifetime !== null && today.startsWith(`${year}-`)
-        ? milestoneFor(entries, people.lifetime)
-        : null,
+      people.lifetime === null
+        ? null
+        : milestoneFor(entries, people.lifetime - input.blipsAfterYear, today <= `${year}-12-31`),
     weekdays: weekdayAverages(entries),
     months: monthTotals(entries),
     kit: kitStats(entries),

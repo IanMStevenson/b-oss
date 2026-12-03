@@ -47,7 +47,8 @@ describe('listYear', () => {
       Promise.resolve({ page: { more: 1 }, entries: (pages[pageIndex] ?? []).map(stub) }),
     );
     const list = await listYear(api({ getJournalEntries }), 'owner', 2026);
-    expect(list.map((e) => e.date)).toEqual(['2026-01-01', '2026-12-31']);
+    expect(list.blips.map((e) => e.date)).toEqual(['2026-01-01', '2026-12-31']);
+    expect(list.after).toBe(1);
     expect(getJournalEntries).toHaveBeenCalledTimes(2);
   });
 });
@@ -79,13 +80,17 @@ describe('readEntries', () => {
     expect(result.stopped).toEqual({ reason: 'rate-limited', retryAfterSeconds: 120 });
   });
 
-  it('pauses before running out of allowance', async () => {
-    const getEntry = vi.fn();
-    const info = { limit: 450, remaining: 1, resetInSeconds: 60 };
-    const result = await readEntries(api({ getEntry, rateLimitInfo: info }), 'owner', stubs);
-    expect(getEntry).not.toHaveBeenCalled();
-    expect(result.stopped?.reason).toBe('rate-limited');
-    expect(result.remaining).toHaveLength(5);
+  it('pauses before running out of allowance, and carries on when asked again', async () => {
+    // As with the real client, the figure only changes when a request is made.
+    const client = { rateLimitInfo: { limit: 450, remaining: 1, resetInSeconds: 60 } };
+    const getEntry = vi.fn(() => Promise.resolve(found));
+    const wrapApi = Object.assign(client, { getEntry }) as unknown as WrapApi;
+    const first = await readEntries(wrapApi, 'owner', stubs, { concurrency: 2 });
+    expect(first.stopped?.reason).toBe('rate-limited');
+    expect(first.entries).toHaveLength(2);
+    const second = await readEntries(wrapApi, 'owner', first.remaining, { concurrency: 2 });
+    expect(second.entries).toHaveLength(3);
+    expect(second.remaining).toHaveLength(0);
   });
 
   it('reports a failure without losing the others', async () => {

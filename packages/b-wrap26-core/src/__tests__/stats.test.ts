@@ -32,8 +32,12 @@ const nobody: People = { followers: 0, following: [], lifetime: null };
 const run = (from: string, n: number, over: (i: number) => Partial<EntryFacts> = () => ({})) =>
   Array.from({ length: n }, (_, i) => entry(addDays(from, i), over(i)));
 
-const stats = (entries: EntryFacts[], people: People = nobody, today = '2026-12-03') =>
-  buildStats({ username: 'owner', year: 2026, today, entries, people });
+const stats = (
+  entries: EntryFacts[],
+  people: People = nobody,
+  today = '2026-12-03',
+  blipsAfterYear = 0,
+) => buildStats({ username: 'owner', year: 2026, today, entries, people, blipsAfterYear });
 
 describe('buildStats', () => {
   it('refuses a year with no blips', () => {
@@ -95,6 +99,16 @@ describe('buildStats', () => {
       lifetime: 986,
     });
     expect(stats(run('2026-01-01', 20), { ...nobody, lifetime: 900 }).milestone).toBeNull();
+  });
+
+  it('keeps a milestone passed during the year after it ends, but drops the countdown', () => {
+    const year = run('2026-01-01', 20);
+    expect(stats(year, { ...nobody, lifetime: 1008 }, '2027-01-04', 3).milestone).toMatchObject({
+      kind: 'passed',
+      entryId: '2026-01-15',
+      lifetime: 1005,
+    });
+    expect(stats(year, { ...nobody, lifetime: 989 }, '2027-01-04', 3).milestone).toBeNull();
   });
 
   it('needs five blips with camera details', () => {
@@ -160,7 +174,7 @@ describe('buildCards', () => {
 
   it('fills the cover mosaic however few blips there are', () => {
     const cover = buildCards(stats(run('2026-01-01', 3)))[0];
-    expect(cover?.kind === 'cover' && cover.thumbnails.length).toBe(144);
+    expect(cover?.kind === 'cover' && cover.mosaic.length).toBe(144);
   });
 
   it('marks only the cards that name other members', () => {

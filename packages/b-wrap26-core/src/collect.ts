@@ -27,24 +27,32 @@ export type WrapApi = Pick<
 
 const PAGE_SIZE = 100;
 
-/** The year's blips, from a journal listed newest first. */
-export async function listYear(
-  api: WrapApi,
-  username: string,
-  year: number,
-): Promise<BlipEntryStub[]> {
+export interface YearList {
+  /** The year's blips, oldest first. */
+  blips: BlipEntryStub[];
+  /** How many blips are dated after the year. */
+  after: number;
+}
+
+/** Walks a journal, listed newest first, back as far as the start of the year. */
+export async function listYear(api: WrapApi, username: string, year: number): Promise<YearList> {
   const found = new Map<string, BlipEntryStub>();
+  const later = new Set<string>();
   for (let pageIndex = 0; ; pageIndex++) {
     const { entries, page } = await api.getJournalEntries({
       username,
       pageIndex,
       pageSize: PAGE_SIZE,
     });
-    for (const e of entries) if (e.date.startsWith(`${year}-`)) found.set(e.entry_id_str, e);
+    for (const e of entries) {
+      if (e.date > `${year}-12-31`) later.add(e.entry_id_str);
+      else if (e.date >= `${year}-01-01`) found.set(e.entry_id_str, e);
+    }
     const oldest = entries.at(-1);
     if (!page.more || !oldest || oldest.date < `${year}-01-01`) break;
   }
-  return [...found.values()].sort((a, b) => a.date.localeCompare(b.date));
+  const blips = [...found.values()].sort((a, b) => a.date.localeCompare(b.date));
+  return { blips, after: later.size };
 }
 
 function commenterNames(comments: BlipComment[]): string[] {
@@ -132,13 +140,21 @@ export async function readEntries(
   const gone: string[] = [];
   let remaining = [...stubs];
   let stopped: Stop | null = null;
+  let asked = false;
   while (remaining.length > 0 && !stopped) {
     const left = api.rateLimitInfo?.remaining;
-    // -1 means unlimited. Stop short of the limit rather than run into it.
-    if (left !== undefined && left >= 0 && left < Math.min(concurrency, remaining.length)) {
+    // -1 means unlimited. Stop short of the limit rather than run into it. Only a figure from
+    // this call counts: an earlier one may predate a wait, and only a request refreshes it.
+    if (
+      asked &&
+      left !== undefined &&
+      left >= 0 &&
+      left < Math.min(concurrency, remaining.length)
+    ) {
       stopped = { reason: 'rate-limited', retryAfterSeconds: retryAfter(api) };
       break;
     }
+    asked = true;
     const batch = remaining.slice(0, concurrency);
     const results = await Promise.allSettled(batch.map((s) => readEntry(api, username, s)));
     const unread: BlipEntryStub[] = [];
