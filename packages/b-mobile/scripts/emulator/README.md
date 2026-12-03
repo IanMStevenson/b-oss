@@ -9,6 +9,7 @@ pinned to the emulator serial (`emulator-5554`, override `EMU_SERIAL`/`EMU_PORT`
 | ---------------------------- | ------------------------------------------------------------------------- |
 | `emu.sh`                     | `setup` (install emulator + image, create AVD), `start`, `stop`, `status` |
 | `run-checks.mjs`             | The checks; writes `results.json` and screenshots                         |
+| `foldable-checks.mjs`        | Fold, unfold, rotate and resize checks and Play's foldable sizes (below)  |
 | `lib.mjs`                    | adb helpers and a minimal CDP client                                      |
 | `build-sender.sh`, `sender/` | A tiny test "gallery" APK that shares an image with a URI grant           |
 
@@ -83,3 +84,17 @@ cold boot about 75 s; first-time `setup` about 20 min through the proxy.
   "Error injecting safe area CSS", map tiles with no route).
 - Playwright `connectOverCDP` does not work against Android WebView (it rejects
   `Browser.setDownloadBehavior`), hence the small raw-CDP client in `lib.mjs`.
+
+## Foldable and large-screen checks
+
+`node foldable-checks.mjs [--apk <debug.apk>] --out <dir>` (b-oss#1070) puts the emulator through the display sizes
+Google Play's [adaptive app quality guidelines](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality)
+and [screenshot guide](https://developer.android.com/google/play/requirements/screenshots-android-cli) name (folded
+1260x2016, unfolded 1:1 2106x2106, unfolded 4:3 2688x2016, all at 420 dpi) with `wm size`, plus rotation. At each step
+it checks the app is the same process and page (no restart), typed text and the screen are kept, and the content fills
+the display (no letterboxing). It restores the display size and rotation on exit. It does not pause other users of the
+emulator: run it only when nothing else is using it.
+
+Limits: `wm size` gives the same configuration changes a fold produces but there is no hinge, so Jetpack WindowManager
+posture APIs are not exercised (b-mobile uses none). Split screen and freeform windows, an external keyboard, mouse and
+stylus are not automated: check them by hand on the emulator.
