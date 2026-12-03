@@ -4,10 +4,10 @@
 import { buildCards, buildStats, type EntryFacts } from '@b-oss/b-wrap26-core';
 import { describe, expect, it, vi } from 'vitest';
 
-import { drawCard } from '../cards.js';
+import { cameraShare, drawCard } from '../cards.js';
 import { count, fit, list, longDay } from '../format.js';
 import { isPhotoUrl, photoStore } from '../photos.js';
-import { fontFile } from '../render.js';
+import { fontFile, linkAreas, spoilingPhotos } from '../render.js';
 import { videoArgs, videoSeconds } from '../video.js';
 
 const HOST = 'https://d3ba8mq6xd4ncz.cloudfront.net';
@@ -67,6 +67,43 @@ describe('drawCard', () => {
   it('heads the closing card and offers nothing that needs a click', () => {
     expect(of('top-blips')?.html).toContain('2026 on Blipfoto - Wrapped');
     expect(drawn.map((d) => d.html).join('')).not.toMatch(/see it on Blipfoto|<a /);
+  });
+});
+
+describe('cameraShare', () => {
+  it('claims no fraction the camera did not reach', () => {
+    expect(cameraShare(0.96)).toBe('took nearly all of your blips this year.');
+    expect(cameraShare(0.25)).toBe('took 1 in 4 of your blips this year.');
+    expect(cameraShare(0.15)).toBe('was your most-used camera.');
+  });
+});
+
+describe('spoilingPhotos', () => {
+  const found = (kind: string, ok: number, lost: number) =>
+    Array.from({ length: ok + lost }, (_, i) => ({ kind, url: `${kind}${i}`, ok: i < ok }));
+
+  it('tolerates a few missing mosaic tiles, but not many', () => {
+    expect(spoilingPhotos(found('tile', 80, 20))).toEqual([]);
+    expect(spoilingPhotos(found('tile', 79, 21))).toHaveLength(21);
+  });
+
+  it('never tolerates a missing main photo', () => {
+    expect(spoilingPhotos([...found('main', 1, 1), ...found('tile', 10, 0)])).toEqual(['main1']);
+  });
+});
+
+describe('linkAreas', () => {
+  const area = { x: 0.5, y: 0.5, w: 0.2, h: 0.2, href: 'h', label: 'l', tile: false };
+
+  it('trims to the card and drops what is off it or under the cover title', () => {
+    const areas = linkAreas([
+      { ...area, x: 0.9, y: 0.9 },
+      { ...area, y: 1.1 },
+      { ...area, y: 0.7, tile: true },
+      { ...area, y: 0.1, tile: true },
+    ]);
+    expect(areas).toHaveLength(2);
+    expect(areas[0]).toEqual({ x: 0.9, y: 0.9, w: 0.1, h: 0.1, href: 'h', label: 'l' });
   });
 });
 

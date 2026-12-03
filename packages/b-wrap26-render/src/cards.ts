@@ -53,6 +53,21 @@ function nameList(names: NameCount[]): string {
   return `<ol class="fans">${rows.join('')}</ol>`;
 }
 
+/** How much of the year the favourite camera took, in round words that stay true. */
+export function cameraShare(share: number): string {
+  const steps: [number, string][] = [
+    [0.95, 'nearly all'],
+    [0.85, '9 in 10'],
+    [0.7, '3 in 4'],
+    [0.6, '2 in 3'],
+    [0.45, 'half'],
+    [0.3, '1 in 3'],
+    [0.22, '1 in 4'],
+  ];
+  const fraction = steps.find(([least]) => share >= least)?.[1];
+  return fraction ? `took ${fraction} of your blips this year.` : 'was your most-used camera.';
+}
+
 export function drawCard(card: Card, stats: WrapStats): DrawnCard {
   const { year, username, totals } = stats;
   const byId = new Map(stats.entries.map((e) => [e.id, e]));
@@ -113,10 +128,10 @@ export function drawCard(card: Card, stats: WrapStats): DrawnCard {
     case 'views': {
       const per = `times. That's about ${num(Math.round(totals.views / totals.blips))} views for every blip.`;
       const others: [number, string][] = [
-        [totals.stars, 'stars'],
-        [totals.hearts, 'hearts'],
-        [totals.comments, 'comments'],
-        [stats.fanCount, 'people commented'],
+        [totals.stars, totals.stars === 1 ? 'star' : 'stars'],
+        [totals.hearts, totals.hearts === 1 ? 'heart' : 'hearts'],
+        [totals.comments, totals.comments === 1 ? 'comment' : 'comments'],
+        [stats.fanCount, stats.fanCount === 1 ? 'person commented' : 'people commented'],
       ];
       return {
         title: 'Views',
@@ -189,16 +204,7 @@ export function drawCard(card: Card, stats: WrapStats): DrawnCard {
       const kit = stats.kit;
       const favourite = kit?.cameras[0];
       if (!kit || !favourite) throw new Error('Kit card without camera details');
-      const share = favourite[1] / kit.withDetails;
-      const steps: [number, string][] = [
-        [0.95, 'nearly all'],
-        [0.85, '9 in 10'],
-        [0.7, '3 in 4'],
-        [0.6, '2 in 3'],
-        [0.45, 'half'],
-        [0.3, '1 in 3'],
-      ];
-      const fraction = steps.find(([least]) => share >= least)?.[1] ?? '1 in 4';
+      const took = cameraShare(favourite[1] / kit.withDetails);
       const cameras =
         kit.cameras.length > 1
           ? `<ul class="kitlist">${kit.cameras.map(([name, n]) => `<li><span>${esc(name)}</span><span>${num(n)}</span></li>`).join('')}</ul>`
@@ -214,10 +220,10 @@ export function drawCard(card: Card, stats: WrapStats): DrawnCard {
       const source = `From the camera details on ${num(kit.withDetails)} of ${num(totals.blips)} blips.`;
       return {
         title: 'Your kit',
-        alt: `Your kit: ${favourite[0]} took ${fraction} of your blips this year. ${habits.map(([v, l]) => `${l}: ${v}`).join('; ')}. ${source}`,
+        alt: `Your kit: ${favourite[0]} ${took} ${habits.map(([v, l]) => `${l}: ${v}`).join('; ')}. ${source}`,
         html: pad(
           'teal',
-          `<p class="kick">Your kit</p><h2 class="huge"${fit(favourite[0], favourite[0].length > 24 ? 44 : 65)}>${esc(favourite[0])}</h2><p class="lead">took ${fraction} of your blips this year.</p>${cameras}<div class="stats">${habits.map(([v, l]) => figure(v, l)).join('')}</div><p class="meta gap">${source}</p>`,
+          `<p class="kick">Your kit</p><h2 class="huge"${fit(favourite[0], favourite[0].length > 24 ? 44 : 65)}>${esc(favourite[0])}</h2><p class="lead">${took}</p>${cameras}<div class="stats">${habits.map(([v, l]) => figure(v, l)).join('')}</div><p class="meta gap">${source}</p>`,
           'kit',
         ),
       };

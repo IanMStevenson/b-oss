@@ -17,8 +17,8 @@ export const TEMPLATE_VERSION = 1;
 
 /** An address that resolves nowhere: every request the page makes is answered here or refused. */
 const ORIGIN = 'http://cards.invalid';
-/** Below this share of mosaic tiles loaded, the cover is not worth keeping. */
-const LEAST_TILES = 0.8;
+/** With more than this share of mosaic tiles missing, the cover is not worth keeping. */
+const MOST_TILES_LOST = 0.2;
 
 export interface LinkArea {
   /** Fractions of the card's width and height. */
@@ -114,10 +114,40 @@ async function measure(page: Page, size: { width: number; height: number }) {
   }, size);
 }
 
+export interface FoundPhoto {
+  kind: string | undefined;
+  url: string;
+  ok: boolean;
+}
+
+/** The photos that make a card not worth keeping: any main one that did not arrive, or too many
+ * mosaic tiles. Empty when the card will do. */
+export function spoilingPhotos(photos: FoundPhoto[]): string[] {
+  const missing = photos.filter((p) => !p.ok);
+  const tiles = photos.filter((p) => p.kind === 'tile').length;
+  const lostTiles = missing.filter((p) => p.kind === 'tile').length;
+  const spoilt = missing.length > lostTiles || lostTiles > tiles * MOST_TILES_LOST;
+  return spoilt ? missing.map((p) => p.url) : [];
+}
+
 /** Mosaic tiles under the cover's title are too faint to be meant as links. */
 const MOSAIC_LINKS_END = 0.58;
 
 const clip = (v: number): number => Math.round(Math.min(1, Math.max(0, v)) * 10_000) / 10_000;
+
+/** What was measured, trimmed to what can be seen and tapped on the card. */
+export function linkAreas(found: (LinkArea & { tile: boolean })[]): LinkArea[] {
+  return found
+    .filter((l) => l.x < 1 && l.y < (l.tile ? MOSAIC_LINKS_END : 1))
+    .map(({ x, y, w, h, href, label }) => ({
+      x: clip(x),
+      y: clip(y),
+      w: clip(Math.min(w, 1 - x)),
+      h: clip(Math.min(h, 1 - y)),
+      href,
+      label,
+    }));
+}
 
 export async function renderCards(
   stats: WrapStats,
@@ -145,27 +175,11 @@ export async function renderCards(
       current = cardDocument(drawn.html);
       await page.goto(`${ORIGIN}/`, { waitUntil: 'load', timeout: 120_000 });
       const found = await measure(page, size);
-      const missing = found.photos.filter((p) => !p.ok);
-      const tiles = found.photos.filter((p) => p.kind === 'tile');
-      const lostTiles = missing.filter((p) => p.kind === 'tile').length;
-      if (missing.length > lostTiles || lostTiles > tiles.length * (1 - LEAST_TILES)) {
-        throw new MissingPhotoError(
-          card.kind,
-          missing.map((p) => p.url),
-        );
-      }
+      const spoiling = spoilingPhotos(found.photos);
+      if (spoiling.length > 0) throw new MissingPhotoError(card.kind, spoiling);
       const file = `${String(index + 1).padStart(2, '0')}.jpg`;
       await writeFile(join(outDir, file), await page.screenshot({ type: 'jpeg', quality: 90 }));
-      const links = found.links
-        .filter((l) => l.x < 1 && l.y < (l.tile ? MOSAIC_LINKS_END : 1))
-        .map(({ x, y, w, h, href, label }) => ({
-          x: clip(x),
-          y: clip(y),
-          w: clip(Math.min(w, 1 - x)),
-          h: clip(Math.min(h, 1 - y)),
-          href,
-          label,
-        }));
+      const links = linkAreas(found.links);
       cards.push({
         file,
         kind: card.kind,
