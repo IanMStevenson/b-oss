@@ -67,6 +67,7 @@ const NO_EMIT = [
   ['b-mobile', ['packages/b-mobile', 'packages/b-mobile/tsconfig.node.json']],
   ['b-push', ['packages/b-push']],
   ['b-status', ['packages/b-status']],
+  ['b-wrap26', ['packages/b-wrap26']],
 ];
 
 const SCAN_EXT = /\.(?:[cm]?[jt]sx?)$/;

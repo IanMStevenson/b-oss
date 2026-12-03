@@ -1,0 +1,151 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Copyright (C) 2026 Ian Stevenson
+
+import type { Manifest } from '@b-oss/b-wrap26-core';
+
+import { callback, login } from './auth.js';
+import { CLOSES_AT, dropToken, heldToken, storeToken, type Context } from './context.js';
+import { randomId } from './crypto.js';
+import { createJob, getJob, getToken, getWrap, queuedAhead } from './db.js';
+import { getJson, wrapPrefix } from './files.js';
+import { forgetJob, forgetMember } from './forget.js';
+import { failJob } from './job.js';
+import { mayStart, noteStart } from './limits.js';
+import { readSession, setCookie, type Session } from './session.js';
+
+const SECURITY = {
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer',
+};
+
+function json(body: unknown, status = 200, headers: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { ...SECURITY, 'Content-Type': 'application/json', ...headers },
+  });
+}
+
+const error = (status: number, code: string): Response => json({ error: code }, status);
+
+const signedOut = (request: Request): Record<string, string> => ({
+  'Set-Cookie': setCookie(request, 'bw_session', '', 0),
+});
+
+/** Where the member stands: everything the pages need to choose a screen. */
+async function status(ctx: Context, session: Session): Promise<Response> {
+  const { member } = session;
+  const wrap = await getWrap(ctx.db, member);
+  const job = await getJob(ctx.db, member);
+  const token = await getToken(ctx.db, member);
+  const manifest = wrap
+    ? await getJson<Manifest>(ctx.files, `${wrapPrefix(wrap.id)}manifest.json`)
+    : null;
+  return json({
+    username: session.username,
+    protected: session.protected,
+    consentPending: token?.purpose === 'consent',
+    refusal: await mayStart(ctx, member),
+    wrap: wrap && manifest ? { id: wrap.id, madeAt: wrap.made_at, cards: manifest.cards } : null,
+    job: job
+      ? {
+          state: job.state,
+          read: job.blips_read,
+          total: job.blips_total,
+          resumeAt: job.resume_at,
+          error: job.error,
+          ahead: job.state === 'queued' ? await queuedAhead(ctx.db, job) : 0,
+        }
+      : null,
+  });
+}
+
+async function consent(ctx: Context, session: Session): Promise<Response> {
+  const row = await getToken(ctx.db, session.member);
+  const token = row?.purpose === 'consent' ? await heldToken(ctx, session.member) : null;
+  if (!token) return error(409, 'sign-in-needed');
+  try {
+    const totals = await ctx.api(token).getUnreadTotals();
+    return json({ unread: totals.comments ?? 0 });
+  } catch {
+    return error(502, 'unreachable');
+  }
+}
+
+async function start(ctx: Context, session: Session): Promise<Response> {
+  const { member } = session;
+  const row = await getToken(ctx.db, member);
+  const token = row?.purpose === 'consent' ? await heldToken(ctx, member) : null;
+  if (!token) return error(409, 'sign-in-needed');
+  const refusal = await mayStart(ctx, member);
+  if (refusal) return json({ error: refusal.refused, ...refusal }, 429);
+  const jobId = randomId();
+  await createJob(
+    ctx.db,
+    { member, id: jobId, username: session.username, protected: session.protected ? 1 : 0 },
+    ctx.now(),
+  );
+  await storeToken(ctx, member, token, 'job');
+  await noteStart(ctx, member);
+  try {
+    await ctx.startWorkflow({ jobId, member });
+  } catch (cause) {
+    console.error('[b-wrap26] could not start', cause instanceof Error ? cause.name : 'unknown');
+    await failJob(ctx, jobId, member, 'internal');
+    return error(500, 'internal');
+  }
+  return json({ started: true }, 202);
+}
+
+async function card(ctx: Context, session: Session, number: number): Promise<Response> {
+  const wrap = await getWrap(ctx.db, session.member);
+  if (!wrap) return error(404, 'not-found');
+  const prefix = wrapPrefix(wrap.id);
+  const manifest = await getJson<Manifest>(ctx.files, `${prefix}manifest.json`);
+  const found = manifest?.cards[number - 1];
+  const image = found ? await ctx.files.get(`${prefix}${found.file}`) : null;
+  if (!image) return error(404, 'not-found');
+  return new Response(image, {
+    headers: { ...SECURITY, 'Content-Type': 'image/jpeg', 'Cache-Control': 'private, no-store' },
+  });
+}
+
+export async function handle(ctx: Context, request: Request): Promise<Response> {
+  const url = new URL(request.url);
+  const route = `${request.method} ${url.pathname}`;
+  if (ctx.now() >= CLOSES_AT) return error(410, 'closed');
+  if (route === 'GET /auth/login') return login(ctx, request);
+  if (route === 'GET /auth/callback') return callback(ctx, request);
+  if (!url.pathname.startsWith('/api/')) return error(404, 'not-found');
+  // Anything that changes something must come from our own pages.
+  if (request.method !== 'GET' && request.headers.get('Origin') !== url.origin) {
+    return error(403, 'wrong-origin');
+  }
+  const session = await readSession(ctx, request);
+  if (!session) return error(401, 'signed-out');
+  const { member } = session;
+
+  const cardRoute = /^GET \/api\/wrap\/cards\/(\d{1,2})$/.exec(route);
+  if (cardRoute) return card(ctx, session, Number(cardRoute[1]));
+
+  switch (route) {
+    case 'GET /api/wrap':
+      return status(ctx, session);
+    case 'GET /api/consent':
+      return consent(ctx, session);
+    case 'POST /api/wrap':
+      return start(ctx, session);
+    case 'POST /api/wrap/cancel':
+      await forgetJob(ctx, member);
+      return json({ cancelled: true });
+    case 'DELETE /api/wrap':
+      await forgetMember(ctx, member);
+      return json({ deleted: true }, 200, signedOut(request));
+    case 'DELETE /api/session':
+      // A wrap being made keeps its token, so that closing the page does not stop it.
+      if ((await getToken(ctx.db, member))?.purpose === 'consent') await dropToken(ctx, member);
+      return json({ signedOut: true }, 200, signedOut(request));
+    default:
+      return error(404, 'not-found');
+  }
+}

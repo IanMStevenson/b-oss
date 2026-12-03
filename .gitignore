@@ -1,3 +1,7 @@
+# Local Worker state and secrets
+.wrangler/
+.dev.vars
+
 # Dependencies
 node_modules
 
