@@ -57,8 +57,10 @@ android {
         }
         release {
             if (uploadStoreFile) signingConfig signingConfigs.release
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8 shrinks, optimizes and obfuscates (Play requires it, b-oss#1098). Faults it causes
+            // show only in release builds, so test those after adding a plugin or a library.
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }

@@ -91,7 +91,10 @@ the commit you intend to ship. Last run for real: 1.0.0 (2026-10-21).
    `bundletool` from the AAB): sign in to Blipfoto, browse, open an entry, check Help & about shows
    the bare version and the licence list opens, and check the features this release touched.
    Sign-in and push registration are what a misconfigured build breaks (a wrong client ID or
-   missing `google-services.json` in the Environment).
+   missing `google-services.json` in the Environment). Release builds are processed by R8 (debug
+   builds are not), so a missing keep rule shows up only here: after adding or updating a plugin or
+   native library, exercise it on this build. The mapping file Play needs to de-obfuscate crash
+   reports travels inside the bundle.
 7. **Publish.** Upload the signed bundle in Play Console and promote it following Play's own track
    order (internal, then closed/production as applicable). Paste that same release note into Play
    Console's "What's new".
