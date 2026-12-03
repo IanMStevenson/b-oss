@@ -114,6 +114,7 @@ needs a family's tag follows the package dependencies:
 | `b-ark`, `b-ark-chrome`                        | no                              | yes                                   |
 | `b-win-startup` (shared native add-on)         | yes (b-mobile-pc)               | yes (b-ark)                           |
 | `b-push`, `b-status`, `b-site`                 | no tag: they deploy from `main` | no tag                                |
+| `b-wrap26-core` (nothing ships it yet)         | no tag                          | no tag                                |
 
 The table is a summary; the script is the authority, because it follows the real imports. For each family
 it diffs `HEAD` against that family's latest tag and prints whether a release is needed and what it builds:

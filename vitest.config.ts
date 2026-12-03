@@ -40,6 +40,7 @@ export default defineConfig({
       { find: /^@b-oss\/b-api$/, replacement: uiKitSrc('b-api') },
       { find: /^@b-oss\/b-api-web$/, replacement: uiKitSrc('b-api-web') },
       { find: /^@b-oss\/b-notify-core$/, replacement: uiKitSrc('b-notify-core') },
+      { find: /^@b-oss\/b-wrap26-core$/, replacement: uiKitSrc('b-wrap26-core') },
       { find: /^@b-oss\/backup-engine$/, replacement: uiKitSrc('backup-engine') },
     ],
     // jsdom has no scroll implementation; Ionic components (b-mobile only, so far) that scroll
