@@ -83,15 +83,19 @@ const all = async <T>(db: DbLike, query: string, ...values: unknown[]): Promise<
 export const getWrap = (db: DbLike, member: string) =>
   first<WrapRow>(db, 'SELECT * FROM wraps WHERE member = ?', member);
 
+/** Records a finished wrap, but only while the job that made it is still there: a cancel or delete
+ * that got in first wins. */
 export const putWrap = (db: DbLike, row: WrapRow) =>
   run(
     db,
-    'INSERT OR REPLACE INTO wraps (member, id, username, protected, made_at) VALUES (?, ?, ?, ?, ?)',
+    `INSERT OR REPLACE INTO wraps (member, id, username, protected, made_at)
+     SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM jobs WHERE id = ?)`,
     row.member,
     row.id,
     row.username,
     row.protected,
     row.made_at,
+    row.id,
   );
 
 export const deleteWrap = (db: DbLike, member: string) =>

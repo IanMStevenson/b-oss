@@ -18,6 +18,8 @@ const { values } = parseArgs({
   options: {
     /** Run as a service on this port instead. */
     serve: { type: 'string' },
+    /** The address to serve on; every interface when left out, as a container needs. */
+    host: { type: 'string' },
     stats: { type: 'string' },
     out: { type: 'string' },
     video: { type: 'boolean', default: false },
@@ -59,5 +61,5 @@ async function drawFiles(): Promise<void> {
   }
 }
 
-if (values.serve) renderServer().listen(Number(values.serve));
+if (values.serve) renderServer().listen(Number(values.serve), values.host);
 else await drawFiles();

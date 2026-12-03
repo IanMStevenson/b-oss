@@ -1,6 +1,6 @@
 # b-wrap26 — architecture
 
-Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Nothing here is built. Screens are in [SCREENS.md](SCREENS.md).
+Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Being built ([b-oss#1089](https://github.com/IanMStevenson/b-oss/issues/1089)); nothing is deployed. Screens are in [SCREENS.md](SCREENS.md).
 
 ## Parts
 

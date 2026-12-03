@@ -193,7 +193,12 @@ export function world(): World {
 }
 
 /** Steps run at once; sleeping moves the clock. */
-export function steps(w: World, onSleep: () => void | Promise<void> = () => {}): Steps {
+export function steps(
+  w: World,
+  onSleep: () => void | Promise<void> = () => {},
+  /** Times a step that throws is run again, as the workflow does. */
+  retries = 0,
+): Steps {
   const names = new Set<string>();
   const unique = (name: string): void => {
     if (names.has(name)) throw new Error(`Step name used twice: ${name}`);
@@ -202,8 +207,14 @@ export function steps(w: World, onSleep: () => void | Promise<void> = () => {}):
   return {
     run: async <T>(name: string, work: () => Promise<T>) => {
       unique(name);
-      const result = await work();
-      return JSON.parse(JSON.stringify(result ?? null)) as T;
+      for (let tries = 0; ; tries++) {
+        try {
+          const result = await work();
+          return JSON.parse(JSON.stringify(result ?? null)) as T;
+        } catch (error) {
+          if (tries >= retries) throw error;
+        }
+      }
     },
     sleep: async (name, seconds) => {
       unique(name);

@@ -219,6 +219,70 @@ describe('coming back', () => {
   });
 });
 
+describe('replacing a wrap', () => {
+  async function again(w: World) {
+    await made(w);
+    const old = (await getWrap(w.ctx.db, 'owner'))?.id ?? '';
+    w.clock.now += 25 * 60 * 60 * 1000;
+    const b = browser(w);
+    await b.signIn('Owner', true);
+    await b.send('POST', '/api/wrap');
+    const run = w.started.at(-1) ?? { jobId: '', member: '' };
+    return { b, old, run };
+  }
+
+  /** Makes removing the files under `prefix` fail so many times. */
+  function stubborn(w: World, prefix: string, times: number) {
+    const remove = w.files.deletePrefix.bind(w.files);
+    w.files.deletePrefix = (p) =>
+      p === prefix && times-- > 0 ? Promise.reject(new Error('storage')) : remove(p);
+  }
+
+  const counted = async (w: World) =>
+    (await w.ctx.db.prepare('SELECT wraps FROM months').first<{ wraps: number }>())?.wraps;
+
+  it('removes the old files and counts once, even when clearing away is retried', async () => {
+    const w = world();
+    const { old, run } = await again(w);
+    stubborn(w, `wraps/${old}/`, 1);
+    await makeWrap(w.ctx, steps(w, undefined, 1), run);
+    expect(w.files.keys().every((k) => k.startsWith(`wraps/${run.jobId}/`))).toBe(true);
+    expect(await counted(w)).toBe(2);
+  });
+
+  it('keeps the new wrap when clearing away never succeeds', async () => {
+    const w = world();
+    const { old, run, b } = await again(w);
+    stubborn(w, `wraps/${old}/`, 99);
+    await expect(makeWrap(w.ctx, steps(w), run)).rejects.toThrow('storage');
+    expect(await b.status()).toMatchObject({ job: null });
+    expect((await b.send('GET', '/api/wrap/cards/1')).status).toBe(200);
+  });
+});
+
+describe('signing in twice before consenting', () => {
+  it('ends the first token, and the first session', async () => {
+    const w = world();
+    const first = browser(w);
+    await first.signIn('Owner');
+    w.clock.now += 1000;
+    const revoked: string[] = [];
+    const original = w.ctx.api;
+    w.ctx.api = (token) => {
+      const api = original(token);
+      const revoke = api.revokeToken.bind(api);
+      api.revokeToken = () => {
+        revoked.push(token);
+        return revoke();
+      };
+      return api;
+    };
+    await browser(w).signIn('Owner');
+    expect(revoked).toEqual(['token-Owner']);
+    expect((await first.send('GET', '/api/consent')).status).toBe(401);
+  });
+});
+
 describe('requests', () => {
   it('refuses a stale or forged sign-in and a request from elsewhere', async () => {
     const w = world();

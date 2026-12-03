@@ -6,7 +6,7 @@ import type { Manifest } from '@b-oss/b-wrap26-core';
 import { callback, login } from './auth.js';
 import { CLOSES_AT, dropToken, heldToken, storeToken, type Context } from './context.js';
 import { randomId } from './crypto.js';
-import { createJob, getJob, getToken, getWrap, queuedAhead, setSessionsFrom } from './db.js';
+import { createJob, getJob, getToken, getWrap, queuedAhead } from './db.js';
 import { getJson, wrapPrefix } from './files.js';
 import { forgetJob, forgetMember } from './forget.js';
 import { failJob } from './job.js';
@@ -79,8 +79,6 @@ async function start(ctx: Context, session: Session): Promise<Response> {
   if (!token) return error(409, 'sign-in-needed');
   const refusal = await mayStart(ctx, member);
   if (refusal) return json({ error: refusal.refused, ...refusal }, 429);
-  // A first wrap under this name: sessions older than this one may belong to a previous holder.
-  if (!(await getWrap(ctx.db, member))) await setSessionsFrom(ctx.db, member, session.issued);
   const jobId = randomId();
   await createJob(
     ctx.db,

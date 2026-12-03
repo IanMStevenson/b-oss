@@ -23,7 +23,7 @@ for v in http_proxy https_proxy HTTP_PROXY HTTPS_PROXY no_proxy NO_PROXY; do
 done
 # One left over from a run that was killed outright.
 docker rm -f b-wrap26-renderer >/dev/null 2>&1 || true
-docker run "${args[@]}" b-wrap26-render --serve "$renderer" >/dev/null
+docker run "${args[@]}" b-wrap26-render --serve "$renderer" --host 127.0.0.1 >/dev/null
 trap 'docker stop b-wrap26-renderer >/dev/null 2>&1 || true; kill $(jobs -p) 2>/dev/null || true' EXIT
 
 BLIPFOTO_CLIENT_ID="$client_id" NODE_USE_ENV_PROXY=1 node "$pkg/scripts/stand-in.mjs" "$stand_in" &

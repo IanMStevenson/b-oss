@@ -7,7 +7,7 @@
 import { BlipfotoError } from '@b-oss/b-api';
 import type { WrapStats } from '@b-oss/b-wrap26-core';
 
-import { heldToken, revoke, storeToken, type Api, type Context } from './context.js';
+import { dropToken, heldToken, revoke, storeToken, type Api, type Context } from './context.js';
 import { randomId, seal, unseal } from './crypto.js';
 import { getJob, getWrap, memberKey, setSessionsFrom, type WrapRow } from './db.js';
 import { getJson, wrapPrefix } from './files.js';
@@ -74,6 +74,20 @@ async function heldIsFor(ctx: Context, member: string): Promise<boolean> {
   }
 }
 
+/** Holds a new token until the member consents, ending any still waiting from an earlier sign-in.
+ * With no wrap to have proved the name against, earlier sessions go too: one may belong to a
+ * previous holder of the name, who must not act with this token. */
+async function holdForConsent(
+  ctx: Context,
+  session: Session,
+  token: string,
+  proved: boolean,
+): Promise<void> {
+  await dropToken(ctx, session.member);
+  if (!proved) await setSessionsFrom(ctx.db, session.member, session.issued);
+  await storeToken(ctx, session.member, token, 'consent');
+}
+
 /** What to do with a good new token: keep it for the consent page, or end it. */
 async function settle(
   ctx: Context,
@@ -97,19 +111,18 @@ async function settle(
         await revoke(ctx, token);
         return 'known';
       }
-      await storeToken(ctx, member, token, 'consent');
+      await holdForConsent(ctx, session, token, true);
       return 'consent';
     }
     // The name has changed hands: nothing of the last holder's survives, nor do their sessions.
     await forgetMember(ctx, member);
-    await setSessionsFrom(ctx.db, member, session.issued);
   } else if (running && (await heldIsFor(ctx, member))) {
     await revoke(ctx, token);
     return 'known';
   } else if (job) {
     await forgetJob(ctx, member);
   }
-  await storeToken(ctx, member, token, 'consent');
+  await holdForConsent(ctx, session, token, false);
   return 'consent';
 }
 

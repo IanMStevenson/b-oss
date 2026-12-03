@@ -223,10 +223,10 @@ async function draw(run: Run): Promise<void> {
   }
 }
 
-/** The new wrap takes the old one's place, and the token is finished with. */
-async function finish(run: Run, job: JobRow): Promise<void> {
+/** The new wrap takes the old one's place. Safe to run again: it counts the wrap only once. */
+async function record(run: Run, job: JobRow): Promise<void> {
   const { ctx } = run;
-  const old = await getWrap(ctx.db, run.member);
+  if ((await getWrap(ctx.db, run.member))?.id === run.jobId) return;
   await putWrap(ctx.db, {
     member: run.member,
     id: run.jobId,
@@ -234,11 +234,18 @@ async function finish(run: Run, job: JobRow): Promise<void> {
     protected: job.protected,
     made_at: ctx.now(),
   });
+  if ((await getWrap(ctx.db, run.member))?.id !== run.jobId) throw new Stop(null);
   await noteFinish(ctx, run.member);
   await countWrap(ctx.db, month(ctx.now()));
+}
+
+/** Clears away what making the wrap needed, and the wrap it replaced. The job goes last, so that
+ * this too can be run again. */
+async function tidy(run: Run, replaced: string | null): Promise<void> {
+  const { ctx } = run;
   await dropToken(ctx, run.member);
   await ctx.files.deletePrefix(rawPrefix(run.jobId));
-  if (old && old.id !== run.jobId) await ctx.files.deletePrefix(wrapPrefix(old.id));
+  if (replaced && replaced !== run.jobId) await ctx.files.deletePrefix(wrapPrefix(replaced));
   await deleteJob(ctx.db, run.member);
 }
 
@@ -250,9 +257,14 @@ export async function failJob(
 ): Promise<void> {
   const job = await getJob(ctx.db, member);
   if (job?.id !== jobId) return;
-  await updateJob(ctx.db, jobId, { state: 'failed', error, resume_at: null }, ctx.now());
   await dropToken(ctx, member);
   await ctx.files.deletePrefix(rawPrefix(jobId));
+  // The wrap was made and only the clearing away failed: it stands.
+  if ((await getWrap(ctx.db, member))?.id === jobId) {
+    await deleteJob(ctx.db, member);
+    return;
+  }
+  await updateJob(ctx.db, jobId, { state: 'failed', error, resume_at: null }, ctx.now());
   await ctx.files.deletePrefix(wrapPrefix(jobId));
 }
 
@@ -282,7 +294,12 @@ export async function makeWrap(
     });
     await attempt(run, 'figures', (job) => figures(run, job, chunks).then(() => null));
     await attempt(run, 'draw', () => draw(run).then(() => null));
-    await attempt(run, 'finish', (job) => finish(run, job).then(() => null));
+    // Noted in its own step, before recording changes the answer.
+    const replaced = await attempt(run, 'replaced', async () => {
+      return (await getWrap(ctx.db, run.member))?.id ?? null;
+    });
+    await attempt(run, 'record', (job) => record(run, job).then(() => null));
+    await attempt(run, 'tidy', () => tidy(run, replaced).then(() => null));
   } catch (error) {
     const reason = error instanceof Stop ? error.error : 'internal';
     await steps.run('end', async () => {
