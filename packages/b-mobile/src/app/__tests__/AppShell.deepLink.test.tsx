@@ -3,8 +3,8 @@
 // Copyright (C) 2026 Ian Stevenson
 
 // b-oss#330 item 1 — cold/warm start parity (§16). The same URL must land on the same route
-// whether it arrives as the launch URL (cold) or an appUrlOpen event (warm), through the real
-// AppShell wiring rather than the resolver in isolation.
+// whether its appUrlOpen event is held from launch and delivered on subscribing (cold) or arrives
+// later (warm), through the real AppShell wiring rather than the resolver in isolation.
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { render, cleanup, waitFor, act, screen } from '@testing-library/react';
@@ -15,9 +15,11 @@ let launchUrl: string | null = null;
 let warmHandler: ((url: string) => void) | null = null;
 
 vi.mock('../../platform/deepLinks.js', () => ({
-  getLaunchUrl: () => Promise.resolve(launchUrl),
   onAppUrlOpen: (cb: (url: string) => void) => {
     warmHandler = cb;
+    const held = launchUrl;
+    launchUrl = null;
+    if (held) void Promise.resolve().then(() => cb(held));
     return () => {
       warmHandler = null;
     };

@@ -1,22 +1,24 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Ian Stevenson
 
-// §19 layer 1 — getLaunchUrl() is Phase 12.3's new cold-start half of the deep-link surface
-// (onAppUrlOpen, the warm-start half, was already exercised via flows/oauthRound.ts's own
-// consumer). Direct test, same reasoning as platform/http.test.ts.
+// §19 layer 1 — the deep-link surface is `appUrlOpen` alone, cold start included (b-oss#1102).
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { onAppUrlOpen } from '../deepLinks.js';
 
 let isNative = true;
-const getLaunchUrl = vi.fn<() => Promise<{ url: string } | undefined>>();
+const remove = vi.fn();
+const addListener = vi.fn((_name: string, cb: (e: { url: string }) => void) => {
+  cb({ url: 'bmobile://entry/123' });
+  return Promise.resolve({ remove });
+});
 
 vi.mock('@capacitor/core', () => ({
   Capacitor: { isNativePlatform: () => isNative },
 }));
 vi.mock('@capacitor/app', () => ({
   App: {
-    getLaunchUrl: () => getLaunchUrl(),
-    addListener: vi.fn().mockResolvedValue({ remove: vi.fn() }),
+    addListener: (name: string, cb: (e: { url: string }) => void) => addListener(name, cb),
   },
 }));
 
@@ -25,23 +27,21 @@ afterEach(() => {
   isNative = true;
 });
 
-describe('getLaunchUrl', () => {
-  it('returns null on web without calling the native plugin', async () => {
+describe('onAppUrlOpen', () => {
+  it('does nothing on web', () => {
     isNative = false;
-    const { getLaunchUrl: subject } = await import('../deepLinks.js');
-    expect(await subject()).toBeNull();
-    expect(getLaunchUrl).not.toHaveBeenCalled();
+    onAppUrlOpen(vi.fn())();
+    expect(addListener).not.toHaveBeenCalled();
   });
 
-  it('returns the launch URL when the app was opened via a deep link', async () => {
-    getLaunchUrl.mockResolvedValue({ url: 'bmobile://entry/123' });
-    const { getLaunchUrl: subject } = await import('../deepLinks.js');
-    expect(await subject()).toBe('bmobile://entry/123');
-  });
-
-  it('returns null for an ordinary cold start (no launch URL)', async () => {
-    getLaunchUrl.mockResolvedValue(undefined);
-    const { getLaunchUrl: subject } = await import('../deepLinks.js');
-    expect(await subject()).toBeNull();
+  it('passes each URL to the handler and removes the listener when disposed', async () => {
+    const handler = vi.fn();
+    const dispose = onAppUrlOpen(handler);
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(addListener).toHaveBeenCalledWith('appUrlOpen', expect.any(Function));
+    expect(handler).toHaveBeenCalledExactlyOnceWith('bmobile://entry/123');
+    dispose();
+    expect(remove).toHaveBeenCalledOnce();
   });
 });

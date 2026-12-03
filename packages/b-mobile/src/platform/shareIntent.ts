@@ -3,8 +3,8 @@
 
 // Wraps the local ShareIntentPlugin (android/app/.../ShareIntentPlugin.java — not an npm
 // package, single-project only, same precedent as platform/blipfotoLinks.ts). FLW-12's
-// share-to-Blipfoto entry point (app-architecture.md §16): @capacitor/app's own appUrlOpen/
-// getLaunchUrl only ever see a VIEW-action launch URL, never an ACTION_SEND intent's binary
+// share-to-Blipfoto entry point (app-architecture.md §16): @capacitor/app's own appUrlOpen
+// only ever carries a VIEW-action URL, never an ACTION_SEND intent's binary
 // extras, so this is the one place that gap is closed.
 //
 // The native side's `getSharedImage()` is one-shot — it clears the Intent's `EXTRA_STREAM` the

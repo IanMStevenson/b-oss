@@ -68,7 +68,7 @@ import { startPollingSync, usesPolling } from '../flows/pollingNotifications.js'
 import { startReminderSync } from '../flows/reminderSync.js';
 import { applyFontScale } from '../platform/accessibility.js';
 import { onAppStateChange } from '../platform/appState.js';
-import { onAppUrlOpen, getLaunchUrl } from '../platform/deepLinks.js';
+import { onAppUrlOpen } from '../platform/deepLinks.js';
 import { resolveDeepLink, routeDeepLink } from '../flows/deepLinkResolver.js';
 import { isBackSwallowedAt, BROWSE_BACK_PRIORITY } from './hardwareBack.js';
 import { checkForSharedImage, onShareReceived } from '../platform/shareIntent.js';
@@ -79,7 +79,7 @@ import { useNavPane } from './navPane.js';
 const MAIN_CONTENT_ID = 'main-content';
 
 // React Router 6's useNavigate() returns a new function whenever the location changes. The
-// listeners below subscribe once (and DeepLinkListener also consumes the launch URL / shared
+// listeners below subscribe once (and DeepLinkListener also receives the launch link / shared
 // image on mount), so they hold the latest navigate in a ref instead of depending on it —
 // otherwise every navigation would tear down and re-run those effects.
 function useLatestNavigate(): RefObject<NavigateFunction> {
@@ -378,19 +378,17 @@ function PushListener() {
   return null;
 }
 
-// app-architecture.md §16 — the one place all three inbound paths (cold start's launch URL/share
-// intent, warm start's appUrlOpen/share signal) reach their resolvers, so cold and warm start
-// can't diverge. Needs Router context for `navigate`, same shape as PushListener/
-// ReminderTapListener. The share-intent path only navigates to `/compose` here — the actual
-// photo was already consumed into platform/shareIntent.ts's cache by the time this runs (FLW-12
-// goes through `/compose`'s own WriteGuardRoute gate before NewEntryScreen ever mounts to pick
-// it up; see that module's header comment for why the consumption has to happen here, not there).
+// app-architecture.md §16 — the one place inbound links and share intents reach their resolvers, so
+// cold and warm start can't diverge. A cold start's link arrives as the same `appUrlOpen` event,
+// on subscribing (platform/deepLinks.ts). Needs Router context for `navigate`, same shape as
+// PushListener/ReminderTapListener. The share-intent path only navigates to `/compose` here — the
+// actual photo was already consumed into platform/shareIntent.ts's cache by the time this runs
+// (FLW-12 goes through `/compose`'s own WriteGuardRoute gate before NewEntryScreen ever mounts to
+// pick it up; see that module's header comment for why the consumption has to happen here, not
+// there).
 function DeepLinkListener() {
   const navigate = useLatestNavigate();
   useEffect(() => {
-    void getLaunchUrl().then((url) => {
-      if (url) routeDeepLink(resolveDeepLink(url), (path) => navigate.current(path));
-    });
     void checkForSharedImage().then((found) => {
       if (found) navigate.current('/compose');
     });

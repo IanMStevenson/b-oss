@@ -465,8 +465,11 @@ Rendering and the rich editor are in **b-view**; b-mobile injects host behaviour
   `/compose` with the photo, through the write gate.
 - **Push / reminder taps**: `pushFlow.routeForPushTap` (§11), `onReminderTapped` (§12).
 
-`resolveDeepLink()` serves cold start (`getLaunchUrl()`) and warm start (`onAppUrlOpen`) alike;
-navigation is injected (`routeDeepLink(target, push)`). `appUrlOpen` never carries `ACTION_SEND`
+`resolveDeepLink()` serves cold and warm start alike, both through `onAppUrlOpen`: Capacitor holds
+a cold start's `appUrlOpen` until the first listener subscribes, so `getLaunchUrl()` is not read
+(acting on both opened the link twice, b-oss#1102). `/` is rewritten to `/browse` before the router
+mounts (`app/startPath.ts`), so no startup redirect can overwrite that navigation.
+Navigation is injected (`routeDeepLink(target, push)`). `appUrlOpen` never carries `ACTION_SEND`
 extras, hence the share plugin, which copies the stream into the cache dir and strips
 `EXTRA_STREAM` so a resume doesn't re-import it.
 

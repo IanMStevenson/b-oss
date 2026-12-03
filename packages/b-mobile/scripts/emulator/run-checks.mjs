@@ -232,6 +232,9 @@ const checks = {
     }
     // blipfoto.com web links reach the app only when the user has opted in (activity-alias).
     L.stop();
+    // Reinstall to test the default: clearing data keeps an activity-alias that was enabled.
+    L.adb('uninstall', L.PKG);
+    L.adb('install', o.integ);
     L.launch();
     let c = await L.connect();
     await c.waitFor(`document.querySelector('ion-menu')`);
@@ -240,7 +243,7 @@ const checks = {
     );
     check(
       'blipfoto.com link is NOT handled by the app by default',
-      !/BlipfotoLinks|bmobile.*Alias|MainActivity/i.test(resolveBefore.split('\n').pop()),
+      !/BlipfotoLinks|bmobile.*Alias|MainActivity/i.test(resolveBefore.trim().split('\n').pop()),
       resolveBefore.trim().split('\n').pop(),
     );
     // Opt in the way a user does: the preference (not the plugin) is the source of truth, and the
@@ -248,12 +251,13 @@ const checks = {
     await c.evaluate(
       `Capacitor.Plugins.Preferences.set({ key: 'b-mobile:device-prefs', value: JSON.stringify({ schema: 2, overrides: { openBlipfotoLinksInApp: true, seenFirstRunExplainer: true } }) })`,
     );
+    await L.sleep(2000); // let the preference reach disk before the app is killed
     await c.close();
     L.stop();
     L.launch();
     c = await L.connect();
     await c.waitFor(`document.querySelector('ion-menu')`);
-    await L.sleep(2000);
+    await L.sleep(5000); // a first run after reinstalling is slow
     check(
       'opting in enables the blipfoto.com link handler',
       /BlipfotoWebLinkAlias/.test(
@@ -263,15 +267,36 @@ const checks = {
       ),
     );
     await c.close();
-    L.stop();
-    L.view('https://www.blipfoto.com/entry/5000000000');
-    c = await L.connect();
-    await c.waitFor(`document.querySelector('ion-menu')`);
-    await L.sleep(1500);
+    // Repeated cold starts: the startup race was intermittent, and the link once opened twice, so
+    // that one Back did not leave the entry (b-oss#1102).
+    const runs = 10;
+    const missed = [];
+    const stuck = [];
+    for (let i = 1; i <= runs; i++) {
+      L.stop();
+      L.view('https://www.blipfoto.com/entry/5000000000');
+      c = await L.connect();
+      await c.waitFor(`document.querySelector('ion-menu')`);
+      await L.sleep(4000);
+      const opened = await path(c);
+      if (opened !== '/entry/5000000000') missed.push(`run ${i}: ${opened}`);
+      else {
+        L.back();
+        await L.sleep(1500);
+        const after = await path(c);
+        if (after !== '/browse') stuck.push(`run ${i}: ${after}`);
+      }
+      if (i < runs) await c.close();
+    }
     check(
-      'blipfoto.com entry link opens in app when opted in',
-      (await path(c)) === '/entry/5000000000',
-      await path(c),
+      `blipfoto.com entry link opens in app when opted in (${runs} cold starts)`,
+      missed.length === 0,
+      missed.join(', '),
+    );
+    check(
+      'one Back from a cold-start entry link reaches Browse',
+      stuck.length === 0,
+      stuck.join(', '),
     );
     await c.evaluate(`Capacitor.Plugins.Preferences.remove({ key: 'b-mobile:device-prefs' })`);
     await c.close();
