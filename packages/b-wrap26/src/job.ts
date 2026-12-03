@@ -44,6 +44,8 @@ const QUEUE_SECONDS = 15;
 const FIRST_BACKOFF = 30;
 const MOST_BACKOFF = 15 * 60;
 const GIVE_UP_SECONDS = 24 * 60 * 60;
+/** A renderer that will not start is our fault, and nobody should wait a day to be told so. */
+const RENDERER_GIVE_UP_SECONDS = 2 * 60 * 60;
 /** A drawing job silent this long has lost its renderer, so its slot is free. */
 const STALE_RENDER_MS = 10 * 60 * 1000;
 
@@ -51,6 +53,7 @@ type Outcome<T> =
   | { kind: 'done'; value: T }
   | { kind: 'wait'; seconds: number }
   | { kind: 'unreachable' }
+  | { kind: 'no-renderer' }
   | { kind: 'fail'; error: JobError }
   | { kind: 'gone' };
 
@@ -80,6 +83,7 @@ function classify(error: unknown): Outcome<never> {
   if (error instanceof RendererError) {
     if (error.reason === 'busy') return { kind: 'wait', seconds: QUEUE_SECONDS };
     if (error.reason === 'photos') return { kind: 'unreachable' };
+    if (error.reason === 'unavailable') return { kind: 'no-renderer' };
   }
   // Anything else is a fault of ours: let the workflow's own retries have it.
   throw error;
@@ -104,8 +108,8 @@ async function memberApi(run: Run): Promise<Api> {
   return run.ctx.api(token);
 }
 
-/** Does one piece of work, waiting out the request limit and outages for as long as it takes, up
- * to a day without reaching Blipfoto. */
+/** Does one piece of work, waiting out the request limit and a queue for as long as it takes, an
+ * outage at Blipfoto for up to a day and a renderer that will not start for a couple of hours. */
 async function attempt<T>(run: Run, name: string, work: (job: JobRow) => Promise<T>): Promise<T> {
   let backoff = FIRST_BACKOFF;
   let lost = 0;
@@ -132,9 +136,16 @@ async function attempt<T>(run: Run, name: string, work: (job: JobRow) => Promise
       seconds = backoff;
       lost += seconds;
       backoff = Math.min(MOST_BACKOFF, backoff * 2);
-      if (lost > GIVE_UP_SECONDS) throw new Stop('unreachable');
+      if (outcome.kind === 'no-renderer') {
+        if (lost > RENDERER_GIVE_UP_SECONDS) throw new Stop('internal');
+      } else if (lost > GIVE_UP_SECONDS) throw new Stop('unreachable');
     }
-    const why = outcome.kind === 'wait' ? 'limit' : 'unreachable';
+    const why =
+      outcome.kind === 'wait'
+        ? 'limit'
+        : outcome.kind === 'no-renderer'
+          ? 'renderer'
+          : 'unreachable';
     await run.steps.run(`${name}-${i}-pause`, () =>
       updateJob(
         run.ctx.db,

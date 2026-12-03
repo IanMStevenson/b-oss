@@ -20,11 +20,32 @@ and reads are made with the app's own client id.
 
 ## Configuration
 
-Variables are in `wrangler.toml`. Secrets and addresses (`BLIPFOTO_CLIENT_ID`, `TOKEN_KEY` (32
-random bytes, base64), `SIGNING_KEY`, `REDIRECT_URI`, `RENDERER_URL`) are Worker secrets, or
-`.dev.vars` locally.
+Variables are in `wrangler.toml`. `BLIPFOTO_CLIENT_ID`, `TOKEN_KEY` (32 random bytes, base64),
+`SIGNING_KEY` and `REDIRECT_URI` are Worker secrets, or `.dev.vars` locally.
 
-## Still to settle before deploying
+The renderer runs as a Cloudflare container owned by the `RenderContainer` Durable Object, which
+needs the Workers Paid plan. Setting `RENDERER_URL` uses a renderer at that address instead.
 
-- How the renderer container is bound on Cloudflare (here it is an address, `RENDERER_URL`).
+## Deploying
+
+> **Maintainer-only.** Applies only if `hostname` starts with `ims-dev-` (see
+> [MAINTAINER-ENVIRONMENT.md](../../docs/MAINTAINER-ENVIRONMENT.md)).
+
+Not done yet. Needed once: a D1 database (its id goes in `wrangler.toml`; load `src/schema.sql`
+into it), the R2 bucket `b-wrap26`, a Blipfoto web app whose return address is
+`https://wrap26.b-oss.dev/auth/callback`, the four secrets, and that address routed to the Worker.
+Each deploy needs a running Docker, which builds and uploads the renderer image:
+
+```bash
+npm run build -w @b-oss/b-wrap26-core -w @b-oss/b-api
+npm run build:web -w @b-oss/b-wrap26
+npm run image:context -w @b-oss/b-wrap26-render
+cd packages/b-wrap26 && npx wrangler deploy
+```
+
+## Still to settle
+
 - Whether Blipfoto's web-app sign-in needs the client secret on the first redirect. It is not sent.
+- Time and cost of a wrap on Cloudflare.
+- That the Worker can start the renderer container: the local container emulation does not work
+  under rootless Docker, so only a deploy shows it.

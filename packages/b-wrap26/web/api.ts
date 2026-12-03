@@ -20,7 +20,7 @@ export interface WrapStatus {
     read: number;
     total: number;
     resumeAt: number | null;
-    resumeWhy: 'limit' | 'unreachable' | null;
+    resumeWhy: 'limit' | 'unreachable' | 'renderer' | null;
     error: 'no-blips' | 'unreachable' | 'access-ended' | 'internal' | null;
     ahead: number;
   } | null;
