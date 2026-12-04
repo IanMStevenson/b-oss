@@ -183,6 +183,8 @@ export async function failJob(
     return;
   }
   await updateJob(ctx.db, jobId, { state: 'failed', error, resume_at: null }, ctx.now());
+  // The only trace a failure leaves for whoever runs the service: no member name.
+  console.error(JSON.stringify({ event: 'wrap-failed', jobId, reason: error, stage: job.state }));
   await ctx.files.deletePrefix(wrapPrefix(jobId));
 }
 

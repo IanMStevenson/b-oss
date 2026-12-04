@@ -103,6 +103,7 @@ One layout: what happened, what was kept, one button.
 | ---------------------------------- | --------------------------------------------------------------------------------------------------------- | -------------------------------------------------- |
 | No blips in 2026                   | "There are no 2026 blips in your journal yet."                                                            | Sign out                                           |
 | Blipfoto unreachable for 24 hours  | "We couldn't reach Blipfoto, so your wrap wasn't finished."                                               | Start again                                        |
+| Photo not fetched in about an hour | "We couldn't fetch one of your photos, so your wrap wasn't finished."                                     | Start again                                        |
 | Access withdrawn part way          | "Access to your journal ended before we finished."                                                        | Sign in again                                      |
 | Stored wrap not confirmed as yours | "We couldn't confirm this wrap is yours just now. Nothing has been changed." "Get in touch" link beneath. | Try again (signs in afresh; the token is not kept) |
 | Our fault                          | "Something went wrong on our side."                                                                       | Try again                                          |

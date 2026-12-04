@@ -18,8 +18,9 @@ import { failJob } from './job.js';
 import { failVideo } from './video-job.js';
 
 const CONSENT_MS = 60 * 60 * 1000;
-/** Longer than the longest a healthy wrap goes without writing: it gives up after a day. */
-const SILENT_MS = 26 * 60 * 60 * 1000;
+/** A run that has written nothing for this long, and is not due to wake later, is dead. A healthy
+ * one writes before every wait, and one step with all its retries takes little over an hour. */
+const SILENT_MS = 3 * 60 * 60 * 1000;
 
 export async function sweep(ctx: Context): Promise<void> {
   const now = ctx.now();
@@ -35,7 +36,7 @@ export async function sweep(ctx: Context): Promise<void> {
     await failJob(ctx, job.id, job.member, 'internal');
   }
   for (const job of await unfinishedVideosSince(ctx.db, now - SILENT_MS)) {
-    await failVideo(ctx, job.id, job.member);
+    await failVideo(ctx, job.id, job.member, 'internal');
   }
   for (const row of await strayTokens(ctx.db, now - CONSENT_MS)) await dropToken(ctx, row.member);
 }

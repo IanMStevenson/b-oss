@@ -60,7 +60,7 @@ Expiry: 31 March 2027.
 - Request limits are per access token ([API notes](../../packages/b-api/docs/api-general.md#rate-limits)): 450 per 15 minutes ([figure](../../packages/b-api/docs/integration-testing.md#rate-limits)). A year needs about 350 to 390 calls, so each wrap runs within its member's own allowance. The app has a separate allowance.
 - Reading an entry with its comments clears that member's unread comment notifications for the entry ([API reference](../../packages/b-api/docs/api-reference.md)). The member is warned, and shown the unread total (`messages/totals/unread`, which has no side effect), before anything is read.
 - Sign-in uses Blipfoto's **web app** type with an `https` return address and the authorisation-code flow ([API notes](../../packages/b-api/docs/api-general.md#oauth-for-web-apps)). The token goes from Blipfoto to the Worker and never reaches the browser. The client secret is not sent on the first redirect.
-- The Worker confirms a new token was issued to this app (`GET oauth/token`) before trusting the username. The token is stored encrypted, for as long as the storage table says, then revoked. A returning member with a finished wrap needs no token, so theirs is revoked at once, unless they signed in through **Make it again**: `GET /auth/login` records that intent against the `state`, and the callback then keeps the token and goes to the consent page.
+- The Worker confirms a new token was issued to this app (`GET oauth/token`) before trusting the username, and revokes and refuses one whose granted scope includes write access. The token is stored encrypted, for as long as the storage table says, then revoked. A returning member with a finished wrap needs no token, so theirs is revoked at once, unless they signed in through **Make it again**: `GET /auth/login` records that intent against the `state`, and the callback then keeps the token and goes to the consent page.
 
 ## Returning members
 
@@ -86,10 +86,13 @@ Expiry: 31 March 2027.
 ## Limits and failure
 
 - A year is about 350-390 calls, inside one member's allowance. No shared API queue.
-- On a rate-limit reply: keep what was read, sleep until reset, resume. No action from the member.
+- On a rate-limit reply: keep what was read, sleep until reset, resume. No action from the member. An HTTP 429 with no JSON body is waited out too, 15 minutes at a time.
+- A request to Blipfoto is given 30 seconds; one that takes longer counts as unreachable.
 - Simultaneous wraps queue only for containers, up to a configured cap; the member sees progress and can close the page.
 - If Blipfoto is unreachable: retry with backoff; give up after 24 hours with a clear message.
 - If no renderer can be started or answers: retry with backoff; give up after about two hours as our fault. A renderer that is only busy is waited for.
+- A run that has written nothing for about three hours, and is not due to wake later, is given up as our fault.
+- Each wrap or video marked failed writes one log line (job id, reason, stage; no username).
 - Caps on concurrent containers and on wraps per month. Once a day and the monthly cap are enforced from `usage`, so deleting a wrap does not reset them. Only a wrap that finishes counts against either; failed and cancelled ones do not, up to three starts a day. Videos have the same daily rules of their own, and no monthly cap.
 - Videos share the drawing slots and give way to wraps: no video takes a slot while a wrap is waiting for one, and where there is more than one slot, videos never hold them all. A renderer takes one job at a time.
 - While a video is encoding, its container is allowed a longer idle time (15 minutes instead of 2).

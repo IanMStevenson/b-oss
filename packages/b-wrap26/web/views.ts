@@ -123,12 +123,14 @@ function problem(status: WrapStatus): string {
   const message = {
     'no-blips': 'There are no 2026 blips in your journal yet.',
     unreachable: "We couldn't reach Blipfoto, so your wrap wasn't finished.",
+    photo: "We couldn't fetch one of your photos, so your wrap wasn't finished.",
     'access-ended': 'Access to your journal ended before we finished.',
     internal: 'Something went wrong on our side.',
   }[error];
   const label = {
     'no-blips': '',
     unreachable: 'Start again',
+    photo: 'Start again',
     'access-ended': 'Sign in again',
     internal: 'Try again',
   }[error];

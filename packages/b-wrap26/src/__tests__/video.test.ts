@@ -196,7 +196,7 @@ describe('a video', () => {
     const w = world();
     const { b, see, ask } = await owner(w);
     await ask([1]);
-    w.clock.now += 27 * 60 * 60 * 1000;
+    w.clock.now += 4 * 60 * 60 * 1000;
     await sweep(w.ctx);
     await b.signIn('Owner');
     expect((await see()).videoJob?.state).toBe('failed');

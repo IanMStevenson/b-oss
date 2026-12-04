@@ -126,6 +126,13 @@ async function settle(
   return 'consent';
 }
 
+/** Whether a granted scope goes beyond reading. Blipfoto's scopes are `read` and `read,write`
+ * (b-api's API notes). Only a sign of write access refuses, so an unexpected spelling of a
+ * read-only grant, or none at all, does not lock members out. */
+function canWrite(scope: string | undefined): boolean {
+  return scope?.toLowerCase().includes('write') ?? false;
+}
+
 export async function callback(ctx: Context, request: Request): Promise<Response> {
   const url = new URL(request.url);
   const clear = setCookie(request, 'bw_state', '', 0);
@@ -149,7 +156,12 @@ export async function callback(ctx: Context, request: Request): Promise<Response
     token = exchanged.token.access_token;
     const api = ctx.api(token);
     // Only Blipfoto's word for whose token this is, and that it was issued to this app.
-    const { username } = await api.verifyToken(ctx.config.clientId);
+    const { username, scope } = await api.verifyToken(ctx.config.clientId);
+    if (canWrite(scope)) {
+      console.warn('[b-wrap26] sign-in refused: token can write', scope);
+      await revoke(ctx, token);
+      return redirect('/?signin=failed', [clear]);
+    }
     const profile = await api.getUserProfile({ returnDetails: true });
     const session: Session = {
       member: memberKey(username),

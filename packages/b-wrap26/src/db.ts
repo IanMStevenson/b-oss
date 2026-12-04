@@ -17,7 +17,7 @@ export interface DbLike {
 
 export type JobState = 'waiting' | 'reading' | 'people' | 'queued' | 'drawing' | 'failed';
 
-export type JobError = 'no-blips' | 'unreachable' | 'access-ended' | 'internal';
+export type JobError = 'no-blips' | 'unreachable' | 'photo' | 'access-ended' | 'internal';
 
 export interface WrapRow {
   member: string;
@@ -291,12 +291,11 @@ export function updateVideoJob(
 export const deleteVideoJob = (db: DbLike, id: string) =>
   run(db, 'DELETE FROM video_jobs WHERE id = ?', id);
 
+/** True of a job neither written to since the time given nor waiting until after it. */
+const SILENT = "state != 'failed' AND MAX(updated_at, COALESCE(resume_at, 0)) < ?";
+
 export const unfinishedVideosSince = (db: DbLike, before: number) =>
-  all<VideoJobRow>(
-    db,
-    "SELECT * FROM video_jobs WHERE state != 'failed' AND updated_at < ?",
-    before,
-  );
+  all<VideoJobRow>(db, `SELECT * FROM video_jobs WHERE ${SILENT}`, before);
 
 /** Forgets the member's videos made from any wrap but `keep`; every one when it is left out. */
 export async function deleteOtherVideos(db: DbLike, member: string, keep = ''): Promise<void> {
@@ -342,7 +341,7 @@ export const deleteJob = (db: DbLike, member: string) =>
   run(db, 'DELETE FROM jobs WHERE member = ?', member);
 
 export const unfinishedSince = (db: DbLike, before: number) =>
-  all<JobRow>(db, "SELECT * FROM jobs WHERE state != 'failed' AND updated_at < ?", before);
+  all<JobRow>(db, `SELECT * FROM jobs WHERE ${SILENT}`, before);
 
 export const getToken = (db: DbLike, member: string) =>
   first<TokenRow>(db, 'SELECT * FROM tokens WHERE member = ?', member);
