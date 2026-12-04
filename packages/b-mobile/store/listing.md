@@ -80,13 +80,20 @@ Privacy policy: https://b-oss.dev/b-mobile-privacy.html
 
 ## Graphics
 
-| Asset               | Spec                         | Status                                                              |
-| ------------------- | ---------------------------- | ------------------------------------------------------------------- |
-| App icon            | 512×512 PNG, ≤ 1 MB          | Done: `store/graphics/icon-512.png`                                 |
-| Feature graphic     | 1024×500 JPG/PNG             | Done: `store/graphics/feature-graphic-1024x500.png`                 |
-| Phone screenshots   | 2–8, 9:16, ≥ 1080 px         | First set: `store/graphics/screenshots/` (4, from the demo account) |
-| Tablet screenshots  | Optional (7- and 10-inch)    | Not provided (decision 2026-10-21); add later if wanted             |
-| Themed (monochrome) | Optional adaptive-icon layer | Done: `ic_launcher_monochrome` in the Android project               |
+| Asset                | Spec                         | Status                                                              |
+| -------------------- | ---------------------------- | ------------------------------------------------------------------- |
+| App icon             | 512×512 PNG, ≤ 1 MB          | Done: `store/graphics/icon-512.png`                                 |
+| Feature graphic      | 1024×500 JPG/PNG             | Done: `store/graphics/feature-graphic-1024x500.png`                 |
+| Phone screenshots    | 2–8, 9:16, ≥ 1080 px         | First set: `store/graphics/screenshots/` (4, from the demo account) |
+| Tablet screenshots   | Optional (7- and 10-inch)    | Not provided (decision 2026-10-21); add later if wanted             |
+| Foldable screenshots | 3–8, from April 2027         | Six in `store/graphics/screenshots-foldable/` (see below)           |
+| Themed (monochrome)  | Optional adaptive-icon layer | Done: `ic_launcher_monochrome` in the Android project               |
+
+Foldable screenshots (b-oss#1070; Play's [screenshot guide](https://developer.android.com/google/play/requirements/screenshots-android-cli)):
+folded 1260×2016, unfolded 1:1 2106×2106 and unfolded 4:3 2688×2016, each with Browse (the demo account's own
+journal) and an entry. They are renders of the app's web build in Chromium as a touch device at 420 dpi, signed
+in as the demo account, with the grid zoom raised and the entry photo set to fit the screen. They have no
+Android status bar.
 
 ## What's new (release notes, ≤ 500 characters)
 
