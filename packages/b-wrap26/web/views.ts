@@ -191,7 +191,7 @@ ${row(button('Download (zip)', 'zip', { style: 'go', disabled: none }), local.ca
 }
 
 const remove = (): string =>
-  `<h1>Delete my wrap?</h1><p>This deletes your cards, video and link. It can't be undone. We keep only a record of when you last made a wrap, so you can make a new one a day after that.</p>${row(button('Delete', 'delete', { style: 'bad' }), '<a class="button go" href="#ready">Keep</a>')}`;
+  `<h1>Delete my wrap?</h1><p>This deletes your cards, video and link. It can't be undone. We keep a record of when you last made a wrap, so you can make a new one a day after that.</p>${row(button('Delete', 'delete', { style: 'bad' }), '<a class="button go" href="#ready">Keep</a>')}`;
 
 function about(status: WrapStatus | null): string {
   const section = (title: string, body: string): string => `<h2>${title}</h2><p>${body}</p>`;

@@ -207,7 +207,7 @@ A grid of small cards with ticks. **Select all** / **Clear**. Cards that name ot
 
 ## 13. Delete my wrap
 
-Confirmation: "This deletes your cards, video and link. It can't be undone. We keep only a record of when you last made a wrap, so you can make a new one a day after that." **Delete** · **Keep**. Then Welcome, signed out.
+Confirmation: "This deletes your cards, video and link. It can't be undone. We keep a record of when you last made a wrap, so you can make a new one a day after that." **Delete** · **Keep**. Then Welcome, signed out.
 
 ## 14. Shared page
 
