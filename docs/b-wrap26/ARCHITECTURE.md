@@ -7,7 +7,7 @@ Design for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Scr
 - Styled from the `b-visual` tokens and dark theme.
 - A web app of its own at `wrap26.b-oss.dev` (the `b-oss.dev` zone is on Cloudflare), linked from the b-oss website. Package name `b-wrap26`.
 - **Worker**: web pages, API, serving stored files.
-- **Workflow**: one instance per wrap; retries, sleeps and resumes.
+- **Workflow**: one instance per wrap or video; retries, sleeps and resumes; Cloudflare keeps a finished instance, succeeded or errored, for one day.
 - **Render queue**: caps how many containers run at once (a drawing slot each wrap claims in D1, waiting while none is free).
 - **Container**: draws cards and encodes video.
 - **D1**: small records. **R2**: files, private, served only through the Worker.

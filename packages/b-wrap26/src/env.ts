@@ -29,6 +29,9 @@ export interface Env {
   MONTHLY_CAP: string;
 }
 
+/** How long Cloudflare keeps a finished instance's state, which includes the member's key. */
+const RETENTION = { successRetention: '1 day', errorRetention: '1 day' } as const;
+
 const REQUIRED = ['BLIPFOTO_CLIENT_ID', 'TOKEN_KEY', 'SIGNING_KEY', 'REDIRECT_URI'] as const;
 
 function renderers(env: Env, most: number): Pick<Context, 'renderer' | 'videoMaker'> {
@@ -57,7 +60,7 @@ export function context(env: Env): Context {
     api: (token) => new BlipfotoClient(token, env.BLIPFOTO_API_URL || undefined, blipfotoFetch),
     ...renderers(env, maxRenders),
     startWorkflow: async (params) => {
-      await env.WRAP.create({ id: params.jobId, params });
+      await env.WRAP.create({ id: params.jobId, params, retention: RETENTION });
     },
     now: () => Date.now(),
   };
