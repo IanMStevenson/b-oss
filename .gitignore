@@ -2,6 +2,7 @@
 .wrangler/
 .dev.vars
 packages/b-wrap26/public/
+packages/b-wrap26/wrangler.deploy.toml
 
 # Dependencies
 node_modules

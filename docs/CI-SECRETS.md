@@ -18,7 +18,7 @@ Items marked **planned** are not in place until the PR named beside them has mer
 - The ruleset's bypass list has not been verified here; this document makes no claim about it.
 - **CODEOWNERS** (`.github/CODEOWNERS`) lists what must not change without the owner: the protection itself
   (`.github/`), anything that runs with secrets or publishes, anything that deploys from `main` (`b-site`,
-  `b-push`, `b-status`), the supply chain (root `package.json`, lockfile, `.npmrc`), store-facing text
+  `b-push`, `b-status`), `b-wrap26` (deployed by tag), the supply chain (root `package.json`, lockfile, `.npmrc`), store-facing text
   (`packages/*/store/`), release docs and `scripts/`, and the licence, CLA and security policy. Services that
   deploy from `main` are gated by code-owner review.
 - **Workflows:** every third-party action is pinned to a commit SHA (with the version in a comment), and
@@ -41,10 +41,11 @@ Release builds read their values from **GitHub Environments**, one per product f
 triggers the build. An Environment is limited to the matching tag pattern, so a branch cannot deploy to it, and
 the job waits for the owner's approval.
 
-| Environment | Family | Tag | Builds | Status |
-| --- | --- | --- | --- | --- |
-| `b-mobile-play-release` | b-mobile | `b-mobile-v*` | Android bundle (`release-android.yml`); b-mobile-pc Store MSIX (`build-msix-b-mobile-pc.yml`) | In place for Android; the MSIX job is in [b-oss#946 – b-mobile family release](https://github.com/IanMStevenson/b-oss/pull/946) |
-| `b-ark-release` | b-ark | `b-ark-v*` | b-ark Store MSIX; b-ark-chrome zip | **Planned**, [b-oss#945 – b-ark family release](https://github.com/IanMStevenson/b-oss/issues/945) |
+| Environment             | Family                                   | Tag           | Builds                                                                                        | Status                                                                                                                          |
+| ----------------------- | ---------------------------------------- | ------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `b-mobile-play-release` | b-mobile                                 | `b-mobile-v*` | Android bundle (`release-android.yml`); b-mobile-pc Store MSIX (`build-msix-b-mobile-pc.yml`) | In place for Android; the MSIX job is in [b-oss#946 – b-mobile family release](https://github.com/IanMStevenson/b-oss/pull/946) |
+| `b-wrap26`              | b-wrap26 (a deploy, not a release build) | `b-wrap26-v*` | The Cloudflare deploy (`deploy-b-wrap26.yml`)                                                 | Needed before the first deploy                                                                                                  |
+| `b-ark-release`         | b-ark                                    | `b-ark-v*`    | b-ark Store MSIX; b-ark-chrome zip                                                            | **Planned**, [b-oss#945 – b-ark family release](https://github.com/IanMStevenson/b-oss/issues/945)                              |
 
 Rules:
 
@@ -65,40 +66,51 @@ or origin limits) on the keys that ship.
 
 ### Environment `b-mobile-play-release`
 
-| Name | Kind | Read by | Ships in the app? |
-| --- | --- | --- | --- |
-| `GOOGLE_SERVICES_JSON` | secret | `release-android.yml` | No (not secret in itself, but gitignored) |
-| `UPLOAD_KEYSTORE_BASE64` | secret | `release-android.yml` | No, never |
-| `UPLOAD_KEYSTORE_PASSWORD` | secret | `release-android.yml` | No, never |
-| `UPLOAD_KEY_PASSWORD` | secret | `release-android.yml` | No, never |
-| `VITE_GEOAPIFY_KEY` | secret | `release-android.yml`, `build-msix-b-mobile-pc.yml` | **Yes** |
-| `VITE_MAPTILER_KEY` | secret | `release-android.yml`, `build-msix-b-mobile-pc.yml` (the latter in #946) | **Yes** |
-| `VITE_NOTIFY_REGISTRATION_SECRET` | secret | `release-android.yml` | **Yes** (the push-service registration secret) |
-| `UPLOAD_KEY_ALIAS` | variable | `release-android.yml` | No |
-| `VITE_BLIPFOTO_CLIENT_ID` | variable | `release-android.yml`, `build-msix-b-mobile-pc.yml` | **Yes** (client ID) |
-| `VITE_NOTIFY_SERVICE_URL` | variable | `release-android.yml` | **Yes** (public URL) |
-| `VITE_OAUTH_REDIRECT_URI` | variable | `release-android.yml` | **Yes** (public) |
-| `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME` | variables | `build-msix-b-mobile-pc.yml` (in #946) | Yes, in the package manifest; **planned** until #946 merges |
+| Name                                                                  | Kind      | Read by                                                                  | Ships in the app?                                           |
+| --------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------ | ----------------------------------------------------------- |
+| `GOOGLE_SERVICES_JSON`                                                | secret    | `release-android.yml`                                                    | No (not secret in itself, but gitignored)                   |
+| `UPLOAD_KEYSTORE_BASE64`                                              | secret    | `release-android.yml`                                                    | No, never                                                   |
+| `UPLOAD_KEYSTORE_PASSWORD`                                            | secret    | `release-android.yml`                                                    | No, never                                                   |
+| `UPLOAD_KEY_PASSWORD`                                                 | secret    | `release-android.yml`                                                    | No, never                                                   |
+| `VITE_GEOAPIFY_KEY`                                                   | secret    | `release-android.yml`, `build-msix-b-mobile-pc.yml`                      | **Yes**                                                     |
+| `VITE_MAPTILER_KEY`                                                   | secret    | `release-android.yml`, `build-msix-b-mobile-pc.yml` (the latter in #946) | **Yes**                                                     |
+| `VITE_NOTIFY_REGISTRATION_SECRET`                                     | secret    | `release-android.yml`                                                    | **Yes** (the push-service registration secret)              |
+| `UPLOAD_KEY_ALIAS`                                                    | variable  | `release-android.yml`                                                    | No                                                          |
+| `VITE_BLIPFOTO_CLIENT_ID`                                             | variable  | `release-android.yml`, `build-msix-b-mobile-pc.yml`                      | **Yes** (client ID)                                         |
+| `VITE_NOTIFY_SERVICE_URL`                                             | variable  | `release-android.yml`                                                    | **Yes** (public URL)                                        |
+| `VITE_OAUTH_REDIRECT_URI`                                             | variable  | `release-android.yml`                                                    | **Yes** (public)                                            |
+| `MSIX_IDENTITY_NAME`, `MSIX_PUBLISHER`, `MSIX_PUBLISHER_DISPLAY_NAME` | variables | `build-msix-b-mobile-pc.yml` (in #946)                                   | Yes, in the package manifest; **planned** until #946 merges |
+
+### Environment `b-wrap26`
+
+| Name                        | Kind     | Read by               | Notes                                                                                                                                            |
+| --------------------------- | -------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `CLOUDFLARE_API_TOKEN`      | secret   | `deploy-b-wrap26.yml` | A token used for nothing else. Never ships.                                                                                                      |
+| `CLOUDFLARE_ACCOUNT_ID`     | variable | `deploy-b-wrap26.yml` | An identifier, not a secret.                                                                                                                     |
+| `WRAP26_BLIPFOTO_CLIENT_ID` | secret   | `deploy-b-wrap26.yml` | The b-wrap26 web app's client ID; sent to the Worker. The name differs from b-ark's repo-level one so that one can never stand in for the other. |
+
+The Worker's own two keys (`TOKEN_KEY`, `SIGNING_KEY`) are made by the first deploy and held only as
+Worker secrets. The app's client secret is not used.
 
 ### Environment `b-ark-release` (planned, [b-oss#945](https://github.com/IanMStevenson/b-oss/issues/945))
 
-| Name | Kind | Read by | Ships in the app? |
-| --- | --- | --- | --- |
-| b-ark Blipfoto client ID | to be set by #945 | b-ark Store MSIX job | **Yes** |
-| b-ark-chrome client ID | to be set by #945 | b-ark-chrome zip job | **Yes** |
-| `MSIX_*` Partner Center values | variables | b-ark Store MSIX job | Yes, in the package manifest |
+| Name                           | Kind              | Read by              | Ships in the app?            |
+| ------------------------------ | ----------------- | -------------------- | ---------------------------- |
+| b-ark Blipfoto client ID       | to be set by #945 | b-ark Store MSIX job | **Yes**                      |
+| b-ark-chrome client ID         | to be set by #945 | b-ark-chrome zip job | **Yes**                      |
+| `MSIX_*` Partner Center values | variables         | b-ark Store MSIX job | Yes, in the package manifest |
 
 The exact names are fixed when #945 merges; update this table then.
 
 ### Repo level (exceptions)
 
-| Name | Kind | Read by | Notes |
-| --- | --- | --- | --- |
-| `BLIPFOTO_CLIENT_ID` | secret | `build-msix.yml`, `build-msix-sideload.yml`, `release-mac.yml`, `release-win.yml` | **Being removed** in #945; it moves to `b-ark-release`. Ships in the app. |
-| `PROJECT_TOKEN` | secret | `add-to-project.yml` | Adds issues to the IS-Dev board. Never ships. A personal access token used for repository automation; it should stay narrowly scoped to the project board, with an expiry date. |
-| `PAGES_DEPLOY` | variable | `site.yml` | A flag (`true` enables the Pages deploy), not a secret. |
-| `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD` | secrets | `release-win.yml` | Intentionally unset (the installer ships unsigned). |
-| `GITHUB_TOKEN` | automatic | `cla.yml`, `release-mac.yml`, `release-win.yml` | Issued per run; permissions are set in each workflow. |
+| Name                                   | Kind      | Read by                                                                           | Notes                                                                                                                                                                           |
+| -------------------------------------- | --------- | --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `BLIPFOTO_CLIENT_ID`                   | secret    | `build-msix.yml`, `build-msix-sideload.yml`, `release-mac.yml`, `release-win.yml` | **Being removed** in #945; it moves to `b-ark-release`. Ships in the app.                                                                                                       |
+| `PROJECT_TOKEN`                        | secret    | `add-to-project.yml`                                                              | Adds issues to the IS-Dev board. Never ships. A personal access token used for repository automation; it should stay narrowly scoped to the project board, with an expiry date. |
+| `PAGES_DEPLOY`                         | variable  | `site.yml`                                                                        | A flag (`true` enables the Pages deploy), not a secret.                                                                                                                         |
+| `WIN_CSC_LINK`, `WIN_CSC_KEY_PASSWORD` | secrets   | `release-win.yml`                                                                 | Intentionally unset (the installer ships unsigned).                                                                                                                             |
+| `GITHUB_TOKEN`                         | automatic | `cla.yml`, `release-mac.yml`, `release-win.yml`                                   | Issued per run; permissions are set in each workflow.                                                                                                                           |
 
 ## 4. Changing this
 

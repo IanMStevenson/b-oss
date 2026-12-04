@@ -6,7 +6,7 @@ logic is in `b-wrap26-core`; the cards are drawn by `b-wrap26-render`.
 
 The pages are in `web/` (plain TypeScript, styled from `b-visual`), built into `public/`.
 
-**Not deployed, and not complete:** no video yet.
+**Not complete:** no video yet.
 
 ## Running it locally
 
@@ -31,17 +31,20 @@ needs the Workers Paid plan. Setting `RENDERER_URL` uses a renderer at that addr
 > **Maintainer-only.** Applies only if `hostname` starts with `ims-dev-` (see
 > [MAINTAINER-ENVIRONMENT.md](../../docs/MAINTAINER-ENVIRONMENT.md)).
 
-Not done yet. Needed once: a D1 database (its id goes in `wrangler.toml`; load `src/schema.sql`
-into it), the R2 bucket `b-wrap26`, a Blipfoto web app whose return address is
-`https://wrap26.b-oss.dev/auth/callback`, the four secrets, and that address routed to the Worker.
-Each deploy needs a running Docker, which builds and uploads the renderer image:
+Push a `b-wrap26-v*` tag on a commit of `main` and approve the waiting job. The workflow runs
+`scripts/deploy.mjs`, which creates the D1 database and R2 bucket if they are missing, loads the
+schema, makes the Worker's keys the first time, and deploys the Worker and the renderer image to
+`wrap26.b-oss.dev`.
 
-```bash
-npm run build -w @b-oss/b-wrap26-core -w @b-oss/b-api
-npm run build:web -w @b-oss/b-wrap26
-npm run image:context -w @b-oss/b-wrap26-render
-cd packages/b-wrap26 && npx wrangler deploy
-```
+Needed once:
+
+- The account on the Workers Paid plan, with R2 turned on.
+- A Cloudflare API token with, for the account: Workers Scripts, D1, Workers R2 Storage and
+  Containers (all Edit); and for the `b-oss.dev` zone: Workers Routes and DNS (Edit), Zone (Read).
+- A GitHub Environment `b-wrap26`, limited to the tag pattern and requiring approval, holding the
+  values listed in [CI-SECRETS.md](../../docs/CI-SECRETS.md).
+
+A new column in an existing table needs applying by hand: the schema load only adds missing tables.
 
 ## Still to settle
 
