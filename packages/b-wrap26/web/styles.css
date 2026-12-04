@@ -282,6 +282,13 @@ button:disabled {
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
+/* iOS Safari sends no click to the page's listener from a bare heading; this makes it. Touch only,
+   so that a mouse is given no hint. */
+@media (hover: none) {
+  .knock {
+    cursor: pointer;
+  }
+}
 .soon {
   margin: 18px 0;
   padding: 16px;
