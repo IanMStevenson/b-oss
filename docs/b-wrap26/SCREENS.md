@@ -58,6 +58,7 @@ Any time: 6 Problem · 16 About and privacy · 17 Closed
 - Three example cards: renderer output using photos from the `bmobiledemo` journal, with made-up figures.
 - "What happens": you sign in with Blipfoto (read-only), we read your year, we draw your cards. Nothing is shared unless you share it.
 - Button: **Sign in with Blipfoto**.
+- Until launch (#1119): a **Coming Soon!** banner stands in place of the button and the "Made one already?" line. Tapping the heading 10 times restores both, remembered by that browser. Not access control.
 - Footer: unofficial notice, About and privacy, "Available until 31 March 2027".
 
 ## 2. Blipfoto sign-in

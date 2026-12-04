@@ -43,6 +43,7 @@ const job = {
 
 const local = (over: Partial<Local> = {}): Local => ({
   card: 0,
+  unlocked: false,
   chosen: new Set([1]),
   unread: 3,
   recounted: false,
@@ -179,6 +180,17 @@ describe('render', () => {
   it('shows three example cards on the welcome screen', () => {
     const html = page({ kind: 'signed-out' });
     expect(html.match(/src="\/examples\/(days|views|blip)\.jpg"/g)).toHaveLength(3);
+  });
+
+  it('offers sign-in on the welcome screen only once unlocked', () => {
+    const locked = page({ kind: 'signed-out' });
+    expect(locked).toContain('Coming Soon!');
+    expect(locked).not.toContain('/auth/login');
+    expect(locked).not.toContain('Made one already');
+    const open = page({ kind: 'signed-out' }, '', { unlocked: true });
+    expect(open).not.toContain('Coming Soon!');
+    expect(open).toContain('/auth/login');
+    expect(open).toContain('Made one already');
   });
 
   it('gives each choice on the ready screen an icon', () => {
