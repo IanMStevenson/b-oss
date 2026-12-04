@@ -11,6 +11,15 @@ export interface Local {
   chosen: Set<number>;
   /** The tick on "Create link". */
   understood: boolean;
+  /** The tick on "Include my video". */
+  withVideo: boolean;
+  /** This device can hand a video to other apps. */
+  canShareVideo: boolean;
+  /** The video is fetched before the tap that shares it: a browser only allows sharing straight
+   * after one, and fetching can take longer than that. */
+  videoFile: 'getting' | 'ready' | 'failed' | null;
+  /** The card images fetched for sharing, by number; likewise. */
+  cardFiles: Set<number>;
   /** undefined: still asking. null: could not be had. */
   unread: number | null | undefined;
   /** The total changed between showing the page and pressing Continue. */

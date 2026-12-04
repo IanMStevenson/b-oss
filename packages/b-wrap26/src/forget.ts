@@ -2,7 +2,7 @@
 // Copyright (C) 2026 Ian Stevenson
 
 import { dropToken, type Context } from './context.js';
-import { deleteJob, deleteShare, deleteWrap, getJob, getWrap } from './db.js';
+import { deleteJob, deleteOtherVideos, deleteShare, deleteWrap, getJob, getWrap } from './db.js';
 import { rawPrefix, wrapPrefix } from './files.js';
 
 /** Stops a wrap being made and removes what was read. A finished wrap stays. */
@@ -19,6 +19,7 @@ export async function forgetJob(ctx: Context, member: string): Promise<void> {
 export async function forgetMember(ctx: Context, member: string): Promise<void> {
   const wrap = await getWrap(ctx.db, member);
   await deleteShare(ctx.db, member);
+  await deleteOtherVideos(ctx.db, member);
   await deleteWrap(ctx.db, member);
   await forgetJob(ctx, member);
   if (wrap) await ctx.files.deletePrefix(wrapPrefix(wrap.id));

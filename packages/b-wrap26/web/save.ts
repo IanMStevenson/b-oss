@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Ian Stevenson
 
-import { cardUrl, type WrapStatus } from './api.js';
+import { cardUrl, videoUrl, type WrapStatus } from './api.js';
 import { zip } from './zip.js';
 
 const cardName = (status: WrapStatus, number: number): string =>
   `${status.username}-2026-${String(number).padStart(2, '0')}.jpg`;
 
-async function fetchCard(status: WrapStatus, number: number): Promise<File> {
+export async function fetchCard(status: WrapStatus, number: number): Promise<File> {
   const response = await fetch(cardUrl(status.wrap?.id ?? '', number));
   if (!response.ok) throw new Error('card');
   return new File([await response.arrayBuffer()], cardName(status, number), { type: 'image/jpeg' });
@@ -40,12 +40,22 @@ export async function saveZip(status: WrapStatus, numbers: number[]): Promise<vo
   );
 }
 
-/** Whether this device can hand image files to other apps. */
-export function canShareImages(): boolean {
-  const probe = new File([new Uint8Array()], 'a.jpg', { type: 'image/jpeg' });
+/** Whether this device can hand files of a kind to other apps. */
+function canShare(name: string, type: string): boolean {
+  const probe = new File([new Uint8Array()], name, { type });
   return typeof navigator.canShare === 'function' && navigator.canShare({ files: [probe] });
 }
 
-export async function shareCards(status: WrapStatus, numbers: number[]): Promise<void> {
-  await navigator.share({ files: await fetchCards(status, numbers) });
+export const canShareImages = (): boolean => canShare('a.jpg', 'image/jpeg');
+export const canShareVideos = (): boolean => canShare('a.mp4', 'video/mp4');
+
+export async function fetchVideo(status: WrapStatus): Promise<File> {
+  const response = await fetch(videoUrl(status.video?.id ?? ''));
+  if (!response.ok) throw new Error('video');
+  return new File([await response.arrayBuffer()], `${status.username}-wrap-2026.mp4`, {
+    type: 'video/mp4',
+  });
 }
+
+/** Opens the share sheet. The files must be in hand already: call it straight from a tap. */
+export const shareFiles = (files: File[]): Promise<void> => navigator.share({ files });

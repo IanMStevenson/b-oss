@@ -529,6 +529,30 @@ button.check {
   font: var(--text-sm) var(--font-sans);
 }
 
+.player {
+  display: block;
+  width: min(100%, calc(64vh * 9 / 16));
+  aspect-ratio: 9 / 16;
+  margin: 6px auto;
+  border-radius: 14px;
+  background: #000;
+}
+/* A video being made: nothing says how far it has got. */
+.progress.busy b {
+  width: 35%;
+  animation: busy 1.4s ease-in-out infinite alternate;
+}
+@keyframes busy {
+  to {
+    transform: translateX(185%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .progress.busy b {
+    animation: none;
+  }
+}
+
 /* Where a shared page, which has no menu, keeps the family links on a narrow screen. */
 .more {
   display: flex;

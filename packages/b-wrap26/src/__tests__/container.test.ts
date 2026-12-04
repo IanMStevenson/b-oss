@@ -3,7 +3,13 @@
 
 import { describe, expect, it } from 'vitest';
 
-import { containerRenderer, forward, type ContainerLike } from '../container.js';
+import {
+  containerRenderer,
+  ENCODING_MS,
+  forward,
+  IDLE_MS,
+  type ContainerLike,
+} from '../container.js';
 
 /** A container that answers after `after` tries. */
 function fake(after: number, running = false) {
@@ -59,6 +65,19 @@ describe('forward', () => {
       },
     };
     expect((await forward(refused, 'http://renderer/render', {}, pause)).status).toBe(504);
+  });
+});
+
+describe('forward, encoding a video', () => {
+  it('allows a longer idle time until the video is back', async () => {
+    const { container } = fake(0, true);
+    const set: number[] = [];
+    container.setInactivityTimeout = (ms) => Promise.resolve(void set.push(ms));
+    await forward(container, 'http://renderer/video', {}, pause);
+    expect(set).toEqual([IDLE_MS, ENCODING_MS, IDLE_MS]);
+    set.length = 0;
+    await forward(container, 'http://renderer/render', {}, pause);
+    expect(set).toEqual([IDLE_MS]);
   });
 });
 

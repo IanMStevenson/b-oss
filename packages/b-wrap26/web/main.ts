@@ -4,11 +4,21 @@
 // Fetches where the member stands, shows the matching screen and acts on what they press.
 
 import { load, send, unreadTotal, type Loaded, type WrapStatus } from './api.js';
+import { fetched } from './prefetch.js';
 import { header } from './chrome.js';
-import { canShareImages, saveCard, saveZip, shareCards } from './save.js';
+import {
+  canShareImages,
+  canShareVideos,
+  fetchCard,
+  fetchVideo,
+  saveCard,
+  saveZip,
+  shareFiles,
+} from './save.js';
 import { screenFor, type Screen } from './screen.js';
 import { linkAddress } from './link-views.js';
 import { render, type Local } from './views.js';
+import { videoMaking } from './video-views.js';
 import { onSteps } from './viewer.js';
 
 const POLL_MS = 3000;
@@ -25,6 +35,10 @@ const local: Local = {
   card: 0,
   chosen: new Set(),
   understood: false,
+  withVideo: false,
+  canShareVideo: canShareVideos(),
+  videoFile: null,
+  cardFiles: new Set(),
   unread: undefined,
   recounted: false,
   busy: null,
@@ -39,6 +53,11 @@ let shown = '';
 /** The screen last arrived at, and the wrap it was showing. */
 let arrived = '';
 let timer: ReturnType<typeof setTimeout> | undefined;
+const cardsToShare = fetched();
+const videoToShare = fetched();
+/** The wrap and the video those are for. */
+let cardsOf = '';
+let videoOf = '';
 
 const status = (): WrapStatus | null => (loaded.kind === 'signed-in' ? loaded.status : null);
 
@@ -53,14 +72,62 @@ function draw(): void {
   shown = next;
   part('bar').innerHTML = bar;
   part('drawer').innerHTML = drawer;
+  const playing = part('main').querySelector<HTMLVideoElement>('video[data-keep]');
   part('main').innerHTML = body;
+  // A video already on the page is put back, so that a redraw does not stop it.
+  if (playing) {
+    part('main')
+      .querySelector(`video[data-keep="${CSS.escape(playing.dataset['keep'] ?? '')}"]`)
+      ?.replaceWith(playing);
+  }
+}
+
+/** Fetches what the screen offers to share, so that it is in hand when Share is tapped. */
+function prefetch(): void {
+  const mine = status();
+  const wrap = mine?.wrap;
+  if (!mine || !wrap) return;
+  if (screen.name === 'download' && local.canShare) {
+    if (cardsOf !== wrap.id) local.cardFiles = new Set();
+    cardsOf = wrap.id;
+    const all = wrap.cards.map((_, i) => i + 1);
+    cardsToShare.want(
+      wrap.id,
+      all,
+      (n) => fetchCard(mine, n),
+      (n, ok) => {
+        if (ok) local.cardFiles.add(n);
+        else local.failure = "Some cards couldn't be fetched to share. Go back and try again.";
+        draw();
+      },
+    );
+  }
+  const video = mine.video;
+  if (screen.name === 'video' && video && local.canShareVideo && !videoMaking(mine)) {
+    if (videoOf !== video.id) local.videoFile = null;
+    videoOf = video.id;
+    if (local.videoFile === 'ready') return;
+    local.videoFile = 'getting';
+    videoToShare.want(
+      video.id,
+      [0],
+      () => fetchVideo(mine),
+      (_, ok) => {
+        local.videoFile = ok ? 'ready' : 'failed';
+        if (!ok) local.failure = "The video couldn't be fetched to share. Go back and try again.";
+        draw();
+      },
+    );
+    draw();
+  }
 }
 
 /** Things to do on arriving at a screen. */
 function arrive(): void {
   // A wrap made again counts as arriving afresh: ticks and consent given for the old cards must not
   // carry over to the new ones, which have the same numbers.
-  const here = `${screen.name} ${status()?.wrap?.id ?? ''}`;
+  // So does a new video: it may not be what was agreed to for the old one.
+  const here = `${screen.name} ${status()?.wrap?.id ?? ''} ${status()?.video?.id ?? ''}`;
   if (here === arrived) return;
   arrived = here;
   if (screen.name === 'making') local.watched = true;
@@ -76,6 +143,16 @@ function arrive(): void {
       share?.cards ?? wrap?.cards.flatMap((card, i) => (card.namesOthers ? [] : [i + 1])),
     );
     local.understood = false;
+    local.withVideo = share?.video ?? false;
+  }
+  if (screen.name === 'video' || screen.name === 'video-cards') {
+    const { wrap, video, videoJob } = screen.status;
+    // What was chosen last, or else every card that names nobody else: a video is for sharing.
+    local.chosen = new Set(
+      videoJob?.cards ??
+        video?.cards ??
+        wrap?.cards.flatMap((card, i) => (card.namesOthers ? [] : [i + 1])),
+    );
   }
   // What was just drawn may show what was left from last time.
   draw();
@@ -93,9 +170,13 @@ function arrive(): void {
 function update(): void {
   draw();
   arrive();
+  prefetch();
   clearTimeout(timer);
-  const job = status()?.job;
-  if (job && job.state !== 'failed') timer = setTimeout(() => void refresh(), POLL_MS);
+  const mine = status();
+  const job = mine?.job;
+  if ((job && job.state !== 'failed') || (mine && videoMaking(mine))) {
+    timer = setTimeout(() => void refresh(), POLL_MS);
+  }
 }
 
 async function refresh(): Promise<void> {
@@ -149,7 +230,8 @@ const chosen = (): number[] => [...local.chosen].sort((a, b) => a - b);
 
 const saveLink = (wrap: string): Promise<void> =>
   working('Saving…', async () => {
-    const body = { wrap, cards: chosen(), understood: local.understood };
+    const video = local.withVideo ? status()?.video?.id : undefined;
+    const body = { wrap, cards: chosen(), video, understood: local.understood };
     if (!(await send('PUT', '/api/wrap/share', body))) {
       // The wrap may have been made again meanwhile: show what there is now.
       await refresh();
@@ -158,6 +240,14 @@ const saveLink = (wrap: string): Promise<void> =>
     goTo('#link');
     await refresh();
   });
+
+const makeVideo = (wrap: string, cards: number[]): Promise<void> =>
+  working('Starting…', async () => {
+    const asked = await send('POST', '/api/wrap/video', { wrap, cards });
+    if (asked) goTo('#video');
+    await refresh();
+    if (!asked) throw new Error('video');
+  }).then(update);
 
 const address = (): string => {
   const share = status()?.share;
@@ -226,6 +316,23 @@ function act(name: string, arg: string): void {
       local.understood = !local.understood;
       draw();
       break;
+    case 'with-video':
+      local.withVideo = !local.withVideo;
+      // What is agreed to has changed.
+      local.understood = false;
+      draw();
+      break;
+    case 'make-video':
+      if (mine?.wrap) void makeVideo(mine.wrap.id, chosen());
+      break;
+    case 'retry-video':
+      if (mine?.wrap && mine.videoJob) void makeVideo(mine.wrap.id, mine.videoJob.cards);
+      break;
+    case 'send-video': {
+      const files = videoToShare.take([0]);
+      if (files) void working('Sharing…', () => shareFiles(files));
+      break;
+    }
     case 'share-link':
       if (mine?.wrap && local.understood) void saveLink(mine.wrap.id);
       break;
@@ -254,9 +361,11 @@ function act(name: string, arg: string): void {
     case 'zip':
       if (mine) void working('Gathering your cards…', () => saveZip(mine, chosen()));
       break;
-    case 'share':
-      if (mine) void working('Gathering your cards…', () => shareCards(mine, chosen()));
+    case 'share': {
+      const files = cardsToShare.take(chosen());
+      if (files) void working('Sharing…', () => shareFiles(files));
       break;
+    }
   }
 }
 

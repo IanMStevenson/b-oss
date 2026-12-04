@@ -1,6 +1,6 @@
 # b-wrap26 — screens
 
-Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Built, apart from video (screen 10).
+Design for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087).
 How it works underneath is in [ARCHITECTURE.md](ARCHITECTURE.md). Wording in quotes is draft copy.
 
 ## Rules for every page
@@ -126,7 +126,7 @@ A wrap that fails or is cancelled does not use up the day's wrap; there is a lim
 | **Make a video**            | 10 Video                                    | "For Instagram Reels, TikTok or a WhatsApp status. Add music in the app you post from."                        |
 | **Download the images**     | 9 Download images                           | "For Instagram or Facebook stories, or to keep or print your favourites."                                      |
 
-- Each choice shows its state: "Link is on", "Video ready".
+- Each choice shows its state: "Link is on", "Video being made" as "Being made", "Video ready".
 - "Not sure? Look through your cards first. You can come back here at any time."
 - Smaller actions: **Make it again** · **Delete my wrap** · **Sign out**.
 - **Make it again:** once a day. Needs a fresh Blipfoto sign-in and goes through Before we start. The current wrap stays until the new one is ready. A live link then shows the new cards, with the same selection.
@@ -179,24 +179,26 @@ A grid of small cards with ticks. **Select all** / **Clear**. Cards that name ot
 ## 10. Video
 
 - Made only when asked for.
-- **None yet:** card chooser, estimated length (about 3 seconds a card), **Make video**. "The video has no sound. You can add music in the app you post it to."
-- **Making:** "Making your video, usually a minute or two. You can close this page."
+- **None yet:** card chooser (cards naming others start unticked), estimated length (about 3 seconds a card), **Make video**. "The video has no sound. You can add music in the app you post it to."
+- **Making:** "Making your video, usually a minute or two. You can close this page." Says so if it is waiting for room or having trouble.
 - **Ready:** player, **Download**, **Share** (where supported), **Choose different cards**.
-- **Failed:** message and **Try again**.
-- One video is kept per wrap; making another replaces it.
+- **Failed:** message, **Try again** (same cards) and **Choose different cards**. An earlier video, if there is one, stays below.
+- One video is kept per wrap; making another replaces it, once the new one is ready. Making the wrap again removes it.
+- A video can be made once a day. As with a wrap, only one that finishes counts, there is a limit of three starts a day, and Delete does not reset either. The screen says when the next can be made.
 
 ## 11. Create link
 
-- Card chooser, plus "Include my video" when there is one, with a note if its cards include any that are unticked here.
+- Card chooser, plus "Include my video" (unticked to begin with) when there is one, with a note if its cards include any that are unticked here.
+- The agreement is to share that video. One made later is not on the link until it is included through **Change**.
 - Privacy warning, always: "Anyone with this link can see the cards you've chosen, including your photos, blip titles and figures, without signing in. They can pass the link on. You can turn it off at any time, but copies people have saved stay with them."
-- Added when a card naming other members is ticked: "These cards show other members' names."
+- Added when a card naming other members is ticked, or is in an included video: "These cards show other members' names."
 - Added for protected journals: "Your journal is protected. Anyone with this link will see these cards and photos without being your follower."
 - Tick box: "I understand who can see this." **Create link** stays disabled until ticked.
 
 ## 12. Manage link
 
 - The link, **Copy**, **Share** (where supported), **Open**.
-- Which cards it shows, and **Change** (same address; the warning and tick box appear again).
+- Which cards it shows and whether it includes the video, and **Change** (same address; the warning and tick box appear again).
 - **Turn off link** (confirm). It stops working at once. A link created later has a new address.
 - "This link stops working on 31 March 2027."
 - Reached only after Blipfoto sign-in, so only the journal's owner can change or revoke a link.

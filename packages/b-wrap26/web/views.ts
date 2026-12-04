@@ -9,6 +9,7 @@ import { button, date, esc, when } from './html.js';
 import { createLink, manageLink } from './link-views.js';
 import { back, progress, row, type Local } from './parts.js';
 import type { Screen } from './screen.js';
+import { videoMaking, videoScreen } from './video-views.js';
 import { viewer } from './viewer.js';
 
 export type { Local } from './parts.js';
@@ -137,6 +138,7 @@ function problem(status: WrapStatus): string {
 const ICONS = {
   look: '<rect x="8" y="3" width="12" height="18" rx="2"/><path d="M4 6v12"/>',
   link: '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.7L12 7"/><path d="M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.7L12 17"/>',
+  video: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10.5 21 7v10l-6-3.5"/>',
   download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
 };
 
@@ -153,10 +155,14 @@ function ready(status: WrapStatus, local: Local): string {
       ? '<div class="box">A new wrap is being made. <a href="#">See progress</a></div>'
       : '';
   const heading = local.watched ? 'Your 2026 is wrapped' : `Welcome back, ${esc(status.username)}`;
+  const video = videoMaking(status)
+    ? ' <em>Being made</em>'
+    : status.video
+      ? ' <em>Video ready</em>'
+      : '';
   return `<h1>${heading}</h1>${replacing}<div class="cover"><a href="#view"><img src="${cardUrl(wrap.id, 1)}" alt="${esc(wrap.cards[0]?.alt ?? 'Your cover card')}"></a><p class="dim">Made on ${date(wrap.madeAt)}. Figures are as they were then.</p></div>
-<div class="choices">${choice('#view', 'look', 'Look through your cards', 'Enjoy it yourself first. Nothing is shared.')}${choice('#link', 'link', status.share ? 'Share a web link <em>Link is on</em>' : 'Share a web link', 'Send to friends and family by message or e-mail, or post it on Facebook. They can tap through to your blips.')}${choice('#download', 'download', 'Download the images', 'For Instagram or Facebook stories, or to keep or print your favourites.')}</div>
+<div class="choices">${choice('#view', 'look', 'Look through your cards', 'Enjoy it yourself first. Nothing is shared.')}${choice('#link', 'link', status.share ? 'Share a web link <em>Link is on</em>' : 'Share a web link', 'Send to friends and family by message or e-mail, or post it on Facebook. They can tap through to your blips.')}${choice('#video', 'video', `Make a video${video}`, 'For Instagram Reels, TikTok or a WhatsApp status. Add music in the app you post from.')}${choice('#download', 'download', 'Download the images', 'For Instagram or Facebook stories, or to keep or print your favourites.')}</div>
 <p class="dim">Not sure? Look through your cards first. You can come back here at any time, from any device.</p>
-<p class="dim">Making a video is not available yet.</p>
 ${status.refusal ? `<p class="dim">${refused(status.refusal)}</p>` : ''}${row(button('Make it again', 'again', { disabled: status.refusal !== null || (job !== null && job.state !== 'failed') }), '<a class="button bad" href="#delete">Delete my wrap</a>', button('Sign out', 'sign-out'))}`;
 }
 
@@ -172,23 +178,24 @@ function download(status: WrapStatus, local: Local): string {
   const wrap = status.wrap;
   if (!wrap) return '';
   const none = local.chosen.size === 0 || local.busy !== null;
+  const fetching = [...local.chosen].some((n) => !local.cardFiles.has(n));
   return `${back}<h1>Download images</h1>${chooser(wrap.cards, local.chosen, (n) => cardUrl(wrap.id, n))}${progress(local)}
-${row(button('Download (zip)', 'zip', { style: 'go', disabled: none }), local.canShare ? button('Share', 'share', { disabled: none }) : '')}
+${row(button('Download (zip)', 'zip', { style: 'go', disabled: none }), local.canShare ? button(fetching && !none ? 'Getting ready to share…' : 'Share', 'share', { disabled: none || fetching }) : '')}
 <p class="dim">To save a single card, open it in View and use Download this card.</p>`;
 }
 
 const remove = (): string =>
-  `<h1>Delete my wrap?</h1><p>This deletes your cards and link. It can't be undone. We keep only a record of when you last made a wrap, so you can make a new one a day after that.</p>${row(button('Delete', 'delete', { style: 'bad' }), '<a class="button go" href="#ready">Keep</a>')}`;
+  `<h1>Delete my wrap?</h1><p>This deletes your cards, video and link. It can't be undone. We keep only a record of when you last made a wrap, so you can make a new one a day after that.</p>${row(button('Delete', 'delete', { style: 'bad' }), '<a class="button go" href="#ready">Keep</a>')}`;
 
 function about(status: WrapStatus | null): string {
   const section = (title: string, body: string): string => `<h2>${title}</h2><p>${body}</p>`;
   return `<p><a class="button" href="${status ? '#ready' : '#'}">← Back</a></p><h1>About and privacy</h1>
 ${section('Who runs it', 'b-wrap26 is part of b-oss, a set of open-source tools for Blipfoto users. It is unofficial: it is not run by or endorsed by Blipfoto.')}
 ${section('What is read', 'With your permission, read-only: your 2026 blips with their figures, camera details and comments, your followers and who you follow, and your total of unread comments. Reading a blip with its comments marks your unread comments on it as read.')}
-${section('What is stored', 'The figures worked out from your year and the card images, until you delete them or until 31 March 2027. What is read along the way is deleted as soon as your cards are drawn.')}
+${section('What is stored', 'The figures worked out from your year, the card images and your video if you make one, until you delete them or until 31 March 2027. What is read along the way is deleted as soon as your cards are drawn.')}
 ${section('Your sign-in', 'The key Blipfoto gives us is stored encrypted only while your wrap is being made, then ended. If you sign in and do not go on, it is ended within about an hour. A cookie keeps you signed in to this site for 7 days.')}
-${section('Shared links', 'Nothing is shared unless you make a link. Anyone with it can see the cards you chose, without signing in, until you turn it off. If you make your wrap again, the link shows the new cards.')}
-${section('Limits', 'So that we can allow one wrap a day, we keep a scrambled form of your username with the date you last made one. It stays until 31 March 2027, even if you delete your wrap.')}
+${section('Shared links', 'Nothing is shared unless you make a link. Anyone with it can see the cards you chose, and your video if you include it, without signing in, until you turn it off. If you make your wrap again, the link shows the new cards; a new video is shown only if you include it.')}
+${section('Limits', 'So that we can allow one wrap and one video a day, we keep a scrambled form of your username with the dates you last made them. It stays until 31 March 2027, even if you delete your wrap.')}
 ${section('Deleting', 'Sign in and choose Delete my wrap. If you have changed your username since making it, or cannot sign in, get in touch.')}
 <h2>Get in touch</h2><p>${external(CONTACT, 'Contact b-oss')}</p><h2>The code</h2><p>${external(SOURCE, 'b-wrap26 is open source')} (GPL-3.0).</p>`;
 }
@@ -211,6 +218,10 @@ export function render(screen: Screen, local: Local, now: number): string {
       return view(screen.status, local);
     case 'download':
       return download(screen.status, local);
+    case 'video':
+      return videoScreen(screen.status, local, false);
+    case 'video-cards':
+      return videoScreen(screen.status, local, true);
     case 'create-link':
       return createLink(screen.status, local);
     case 'manage-link':

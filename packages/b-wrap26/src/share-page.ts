@@ -47,6 +47,7 @@ export function sharedPage(
   id: string,
   username: string,
   cards: RenderedCard[],
+  video = false,
 ): string {
   const title = `${username}'s 2026 on Blipfoto`;
   const first = `/s/${id}/cards/1`;
@@ -64,7 +65,11 @@ export function sharedPage(
   return page(
     title,
     `<h1 class="unseen">${esc(title)}</h1>
-<div id="viewer" data-id="${esc(id)}">${deck(stage, { previous: false, next: false }, makeYourOwn)}</div>`,
+<div id="viewer" data-id="${esc(id)}">${deck(stage, { previous: false, next: false }, makeYourOwn)}</div>${
+      video
+        ? `\n<h2 class="centred">The video</h2>\n<video class="player" controls playsinline preload="metadata" poster="${first}" src="/s/${esc(id)}/video"></video>`
+        : ''
+    }`,
     `${preview}<meta name="twitter:card" content="summary_large_image">
 <script type="module" src="/share.js"></script>
 `,

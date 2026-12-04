@@ -1,6 +1,6 @@
 # b-wrap26 — architecture
 
-Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Being built ([b-oss#1089](https://github.com/IanMStevenson/b-oss/issues/1089)); nothing is deployed. Screens are in [SCREENS.md](SCREENS.md).
+Design for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Screens are in [SCREENS.md](SCREENS.md).
 
 ## Parts
 
@@ -14,42 +14,43 @@ Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087
 
 ## Request-time interfaces (all quick; none does heavy work)
 
-| Route                                                             | Auth           | Does                                                                                                                                    |
-| ----------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `GET /auth/login`                                                 | none           | Sets a fresh `state` and redirects to Blipfoto to ask for read-only access                                                              |
-| `GET /auth/callback`                                              | `state`        | Checks `state`, exchanges the code for a token, confirms it was issued to this app, reads username and privacy, sets an HttpOnly cookie |
-| `GET /api/consent`                                                | cookie         | Current unread comment total, for the page shown before a wrap                                                                          |
-| `DELETE /api/session`                                             | cookie         | Sign out; revokes a token not yet consented to (a wrap being made keeps its own)                                                        |
-| `GET /api/wrap`                                                   | cookie         | State, progress, queue position and estimate, card list                                                                                 |
-| `POST /api/wrap`                                                  | cookie         | Queue a wrap (once a day); starts the Workflow                                                                                          |
-| `POST /api/wrap/cancel`                                           | cookie         | Stop a running wrap, delete what was read, revoke the token                                                                             |
-| `DELETE /api/wrap`                                                | cookie         | Delete the member's cards, video, link and figures                                                                                      |
-| `GET /api/wrap/cards/:n`, `/video`                                | cookie         | Private files                                                                                                                           |
-| `POST /api/wrap/video`                                            | cookie         | Request a video for a chosen card set                                                                                                   |
-| `PUT` / `DELETE /api/wrap/share`                                  | cookie         | Create, change or remove the share link                                                                                                 |
-| `GET /s/:id`, `/s/:id/wrap.json`, `/s/:id/cards/:n` (video later) | unguessable id | Shared page with link preview, and its files                                                                                            |
+| Route                                                               | Auth           | Does                                                                                                                                    |
+| ------------------------------------------------------------------- | -------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /auth/login`                                                   | none           | Sets a fresh `state` and redirects to Blipfoto to ask for read-only access                                                              |
+| `GET /auth/callback`                                                | `state`        | Checks `state`, exchanges the code for a token, confirms it was issued to this app, reads username and privacy, sets an HttpOnly cookie |
+| `GET /api/consent`                                                  | cookie         | Current unread comment total, for the page shown before a wrap                                                                          |
+| `DELETE /api/session`                                               | cookie         | Sign out; revokes a token not yet consented to (a wrap being made keeps its own)                                                        |
+| `GET /api/wrap`                                                     | cookie         | State, progress, queue position and estimate, card list                                                                                 |
+| `POST /api/wrap`                                                    | cookie         | Queue a wrap (once a day); starts the Workflow                                                                                          |
+| `POST /api/wrap/cancel`                                             | cookie         | Stop a running wrap, delete what was read, revoke the token                                                                             |
+| `DELETE /api/wrap`                                                  | cookie         | Delete the member's cards, video, link and figures                                                                                      |
+| `GET /api/wrap/cards/:n`, `/video`                                  | cookie         | Private files; the video in byte ranges                                                                                                 |
+| `POST /api/wrap/video`                                              | cookie         | Request a video for a chosen card set (once a day)                                                                                      |
+| `PUT` / `DELETE /api/wrap/share`                                    | cookie         | Create, change or remove the share link                                                                                                 |
+| `GET /s/:id`, `/s/:id/wrap.json`, `/s/:id/cards/:n`, `/s/:id/video` | unguessable id | Shared page with link preview, and its files; the video only while the link includes it                                                 |
 
 ## Triggered work
 
 | Trigger                | Work                                                                                                                                                                 |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `POST /api/wrap`       | Workflow: check allowance, list the journal, read entries in checkpointed batches, followers and following, calculate, draw cards, mark ready, revoke any held token |
-| `POST /api/wrap/video` | Encode in the container (once per card set)                                                                                                                          |
+| `POST /api/wrap/video` | Workflow (the same one): wait for a drawing slot, send the chosen card images to the renderer, store the MP4                                                         |
 | Every 15 minutes       | Revoke and delete tokens not consented to within an hour, and any left behind by a wrap that is no longer running                                                    |
 | Daily schedule         | Delete expired wraps                                                                                                                                                 |
 
 ## Storage
 
-| Where        | What                                                                                                 | Kept                                                                                                |
-| ------------ | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
-| D1 `wraps`   | username, year, state, progress, protected or not, template version, timestamps                      | until deleted or expiry                                                                             |
-| D1 `shares`  | random id, wrap, chosen cards, when consent was given                                                | as above                                                                                            |
-| D1 `tokens`  | AES-GCM-encrypted read token                                                                         | from sign-in until the wrap finishes, is cancelled or fails for good; an hour if never consented to |
-| D1 `usage`   | keyed hash of the username, today's starts and when a wrap last finished; a count of wraps per month | until 31 March 2027, **including after Delete**                                                     |
-| R2 `raw/`    | fetched batches (resume points)                                                                      | deleted when the wrap is ready                                                                      |
-| R2 `wraps/`  | stats JSON, card images, link-area manifest, videos                                                  | until deleted or expiry                                                                             |
-| Render queue | waiting wraps                                                                                        | transient                                                                                           |
-| Device       | session cookie                                                                                       | session                                                                                             |
+| Where                       | What                                                                                                            | Kept                                                                                                |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| D1 `wraps`                  | username, year, state, progress, protected or not, template version, timestamps                                 | until deleted or expiry                                                                             |
+| D1 `shares`, `share_videos` | random id, wrap, chosen cards, when consent was given; which video the link includes, if any                    | as above                                                                                            |
+| D1 `tokens`                 | AES-GCM-encrypted read token                                                                                    | from sign-in until the wrap finishes, is cancelled or fails for good; an hour if never consented to |
+| D1 `videos`, `video_jobs`   | a wrap's video and any being made: wrap, cards, state, timestamps                                               | until deleted, replaced or expiry                                                                   |
+| D1 `usage`, `video_usage`   | keyed hash of the username, today's starts and when a wrap (or video) last finished; a count of wraps per month | until 31 March 2027, **including after Delete**                                                     |
+| R2 `raw/`                   | fetched batches (resume points)                                                                                 | deleted when the wrap is ready                                                                      |
+| R2 `wraps/`                 | stats JSON, card images, link-area manifest, videos                                                             | until deleted or expiry                                                                             |
+| Render queue                | waiting wraps                                                                                                   | transient                                                                                           |
+| Device                      | session cookie                                                                                                  | session                                                                                             |
 
 Expiry: 31 March 2027.
 
@@ -58,7 +59,7 @@ Expiry: 31 March 2027.
 - All data for a wrap is read with the member's own read-only token, for public and protected journals alike.
 - Request limits are per access token ([API notes](../../packages/b-api/docs/api-general.md#rate-limits)): 450 per 15 minutes ([figure](../../packages/b-api/docs/integration-testing.md#rate-limits)). A year needs about 350 to 390 calls, so each wrap runs within its member's own allowance. The app has a separate allowance.
 - Reading an entry with its comments clears that member's unread comment notifications for the entry ([API reference](../../packages/b-api/docs/api-reference.md)). The member is warned, and shown the unread total (`messages/totals/unread`, which has no side effect), before anything is read.
-- Sign-in uses Blipfoto's **web app** type with an `https` return address and the authorisation-code flow ([API notes](../../packages/b-api/docs/api-general.md#oauth-for-web-apps)). The token goes from Blipfoto to the Worker and never reaches the browser. Not yet proven: the notes list the client secret among the parameters of the first redirect, which would expose it in the browser; check this when the app is registered.
+- Sign-in uses Blipfoto's **web app** type with an `https` return address and the authorisation-code flow ([API notes](../../packages/b-api/docs/api-general.md#oauth-for-web-apps)). The token goes from Blipfoto to the Worker and never reaches the browser. The client secret is not sent on the first redirect.
 - The Worker confirms a new token was issued to this app (`GET oauth/token`) before trusting the username. The token is stored encrypted, for as long as the storage table says, then revoked. A returning member with a finished wrap needs no token, so theirs is revoked at once, unless they signed in through **Make it again**: `GET /auth/login` records that intent against the `state`, and the callback then keeps the token and goes to the consent page.
 
 ## Returning members
@@ -89,5 +90,7 @@ Expiry: 31 March 2027.
 - Simultaneous wraps queue only for containers, up to a configured cap; the member sees progress and can close the page.
 - If Blipfoto is unreachable: retry with backoff; give up after 24 hours with a clear message.
 - If no renderer can be started or answers: retry with backoff; give up after about two hours as our fault. A renderer that is only busy is waited for.
-- Caps on concurrent containers and on wraps per month. Once a day and the monthly cap are enforced from `usage`, so deleting a wrap does not reset them. Only a wrap that finishes counts against either; failed and cancelled ones do not, up to three starts a day.
+- Caps on concurrent containers and on wraps per month. Once a day and the monthly cap are enforced from `usage`, so deleting a wrap does not reset them. Only a wrap that finishes counts against either; failed and cancelled ones do not, up to three starts a day. Videos have the same daily rules of their own, and no monthly cap.
+- Videos share the drawing slots and give way to wraps: no video takes a slot while a wrap is waiting for one, and where there is more than one slot, videos never hold them all. A renderer takes one job at a time.
+- While a video is encoding, its container is allowed a longer idle time (15 minutes instead of 2).
 - No e-mail in the first version; a possible later feature.

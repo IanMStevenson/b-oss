@@ -108,7 +108,7 @@ describe('a shared link', () => {
     await put([1]);
     const first = (await link())?.id ?? '';
     await put([2]);
-    expect(await link()).toEqual({ id: first, cards: [2] });
+    expect(await link()).toEqual({ id: first, cards: [2], video: false });
     await b.send('DELETE', '/api/wrap/share');
     expect(await link()).toBeNull();
     const gone = await visit(w, `/s/${first}`);

@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { BlipfotoError, type BlipEntryStub } from '@b-oss/b-api';
 import type { Manifest } from '@b-oss/b-wrap26-core';
 
-import type { Api, Context } from '../context.js';
+import type { Api, Context, WorkflowRun } from '../context.js';
 import type { DbLike, StatementLike } from '../db.js';
 import type { Files } from '../files.js';
 import type { Steps } from '../job.js';
@@ -52,6 +52,11 @@ export function memoryFiles(): Files & { keys: () => string[] } {
     get: (key) => {
       const found = held.get(key);
       return Promise.resolve(found ? found.slice().buffer : null);
+    },
+    size: (key) => Promise.resolve(held.get(key)?.length ?? null),
+    slice: (key, offset, length) => {
+      const found = held.get(key);
+      return Promise.resolve(found ? found.slice(offset, offset + length).buffer : null);
     },
     deletePrefix: (prefix) => {
       for (const key of held.keys()) if (key.startsWith(prefix)) held.delete(key);
@@ -160,7 +165,7 @@ export interface World {
   ctx: Context;
   site: Blipfoto;
   files: ReturnType<typeof memoryFiles>;
-  started: { jobId: string; member: string }[];
+  started: WorkflowRun[];
   clock: { now: number };
 }
 
@@ -183,6 +188,8 @@ export function world(): World {
     files,
     api: (token) => fakeApi(site, token),
     renderer: () => Promise.resolve({ manifest, images: [btoa('jpeg')] }),
+    videoMaker: (images) =>
+      Promise.resolve(new TextEncoder().encode(`mp4 of ${images.map(atob).join(', ')}`)),
     startWorkflow: (run) => {
       started.push(run);
       return Promise.resolve();

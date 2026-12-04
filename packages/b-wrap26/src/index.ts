@@ -6,28 +6,27 @@
 
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
 
+import type { WorkflowRun } from './context.js';
 import { context, type Env } from './env.js';
-import { makeWrap } from './job.js';
+import { makeWrap, type Steps } from './job.js';
 import { handle } from './routes.js';
 import { sweep } from './sweep.js';
+import { makeWrapVideo } from './video-job.js';
 
 export { RenderContainer } from './render-container.js';
 
-export class WrapWorkflow extends WorkflowEntrypoint<Env, { jobId: string; member: string }> {
-  async run(
-    event: Readonly<WorkflowEvent<{ jobId: string; member: string }>>,
-    step: WorkflowStep,
-  ): Promise<void> {
-    await makeWrap(
-      context(this.env),
-      {
-        // Step results are plain JSON, which is all the workflow can keep.
-        run: <T>(name: string, work: () => Promise<T>) =>
-          step.do(name, async () => (await work()) as Rpc.Serializable<T>) as Promise<T>,
-        sleep: (name, seconds) => step.sleep(name, seconds * 1000),
-      },
-      event.payload,
-    );
+/** Makes wraps, and their videos. */
+export class WrapWorkflow extends WorkflowEntrypoint<Env, WorkflowRun> {
+  async run(event: Readonly<WorkflowEvent<WorkflowRun>>, step: WorkflowStep): Promise<void> {
+    const steps: Steps = {
+      // Step results are plain JSON, which is all the workflow can keep.
+      run: <T>(name: string, work: () => Promise<T>) =>
+        step.do(name, async () => (await work()) as Rpc.Serializable<T>) as Promise<T>,
+      sleep: (name, seconds) => step.sleep(name, seconds * 1000),
+    };
+    const params = event.payload;
+    if (params.kind === 'video') await makeWrapVideo(context(this.env), steps, params);
+    else await makeWrap(context(this.env), steps, params);
   }
 }
 

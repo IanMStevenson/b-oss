@@ -6,8 +6,6 @@ logic is in `b-wrap26-core`; the cards are drawn by `b-wrap26-render`.
 
 The pages are in `web/` (plain TypeScript, styled from `b-visual`), built into `public/`.
 
-**Not complete:** no video yet.
-
 ## Running it locally
 
 ```bash
@@ -48,7 +46,4 @@ A new column in an existing table needs applying by hand: the schema load only a
 
 ## Still to settle
 
-- Whether Blipfoto's web-app sign-in needs the client secret on the first redirect. It is not sent.
-- Time and cost of a wrap on Cloudflare.
-- That the Worker can start the renderer container: the local container emulation does not work
-  under rootless Docker, so only a deploy shows it.
+- Time and cost of a wrap and of a video on Cloudflare.
