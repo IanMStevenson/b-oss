@@ -4,6 +4,7 @@
 #
 # Headless Android emulator lifecycle for b-mobile checks (b-oss#796). See README.md.
 #   emu.sh setup   install emulator + system image (retries on proxy 403), create the AVD
+#                  (AVD_LCD=WxH makes its screen that size, e.g. 2688x2016 for the foldable checks)
 #   emu.sh start   boot headless from the quick-boot snapshot (first run cold-boots, then saves one)
 #   emu.sh stop    save the snapshot and kill the emulator
 #   emu.sh status  adb devices + emulator process
@@ -41,12 +42,20 @@ case "$cmd" in
       # 2 GB guest RAM, 2 cores, modest data partition: one emulator ~2.5-3 GB host RSS.
       cfg="$HOME/.android/avd/$AVD.avd/config.ini"
       sed -i '/^hw.ramSize=/d;/^hw.cpu.ncore=/d;/^disk.dataPartition.size=/d;/^hw.keyboard=/d' "$cfg"
+      if [ -n "${AVD_LCD:-}" ]; then
+        sed -i '/^hw.lcd.width=/d;/^hw.lcd.height=/d;/^hw.lcd.density=/d' "$cfg"
+        printf 'hw.lcd.width=%s\nhw.lcd.height=%s\nhw.lcd.density=420\n' "${AVD_LCD%x*}" "${AVD_LCD#*x}" >> "$cfg"
+      fi
       printf 'hw.ramSize=2048\nhw.cpu.ncore=2\ndisk.dataPartition.size=6G\nhw.keyboard=yes\n' >> "$cfg"
     fi
     ;;
   start)
     if "$ADB_BIN" devices | grep -q "^$SERIAL.device$"; then echo "already running"; exit 0; fi
     [ -r /dev/kvm ] && [ -w /dev/kvm ] || { echo "no access to /dev/kvm: the user must be in group kvm (sudo usermod -aG kvm \$USER, then re-login / restart the agent runner)" >&2; exit 1; }
+    # One emulator takes 4-6 GB. Starting it without that much free can stall the whole machine.
+    need="${EMU_MIN_FREE_MB:-6000}"
+    have="$(awk '/^MemAvailable:/{print int($2/1024)}' /proc/meminfo)"
+    [ "$have" -ge "$need" ] || { echo "only ${have} MB memory available, need ${need} MB: not starting (EMU_MIN_FREE_MB overrides)" >&2; exit 1; }
     # -no-window: headless. -gpu swiftshader_indirect: software GL, no host GPU needed.
     # Default quick-boot loads/saves the snapshot "default_boot" automatically.
     nohup "$EMU" -avd "$AVD" -no-window -no-audio -no-boot-anim -gpu swiftshader_indirect \

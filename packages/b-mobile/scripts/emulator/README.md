@@ -9,6 +9,7 @@ pinned to the emulator serial (`emulator-5554`, override `EMU_SERIAL`/`EMU_PORT`
 | ---------------------------- | ------------------------------------------------------------------------- |
 | `emu.sh`                     | `setup` (install emulator + image, create AVD), `start`, `stop`, `status` |
 | `run-checks.mjs`             | The checks; writes `results.json` and screenshots                         |
+| `foldable-checks.mjs`        | Fold, unfold, rotate and resize checks and Play's foldable sizes (below)  |
 | `lib.mjs`                    | adb helpers and a minimal CDP client                                      |
 | `build-sender.sh`, `sender/` | A tiny test "gallery" APK that shares an image with a URI grant           |
 
@@ -83,3 +84,23 @@ cold boot about 75 s; first-time `setup` about 20 min through the proxy.
   "Error injecting safe area CSS", map tiles with no route).
 - Playwright `connectOverCDP` does not work against Android WebView (it rejects
   `Browser.setDownloadBehavior`), hence the small raw-CDP client in `lib.mjs`.
+
+## Foldable and large-screen checks
+
+`AVD=bmobile-fold EMU_PORT=5556 AVD_LCD=2688x2016 ./emu.sh setup`, then `start` with the same variables, then
+`node foldable-checks.mjs --apk <debug.apk> --out <dir>` (b-oss#1070). The AVD's own screen is 2688x2016 at 420 dpi so it
+can show every size Google Play's [adaptive app quality guidelines](https://developer.android.com/docs/quality-guidelines/adaptive-app-quality)
+and [screenshot guide](https://developer.android.com/google/play/requirements/screenshots-android-cli) name (folded
+1260x2016, unfolded 1:1 2106x2106, unfolded 4:3 2688x2016 px); the script moves between them with `wm size`, plus
+rotation. (On the phone-sized AVD a resized display is capped at about 1920 px, hence the dedicated AVD.) At each step
+it checks the app is the same process and page (no restart), typed text and the screen are kept, and the content fills
+the display (no letterboxing). The viewport takes up to a few seconds to settle after a size change, so it polls for it.
+It restores the display size and rotation on exit. Use a separate AVD name and port when another session is using the
+emulator: `emu.sh stop` kills every emulator of the same AVD name.
+
+Limits: `wm size` gives the same configuration changes a fold produces but there is no hinge, so Jetpack WindowManager
+posture APIs are not exercised (b-mobile uses none). Split screen and freeform windows, an external keyboard, mouse and
+stylus are not automated: check them by hand on the emulator. Scroll position across size changes is not checked either, and the script covers the Search screen only.
+
+`emu.sh start` refuses to boot with less than 6000 MB of memory available (`EMU_MIN_FREE_MB` overrides). The `oauth`
+check reads its sign-in from `~/.config/b-mobile/emulator-account.env`; `EMU_ACCOUNT_ENV` points it at another file.
