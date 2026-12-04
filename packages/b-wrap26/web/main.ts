@@ -19,6 +19,7 @@ import { screenFor, type Screen } from './screen.js';
 import { linkAddress } from './link-views.js';
 import { render, type Local } from './views.js';
 import { videoMaking } from './video-views.js';
+import { unlocker } from './unlock.js';
 import { onSteps } from './viewer.js';
 
 const POLL_MS = 3000;
@@ -31,8 +32,10 @@ const part = (id: string): HTMLElement => {
 
 let loaded: Loaded = { kind: 'signed-out' };
 let screen: Screen = { name: 'welcome', notice: null };
+const testers = unlocker(() => window.localStorage);
 const local: Local = {
   card: 0,
+  unlocked: testers.unlocked(),
   chosen: new Set(),
   understood: false,
   withVideo: false,
@@ -268,6 +271,12 @@ function say(message: string): void {
 function act(name: string, arg: string): void {
   const mine = status();
   switch (name) {
+    case 'knock':
+      if (!local.unlocked && testers.knock()) {
+        local.unlocked = true;
+        draw();
+      }
+      break;
     case 'reload':
       void refresh();
       break;

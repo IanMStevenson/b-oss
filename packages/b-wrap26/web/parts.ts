@@ -8,6 +8,8 @@ import { esc } from './html.js';
 /** What the member is doing on a screen, kept while the figures behind it are refreshed. */
 export interface Local {
   card: number;
+  /** Sign-in is offered on the welcome page: until launch, only once its heading has been tapped. */
+  unlocked: boolean;
   chosen: Set<number>;
   /** The tick on "Create link". */
   understood: boolean;

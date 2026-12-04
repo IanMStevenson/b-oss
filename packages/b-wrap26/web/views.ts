@@ -23,7 +23,7 @@ const external = (href: string, label: string): string =>
 const signIn = (label: string, again = false): string =>
   `<a class="button go" href="/auth/login${again ? '?again=1' : ''}">${esc(label)}</a>`;
 
-function welcome(notice: 'declined' | 'failed' | 'unconfirmed' | null): string {
+function welcome(notice: 'declined' | 'failed' | 'unconfirmed' | null, unlocked: boolean): string {
   const said =
     notice === 'declined'
       ? "You didn't give access, so nothing was read."
@@ -38,11 +38,15 @@ function welcome(notice: 'declined' | 'failed' | 'unconfirmed' | null): string {
     ([file, title]) =>
       `<img src="/examples/${file}.jpg" width="405" height="720" alt="Example card: ${title}">`,
   );
-  return `${said ? `<div class="box warn">${said}</div>` : ''}<h1>Your 2026 on Blipfoto, as cards you can keep or share</h1>
+  return `${said ? `<div class="box warn">${said}</div>` : ''}<h1 class="knock" data-act="knock">Your 2026 on Blipfoto, as cards you can keep or share</h1>
 <div class="examples">${examples.join('')}</div>
 <h2>What happens</h2><ol><li>You sign in with Blipfoto (read-only).</li><li>We read your year.</li><li>We draw your cards.</li></ol>
-<p class="dim">Nothing is shared unless you share it.</p>${row(signIn(said ? 'Try again' : 'Sign in with Blipfoto'))}
-<p class="dim">Made one already? Sign in on any phone or computer to get back to it.</p>`;
+<p class="dim">Nothing is shared unless you share it.</p>${
+    unlocked
+      ? `${row(signIn(said ? 'Try again' : 'Sign in with Blipfoto'))}
+<p class="dim">Made one already? Sign in on any phone or computer to get back to it.</p>`
+      : '<p class="soon">Coming Soon!</p>'
+  }`;
 }
 
 function refused(refusal: NonNullable<WrapStatus['refusal']>): string {
@@ -203,7 +207,7 @@ ${section('Deleting', 'Sign in and choose Delete my wrap. If you have changed yo
 export function render(screen: Screen, local: Local, now: number): string {
   switch (screen.name) {
     case 'welcome':
-      return welcome(screen.notice);
+      return welcome(screen.notice, local.unlocked);
     case 'unconfirmed':
       return `<h1>We couldn't confirm this wrap is yours just now. Nothing has been changed.</h1>${row(signIn('Try again'))}<p>${external(CONTACT, 'Get in touch')}</p>`;
     case 'before':

@@ -276,6 +276,30 @@ button:disabled {
   border-radius: 10px;
 }
 
+/* Quick repeated taps must neither zoom the page nor select the heading. */
+.knock {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+/* iOS Safari sends no click to the page's listener from a bare heading; this makes it. Touch only,
+   so that a mouse is given no hint. */
+@media (hover: none) {
+  .knock {
+    cursor: pointer;
+  }
+}
+.soon {
+  margin: 18px 0;
+  padding: 16px;
+  border: 2px dashed var(--accent);
+  border-radius: 10px;
+  color: var(--accent);
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  text-align: center;
+}
+
 .progress {
   height: 6px;
   background: var(--line);
