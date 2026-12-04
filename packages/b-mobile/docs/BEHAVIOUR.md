@@ -36,7 +36,8 @@ Known Blipfoto API limits: [AppLimitations.md](AppLimitations.md). Paths are rel
 - **Browse**: 7 tabs — Recent, Following\*, Me\*, Popular, Milestones, New Blippers, Nearby
   (\*signed in). Only the active tab is mounted; choosing a tab starts it at page 1. Recent has a
   fixed 900-entry total; Me shows a calendar and the profile's entry total; Nearby needs location
-  ("Allow location" button if refused or no fix).
+  ("Allow location" button if refused or no fix). On Android, Nearby, the map's my-location button and
+  the location picker request a precise fix (b-oss#1109); approximate access also works.
 - **Source-list bar** (b-oss#819): opening an entry from a _source-list_ grid (Browse
   Recent / Following / Popular / Milestones / New Blippers / Nearby, Search entries, Tag entries, a
   profile's Faves — not Me or a journal's own Entries grid, where journal prev/next already does the
@@ -183,7 +184,7 @@ reminders,details,profile,notifications}`; the old `/settings/{general,journal,a
   `ACCESS_MEDIA_LOCATION` prompt; else none). The position is kept in the draft and sent with the
   entry (`lat`/`lon`) but shown on the map only once the user turns "Add to map" on (the picker
   then opens at it). Turning it off keeps the position. The phone's own location is never used.
-  "Take a photo" first asks for approximate location access (a refusal still takes the photo): the
+  "Take a photo" first asks for precise location access (approximate also works; a refusal still takes the photo): the
   system camera embeds where the photo was taken only when the requesting app holds a location
   permission. That embedded position is read from the capture the same way.
   Back with changes asks "Discard this entry?".

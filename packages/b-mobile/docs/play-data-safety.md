@@ -86,10 +86,35 @@ at rest and covered under User IDs in the policy.
 - Content on Blipfoto (account, entries, photos, comments) is deleted through Blipfoto; the
   page and the app's Accounts → Delete account both lead to Blipfoto's account settings.
 
+## Precise location declaration (App content, Location permissions)
+
+Draft answers for Play's minimum scope location policy (b-oss#1109). The wording of the form in Play
+Console governs; adjust to fit its fields.
+
+**Features requiring `ACCESS_FINE_LOCATION`:** Location tagging by user; Search nearby; Other (show
+my location on the map).
+
+**Why approximate location or the location button is not sufficient:**
+
+> b-mobile is a client for Blipfoto, a daily photo journal. Precise location is used only in the
+> foreground, in response to a user action: (1) location tagging: while choosing a location
+> for their journal entry, the user taps "my location" to put the pin where they are, and the entry
+> records the particular place, such as a building or viewpoint; the user can also take a photo for
+> an entry, and location access is requested so the phone's camera records where it was taken; (2) Nearby: the user opens a list of
+> entries photographed around them; (3) map: the user taps "my location" to centre the map on
+> themselves.
+>
+> Approximate location is accurate only to about 3 square kilometres. That puts an entry's pin in the
+> wrong place, lists entries that are not near the user, and centres the map away from them. Users
+> who grant only approximate access can still use all three features.
+>
+> The app has no background location access, and uses location for no advertising or analytics. It
+> targets Android 16 (API 36), and the location button's Jetpack library is experimental. We expect to adopt it when the app targets Android 17.
+
 ## Other declarations to answer consistently
 
 - **Ads:** none. **Target audience:** adults/general, not children.
-- **Permissions:** camera (take a photo), approximate/precise location (my-location, Nearby),
+- **Permissions:** camera (take a photo), approximate/precise location (my-location, Nearby, tagging an entry),
   media location (read the GPS stored in a chosen photo, Android 10-16; b-oss#650); location is also
   asked for before "Take a photo" so the camera geotags the capture (b-oss#650), post
   notifications. No storage, contacts, SMS, or exact alarms.

@@ -415,7 +415,7 @@ nothing on some devices; `components/createMap.ts` (MapLibre) is kept, unused, f
 - **Pins:** an inline-SVG `divIcon` (`components/mapPin.ts`), the brand green on every theme.
 - **Fetching:** bounds debounced 450 ms, request-id supersession, one `entries/search` page per
   bounds change, no clustering; hidden members' entries get no marker.
-- **Location** (`platform/geolocation.ts`, coarse) for my-location on `SCR-04`/`SCR-12` and
+- **Location** (`platform/geolocation.ts`, precise where granted) for my-location on `SCR-04`/`SCR-12` and
   Browse's Nearby tab, requested at point of use. Both map screens are lazy routes.
 
 ## 14. BBCode
@@ -499,7 +499,7 @@ a Capacitor major upgrade.
 
 **Permissions**, each requested at point of use: `INTERNET`; `POST_NOTIFICATIONS` (push, reminders);
 `CAMERA` (_Take a photo_ only); `ACCESS_COARSE_LOCATION`/`ACCESS_FINE_LOCATION` (Nearby,
-my-location). No storage permissions (the picker grants per item; `MediaSavePlugin` uses MediaStore
+my-location, tagging, _Take a photo_ geotag). No storage permissions (the picker grants per item; `MediaSavePlugin` uses MediaStore
 on Android 10+, the app's own Pictures folder below). No exact-alarm permissions (§12).
 
 **Manifest and native code:**
