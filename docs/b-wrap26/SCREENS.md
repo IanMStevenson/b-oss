@@ -35,7 +35,7 @@ A wrap is held by the service against the member's Blipfoto account, not on a de
 | Failed                                | 6                                                                             |
 | Never started, deleted, or never made | 4                                                                             |
 
-- Signing in on one device does not sign out another. **Sign out** signs out every device.
+- Signing in on one device does not usually sign out another. It does when the sign-in goes on to 4 without a finished wrap having confirmed whose the username is (none stored, or the name has changed hands). **Sign out** signs out every device.
 - Welcome says: "Made one already? Sign in on any phone or computer to get back to it."
 - A member who has changed their Blipfoto username since making a wrap will not find it under the new name. They can make a new one; to have the old one and its link removed before it expires, they get in touch.
 
