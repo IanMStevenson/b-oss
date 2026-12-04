@@ -405,17 +405,28 @@ export const countWrap = (db: DbLike, month: string) =>
     month,
   );
 
-export async function sessionsFrom(db: DbLike, member: string): Promise<number> {
+export async function sessionsFrom(db: DbLike, account: string): Promise<number> {
   const found = await first<{ sessions_from: number }>(
     db,
     'SELECT sessions_from FROM accounts WHERE member = ?',
-    member,
+    account,
   );
   return found?.sessions_from ?? 0;
 }
 
-export const setSessionsFrom = (db: DbLike, member: string, from: number) =>
-  run(db, 'INSERT OR REPLACE INTO accounts (member, sessions_from) VALUES (?, ?)', member, from);
+/** Only ever moves forward: a session once ended stays ended. */
+export const setSessionsFrom = (db: DbLike, account: string, from: number) =>
+  run(
+    db,
+    `INSERT INTO accounts (member, sessions_from) VALUES (?, ?)
+     ON CONFLICT(member) DO UPDATE SET sessions_from = MAX(sessions_from, excluded.sessions_from)`,
+    account,
+    from,
+  );
+
+/** Rows keyed by a plain username, as `accounts` once was. Nothing reads them. */
+export const deletePlainAccounts = (db: DbLike) =>
+  run(db, "DELETE FROM accounts WHERE member NOT LIKE 'h:%'");
 
 export async function wipe(db: DbLike): Promise<void> {
   const tables = [

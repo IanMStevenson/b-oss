@@ -8,6 +8,7 @@ import { CLOSES_AT, dropToken, type Context } from './context.js';
 import {
   allTokens,
   allWraps,
+  deletePlainAccounts,
   strayTokens,
   unfinishedSince,
   unfinishedVideosSince,
@@ -39,4 +40,5 @@ export async function sweep(ctx: Context): Promise<void> {
     await failVideo(ctx, job.id, job.member, 'internal');
   }
   for (const row of await strayTokens(ctx.db, now - CONSENT_MS)) await dropToken(ctx, row.member);
+  await deletePlainAccounts(ctx.db);
 }

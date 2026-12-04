@@ -1,6 +1,8 @@
--- b-wrap26's records. Members are keyed by lower-cased username, the only identifier there is.
+-- b-wrap26's records. Members are keyed by lower-cased username, the only identifier there is,
+-- except where a record outlives Delete.
 
--- Sessions issued before this moment no longer count for the name.
+-- Sessions issued before this moment no longer count for the name. `member` is a keyed hash of the
+-- username.
 CREATE TABLE IF NOT EXISTS accounts (
   member TEXT PRIMARY KEY,
   sessions_from INTEGER NOT NULL
