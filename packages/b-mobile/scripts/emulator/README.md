@@ -100,4 +100,7 @@ emulator: `emu.sh stop` kills every emulator of the same AVD name.
 
 Limits: `wm size` gives the same configuration changes a fold produces but there is no hinge, so Jetpack WindowManager
 posture APIs are not exercised (b-mobile uses none). Split screen and freeform windows, an external keyboard, mouse and
-stylus are not automated: check them by hand on the emulator.
+stylus are not automated: check them by hand on the emulator. Scroll position across size changes is not checked either, and the script covers the Search screen only.
+
+`emu.sh start` refuses to boot with less than 6000 MB of memory available (`EMU_MIN_FREE_MB` overrides). The `oauth`
+check reads its sign-in from `~/.config/b-mobile/emulator-account.env`; `EMU_ACCOUNT_ENV` points it at another file.
