@@ -5,6 +5,7 @@
 
 import type { RenderedCard } from '@b-oss/b-wrap26-core';
 
+import { bars, deck } from '../src/deck.js';
 import { esc } from './html.js';
 
 export type ShownCard = Pick<RenderedCard, 'title' | 'alt' | 'links'>;
@@ -19,13 +20,25 @@ function linkAreas(card: ShownCard): string {
     .join('');
 }
 
-export function viewer(cards: ShownCard[], at: number, src: (number: number) => string): string {
+/** `under` goes below the card, between the arrows on a narrow screen. */
+export function viewer(
+  cards: ShownCard[],
+  at: number,
+  src: (number: number) => string,
+  options: { caption?: boolean; under?: string } = {},
+): string {
   const card = cards[at];
   if (!card) return '';
-  const bars = cards.map((_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('');
-  return `<div class="stage"><div class="bars">${bars}</div><img src="${esc(src(at + 1))}" alt="${esc(card.alt)}">
-<button class="tap previous" data-act="step" data-arg="-1" aria-label="Previous card"></button><button class="tap next" data-act="step" data-arg="1" aria-label="Next card"></button>${linkAreas(card)}</div>
-<p class="dim centred">Card ${at + 1} of ${cards.length}: ${esc(card.title)}. Tap right for next, left for back.</p>`;
+  // The tap zones repeat the arrows, so only the arrows are offered to keyboards and readers.
+  const tap = (side: string, by: number): string =>
+    `<button class="tap tap-${side}" data-act="step" data-arg="${by}" tabindex="-1" aria-hidden="true"></button>`;
+  const stage = `${bars(cards.length, at)}<img src="${esc(src(at + 1))}" alt="${esc(card.alt)}">
+${tap('back', -1)}${tap('forward', 1)}${linkAreas(card)}`;
+  const caption = options.caption
+    ? `\n<p class="dim centred">Card ${at + 1} of ${cards.length}: ${esc(card.title)}. Tap right for next, left for back.</p>`
+    : '';
+  const can = { previous: at > 0, next: at < cards.length - 1 };
+  return `${deck(stage, can, options.under)}${caption}`;
 }
 
 /** Moves through the cards with taps (data-act="step"), arrow keys and swipes. */

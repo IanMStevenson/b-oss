@@ -150,9 +150,51 @@ describe('render', () => {
     expect(page(signedIn({ wrap }), '#view')).toContain('left:10.00%;top:20.00%;width:30.00%');
   });
 
+  it('puts arrows by the card, dead at either end, and keeps the caption for the owner', () => {
+    const first = page(signedIn({ wrap }), '#view');
+    expect(first).toMatch(/class="arrow previous"[^>]* disabled/);
+    expect(first).not.toMatch(/class="arrow next"[^>]* disabled/);
+    expect(first).toContain('Card 1 of 2');
+    expect(page(signedIn({ wrap }), '#view', { card: 1 })).toMatch(
+      /class="arrow next"[^>]* disabled/,
+    );
+  });
+
+  it('shows three example cards on the welcome screen', () => {
+    const html = page({ kind: 'signed-out' });
+    expect(html.match(/src="\/examples\/(days|views|blip)\.jpg"/g)).toHaveLength(3);
+  });
+
+  it('gives each choice on the ready screen an icon', () => {
+    const html = page(signedIn({ wrap }));
+    expect(html.match(/class="choice"/g)).toHaveLength(3);
+    expect(html.match(/<svg class="icon"/g)).toHaveLength(3);
+  });
+
   it('offers sharing only where the device can', () => {
     expect(page(signedIn({ wrap }), '#download')).not.toContain('data-act="share"');
     expect(page(signedIn({ wrap }), '#download', { canShare: true })).toContain('data-act="share"');
+  });
+});
+
+describe('the bar and footer', () => {
+  it("follows the b-oss website's header, with no logo", () => {
+    const { bar, drawer } = header(screenFor(signedIn({ wrap }), '', ''));
+    const labels = [...bar.matchAll(/href="https:\/\/b-oss\.dev\/[\w-]*"[^>]*>([^<]+)</g)];
+    expect(labels.map((m) => m[1])).toEqual([
+      'b-oss',
+      'b-ark',
+      'b-mobile',
+      'b-api',
+      'Status',
+      'About',
+      'Contact',
+    ]);
+    expect(bar).not.toContain('<img');
+    expect(bar).toContain('data-act="sign-out"');
+    expect(drawer).toContain('My wrap');
+    expect(drawer).toContain('About and privacy');
+    expect(drawer).toContain('https://b-oss.dev/b-api');
   });
 });
 

@@ -30,12 +30,15 @@ function welcome(notice: 'declined' | 'failed' | 'unconfirmed' | null): string {
         ? "Sign-in didn't complete."
         : '';
   const examples = [
-    ['ex-days', '365', 'days in a row'],
-    ['ex-views', '9,214', 'views'],
-    ['ex-top', '★', 'blip of the year'],
-  ].map(([style, big, small]) => `<div class="example ${style}"><b>${big}</b>${small}</div>`);
+    ['days', 'Days blipped'],
+    ['views', 'Views'],
+    ['blip', 'Blip of the year'],
+  ].map(
+    ([file, title]) =>
+      `<img src="/examples/${file}.jpg" width="405" height="720" alt="Example card: ${title}">`,
+  );
   return `${said ? `<div class="box warn">${said}</div>` : ''}<h1>Your 2026 on Blipfoto, as cards you can keep or share</h1>
-<div class="examples" aria-hidden="true">${examples.join('')}</div>
+<div class="examples">${examples.join('')}</div>
 <h2>What happens</h2><ol><li>You sign in with Blipfoto (read-only).</li><li>We read your year.</li><li>We draw your cards.</li></ol>
 <p class="dim">Nothing is shared unless you share it.</p>${row(signIn(said ? 'Try again' : 'Sign in with Blipfoto'))}
 <p class="dim">Made one already? Sign in on any phone or computer to get back to it.</p>`;
@@ -131,18 +134,27 @@ function problem(status: WrapStatus): string {
   return `<h1>${message}</h1>${row(...buttons)}`;
 }
 
+const ICONS = {
+  look: '<rect x="8" y="3" width="12" height="18" rx="2"/><path d="M4 6v12"/>',
+  link: '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.7L12 7"/><path d="M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.7L12 17"/>',
+  download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
+};
+
+const icon = (name: keyof typeof ICONS): string =>
+  `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name]}</svg>`;
+
 function ready(status: WrapStatus, local: Local): string {
   const { wrap, job } = status;
   if (!wrap) return '';
-  const choice = (href: string, title: string, use: string): string =>
-    `<a class="choice" href="${href}"><b>${title}</b><span>${use}</span></a>`;
+  const choice = (href: string, drawn: keyof typeof ICONS, title: string, use: string): string =>
+    `<a class="choice" href="${href}">${icon(drawn)}<span class="text"><b>${title}</b><span>${use}</span></span></a>`;
   const replacing =
     job && job.state !== 'failed'
       ? '<div class="box">A new wrap is being made. <a href="#">See progress</a></div>'
       : '';
   const heading = local.watched ? 'Your 2026 is wrapped' : `Welcome back, ${esc(status.username)}`;
   return `<h1>${heading}</h1>${replacing}<div class="cover"><a href="#view"><img src="${cardUrl(wrap.id, 1)}" alt="${esc(wrap.cards[0]?.alt ?? 'Your cover card')}"></a><p class="dim">Made on ${date(wrap.madeAt)}. Figures are as they were then.</p></div>
-<div class="choices">${choice('#view', 'Look through your cards', 'Enjoy it yourself first. Nothing is shared.')}${choice('#link', status.share ? 'Share a web link <em>Link is on</em>' : 'Share a web link', 'Send to friends and family by message or e-mail, or post it on Facebook. They can tap through to your blips.')}${choice('#download', 'Download the images', 'For Instagram or Facebook stories, or to keep or print your favourites.')}</div>
+<div class="choices">${choice('#view', 'look', 'Look through your cards', 'Enjoy it yourself first. Nothing is shared.')}${choice('#link', 'link', status.share ? 'Share a web link <em>Link is on</em>' : 'Share a web link', 'Send to friends and family by message or e-mail, or post it on Facebook. They can tap through to your blips.')}${choice('#download', 'download', 'Download the images', 'For Instagram or Facebook stories, or to keep or print your favourites.')}</div>
 <p class="dim">Not sure? Look through your cards first. You can come back here at any time, from any device.</p>
 <p class="dim">Making a video is not available yet.</p>
 ${status.refusal ? `<p class="dim">${refused(status.refusal)}</p>` : ''}${row(button('Make it again', 'again', { disabled: status.refusal !== null || (job !== null && job.state !== 'failed') }), '<a class="button bad" href="#delete">Delete my wrap</a>', button('Sign out', 'sign-out'))}`;
@@ -152,7 +164,7 @@ function view(status: WrapStatus, local: Local): string {
   const wrap = status.wrap;
   if (!wrap) return '';
   const at = Math.min(local.card, wrap.cards.length - 1);
-  return `${back}${viewer(wrap.cards, at, (n) => cardUrl(wrap.id, n))}
+  return `${back}${viewer(wrap.cards, at, (n) => cardUrl(wrap.id, n), { caption: true })}
 ${progress(local)}${row(button('Download this card', 'save-card', { arg: String(at + 1), disabled: local.busy !== null }))}`;
 }
 

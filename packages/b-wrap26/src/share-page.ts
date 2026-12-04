@@ -5,6 +5,9 @@
 
 import type { RenderedCard } from '@b-oss/b-wrap26-core';
 
+import { bars, deck, makeYourOwn } from './deck.js';
+import { familyLinks } from './family.js';
+
 const ESCAPES: Record<string, string> = {
   '&': '&amp;',
   '<': '&lt;',
@@ -14,15 +17,6 @@ const ESCAPES: Record<string, string> = {
 };
 
 const esc = (text: string): string => text.replace(/[&<>"']/g, (c) => ESCAPES[c] ?? c);
-
-const FAMILY = [
-  ['b-oss home', 'https://b-oss.dev/'],
-  ['b-mobile', 'https://b-oss.dev/b-mobile'],
-  ['b-ark', 'https://b-oss.dev/b-ark'],
-  ['Blipfoto status', 'https://b-oss.dev/status'],
-]
-  .map(([label, href]) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`)
-  .join('');
 
 function page(title: string, main: string, extra = ''): string {
   return `<!doctype html>
@@ -37,13 +31,12 @@ function page(title: string, main: string, extra = ''): string {
 <link rel="stylesheet" href="/app.css">
 ${extra}</head>
 <body class="viewing">
-<header><div id="bar"><a class="brand" href="/"><img src="/icon.png" alt="b-oss">b-wrap26</a><nav class="family">${FAMILY}</nav></div></header>
+<header><div id="bar"><a class="brand" href="/">b-wrap26</a><nav class="family">${familyLinks}</nav></div></header>
 <main>${main}</main>
 <footer>
-<p>b-wrap26 is an unofficial service, not run or endorsed by Blipfoto. Available until 31 March 2027.</p>
-<p>&copy; b-oss : open-source tools for Blipfoto users</p>
-<p class="more">${FAMILY}</p>
-<p><a href="/#about">About and privacy</a> · <a href="https://b-oss.dev/" target="_blank" rel="noopener">b-oss.dev</a> · <a href="/">Make your own</a></p>
+<p>b-wrap26 is an unofficial service, not run or endorsed by Blipfoto. Available until 31 March 2027. &copy; b-oss : open-source tools for Blipfoto users</p>
+<p class="more">${familyLinks}</p>
+<p class="links"><a href="/#about">About and privacy</a> · <a href="https://b-oss.dev/" target="_blank" rel="noopener">b-oss.dev</a> · <a href="/">Make your own</a></p>
 </footer>
 </body>
 </html>`;
@@ -65,12 +58,13 @@ export function sharedPage(
   ]
     .map(([name = '', value = '']) => `<meta property="${name}" content="${esc(value)}">\n`)
     .join('');
-  // The first card is there without scripts; the viewer takes over the same element.
+  // The first card is there without scripts; the viewer takes over the same element. Its arrows
+  // wait for the viewer.
+  const stage = `${bars(cards.length, 0)}<img src="${first}" alt="${esc(cards[0]?.alt ?? title)}">`;
   return page(
     title,
-    `<h1>${esc(title)}</h1>
-<div id="viewer" data-id="${esc(id)}"><div class="stage"><img src="${first}" alt="${esc(cards[0]?.alt ?? title)}"></div></div>
-<p><a class="button go" href="/">Make your own</a></p>`,
+    `<h1 class="unseen">${esc(title)}</h1>
+<div id="viewer" data-id="${esc(id)}">${deck(stage, { previous: false, next: false }, makeYourOwn)}</div>`,
     `${preview}<meta name="twitter:card" content="summary_large_image">
 <script type="module" src="/share.js"></script>
 `,

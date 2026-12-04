@@ -69,6 +69,20 @@ describe('a shared link', () => {
     expect((await visit(w, `/s/${id}/cards/3`)).status).toBe(404);
   });
 
+  it('is served as just the card, with arrows waiting for the viewer', async () => {
+    const w = world();
+    const { put, link } = await owner(w);
+    await put([1, 3]);
+    const html = await (await visit(w, `/s/${(await link())?.id}`)).text();
+    expect(html).toContain('<title>Owner&#39;s 2026 on Blipfoto</title>');
+    expect(html).toContain('<h1 class="unseen">');
+    expect(html).not.toContain('Card 1 of');
+    expect(html.match(/class="arrow (previous|next)"[^>]* disabled/g)).toHaveLength(2);
+    expect(html).toContain('class="button outline" href="/">Make your own');
+    expect(html).toContain('https://b-oss.dev/b-api');
+    expect(html).not.toContain('github.com');
+  });
+
   it('is made only on consent, from cards of the wrap the member has', async () => {
     const w = world();
     const { put, link } = await owner(w);
