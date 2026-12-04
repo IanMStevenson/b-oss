@@ -9,10 +9,17 @@ import type { WrapStats } from '@b-oss/b-wrap26-core';
 
 import { dropToken, heldToken, revoke, storeToken, type Api, type Context } from './context.js';
 import { randomId, seal, unseal } from './crypto.js';
-import { getJob, getWrap, memberKey, setSessionsFrom, type WrapRow } from './db.js';
+import { getJob, getWrap, memberKey, type WrapRow } from './db.js';
 import { getJson, wrapPrefix } from './files.js';
 import { forgetJob, forgetMember } from './forget.js';
-import { cookieValue, sessionCookie, setCookie, STATE_MS, type Session } from './session.js';
+import {
+  cookieValue,
+  endSessions,
+  sessionCookie,
+  setCookie,
+  STATE_MS,
+  type Session,
+} from './session.js';
 
 interface State {
   state: string;
@@ -84,7 +91,7 @@ async function holdForConsent(
   proved: boolean,
 ): Promise<void> {
   await dropToken(ctx, session.member);
-  if (!proved) await setSessionsFrom(ctx.db, session.member, session.issued);
+  if (!proved) await endSessions(ctx, session.member, session.issued);
   await storeToken(ctx, session.member, token, 'consent');
 }
 

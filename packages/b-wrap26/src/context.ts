@@ -49,6 +49,11 @@ export interface Context {
 export const usageHash = (ctx: Context, member: string): Promise<string> =>
   hmac(ctx.config.signingKey, `usage.${member}`);
 
+/** The name a member's `accounts` row goes under. That row outlives Delete, so it holds no username.
+ * The colon keeps it apart from one. */
+export const accountKey = async (ctx: Context, member: string): Promise<string> =>
+  `h:${await hmac(ctx.config.signingKey, `account.${member}`)}`;
+
 export async function storeToken(
   ctx: Context,
   member: string,

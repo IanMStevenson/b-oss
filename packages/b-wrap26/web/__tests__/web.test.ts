@@ -177,6 +177,12 @@ describe('render', () => {
     expect(page({ kind: 'signed-out' }, '#about')).toContain('class="button back" href="#"');
   });
 
+  it('says that deleted records can remain in the recovery history', () => {
+    expect(page({ kind: 'signed-out' }, '#about')).toContain(
+      'Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days.',
+    );
+  });
+
   it('shows three example cards on the welcome screen', () => {
     const html = page({ kind: 'signed-out' });
     expect(html.match(/src="\/examples\/(days|views|blip)\.jpg"/g)).toHaveLength(3);

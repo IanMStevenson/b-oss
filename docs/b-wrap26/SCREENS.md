@@ -35,7 +35,7 @@ A wrap is held by the service against the member's Blipfoto account, not on a de
 | Failed                                | 6                                                                             |
 | Never started, deleted, or never made | 4                                                                             |
 
-- Signing in on one device does not sign out another.
+- Signing in on one device does not sign out another. **Sign out** signs out every device.
 - Welcome says: "Made one already? Sign in on any phone or computer to get back to it."
 - A member who has changed their Blipfoto username since making a wrap will not find it under the new name. They can make a new one; to have the old one and its link removed before it expires, they get in touch.
 
@@ -207,7 +207,7 @@ A grid of small cards with ticks. **Select all** / **Clear**. Cards that name ot
 
 ## 13. Delete my wrap
 
-Confirmation: "This deletes your cards, video and link. It can't be undone. We keep only a record of when you last made a wrap, so you can make a new one a day after that." **Delete** · **Keep**. Then Welcome, signed out.
+Confirmation: "This deletes your cards, video and link. It can't be undone. We keep a record of when you last made a wrap, so you can make a new one a day after that." **Delete** · **Keep**. Then Welcome, signed out.
 
 ## 14. Shared page
 
@@ -226,7 +226,7 @@ Confirmation: "This deletes your cards, video and link. It can't be undone. We k
 
 ## 16. About and privacy
 
-Who runs it and that it is unofficial; what is read; what is stored and for how long, including the usage record kept after deletion; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete; how to get in touch; the open-source code.
+Who runs it and that it is unofficial; what is read; what is stored and for how long, including the usage record kept after deletion; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete ("Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days."); how to get in touch; the open-source code.
 
 ## 17. Closed
 

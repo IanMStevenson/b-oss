@@ -22,7 +22,7 @@ import { forgetJob, forgetMember } from './forget.js';
 import { failJob } from './job.js';
 import { mayStart, mayStartVideo, noteStart } from './limits.js';
 import { serveVideo } from './range.js';
-import { readSession, setCookie, type Session } from './session.js';
+import { endSessions, readSession, setCookie, type Session } from './session.js';
 import { choose, closedShare, serveShare, shareStatus, videoOf } from './share.js';
 import { askForVideo } from './video-job.js';
 
@@ -44,6 +44,9 @@ const error = (status: number, code: string): Response => json({ error: code }, 
 const signedOut = (request: Request): Record<string, string> => ({
   'Set-Cookie': setCookie(request, 'bw_session', '', 0),
 });
+
+const signOutDone = (request: Request): Response =>
+  json({ signedOut: true }, 200, signedOut(request));
 
 /** The wrap's video, any being made, and whether another may be asked for. */
 async function videoStatus(ctx: Context, wrap: WrapRow) {
@@ -206,7 +209,10 @@ export async function handle(ctx: Context, request: Request): Promise<Response> 
     return error(403, 'wrong-origin');
   }
   const session = await readSession(ctx, request);
-  if (!session) return error(401, 'signed-out');
+  if (!session) {
+    // Signing out where the session has already ended, say from another device, still succeeds.
+    return route === 'DELETE /api/session' ? signOutDone(request) : error(401, 'signed-out');
+  }
   const { member } = session;
 
   const cardRoute = /^GET \/api\/wrap\/cards\/(\d{1,2})$/.exec(route);
@@ -236,9 +242,10 @@ export async function handle(ctx: Context, request: Request): Promise<Response> 
       await forgetMember(ctx, member);
       return json({ deleted: true }, 200, signedOut(request));
     case 'DELETE /api/session':
+      await endSessions(ctx, member, ctx.now() + 1);
       // A wrap being made keeps its token, so that closing the page does not stop it.
       if ((await getToken(ctx.db, member))?.purpose === 'consent') await dropToken(ctx, member);
-      return json({ signedOut: true }, 200, signedOut(request));
+      return signOutDone(request);
     default:
       return error(404, 'not-found');
   }

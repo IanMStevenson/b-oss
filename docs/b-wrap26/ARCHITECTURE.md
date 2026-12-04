@@ -19,7 +19,7 @@ Design for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Scr
 | `GET /auth/login`                                                   | none           | Sets a fresh `state` and redirects to Blipfoto to ask for read-only access                                                              |
 | `GET /auth/callback`                                                | `state`        | Checks `state`, exchanges the code for a token, confirms it was issued to this app, reads username and privacy, sets an HttpOnly cookie |
 | `GET /api/consent`                                                  | cookie         | Current unread comment total, for the page shown before a wrap                                                                          |
-| `DELETE /api/session`                                               | cookie         | Sign out; revokes a token not yet consented to (a wrap being made keeps its own)                                                        |
+| `DELETE /api/session`                                               | cookie         | Sign out on every device; revokes a token not yet consented to (a wrap being made keeps its own)                                        |
 | `GET /api/wrap`                                                     | cookie         | State, progress, queue position and estimate, card list                                                                                 |
 | `POST /api/wrap`                                                    | cookie         | Queue a wrap (once a day); starts the Workflow                                                                                          |
 | `POST /api/wrap/cancel`                                             | cookie         | Stop a running wrap, delete what was read, revoke the token                                                                             |
@@ -46,6 +46,7 @@ Design for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Scr
 | D1 `shares`, `share_videos` | random id, wrap, chosen cards, when consent was given; which video the link includes, if any                    | as above                                                                                            |
 | D1 `tokens`                 | AES-GCM-encrypted read token                                                                                    | from sign-in until the wrap finishes, is cancelled or fails for good; an hour if never consented to |
 | D1 `videos`, `video_jobs`   | a wrap's video and any being made: wrap, cards, state, timestamps                                               | until deleted, replaced or expiry                                                                   |
+| D1 `accounts`               | keyed hash of the username; the time before which its sessions no longer count                                  | until 31 March 2027, **including after Delete** (which writes nothing to it)                        |
 | D1 `usage`, `video_usage`   | keyed hash of the username, today's starts and when a wrap (or video) last finished; a count of wraps per month | until 31 March 2027, **including after Delete**                                                     |
 | R2 `raw/`                   | fetched batches (resume points)                                                                                 | deleted when the wrap is ready                                                                      |
 | R2 `wraps/`                 | stats JSON, card images, link-area manifest, videos                                                             | until deleted or expiry                                                                             |
@@ -80,7 +81,7 @@ Expiry: 31 March 2027.
 ## Sharing and revocation
 
 - Wraps are private until the owner creates a link, after a privacy warning, with extra wording for protected journals.
-- Changing or revoking a link needs a Blipfoto sign-in as the owner. A revoked link stops working at once.
+- Changing or revoking a link needs the owner's session: a Blipfoto sign-in on this site, not since ended by signing out. A revoked link stops working at once.
 - A shared journal's privacy setting is not re-checked afterwards.
 
 ## Limits and failure
