@@ -23,7 +23,7 @@ const { values: o } = parseArgs({
 mkdirSync(o.out, { recursive: true });
 
 // Display sizes in px at 420 dpi: the sizes Play's foldable screenshot guide names, so a screenshot at
-// each is exactly what Play Console asks for (folded 600x960 dp, unfolded 1:1 802x802 dp, 4:3 1024x768 dp).
+// each is exactly what Play Console asks for (folded 480x768 dp, unfolded 1:1 802x802 dp, 4:3 1024x768 dp).
 // The AVD's own screen must be at least as large as the biggest (emu.sh setup with AVD_LCD=2688x2016):
 // on a phone-sized AVD the emulator caps a resized display at about 1920 px.
 const SIZES = {
