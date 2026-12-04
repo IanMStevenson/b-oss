@@ -1,6 +1,6 @@
 # b-wrap26 — screens
 
-Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Nothing here is built.
+Design draft for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Built, apart from video (screen 10).
 How it works underneath is in [ARCHITECTURE.md](ARCHITECTURE.md). Wording in quotes is draft copy.
 
 ## Rules for every page
@@ -18,8 +18,8 @@ How it works underneath is in [ARCHITECTURE.md](ARCHITECTURE.md). Wording in quo
 b-wrap26 should look like part of b-oss.
 
 - The dark theme b-mobile uses: the `b-visual` tokens and themes with `data-theme="dark"`, and Roboto.
-- A green top bar with the b-oss icon and "b-wrap26". On wide windows it carries links to the b-oss home, b-mobile, b-ark and the Blipfoto status page; on narrow ones a menu drawer holds them, with My wrap, About and privacy and Sign out.
-- A footer in the b-oss website's style: copyright line, About and privacy, b-oss.dev, GitHub, Contact.
+- A green top bar with "b-wrap26" on the left, linking to this site's home, and no logo. It carries the b-oss website header's links, with its Home called b-oss: b-oss, b-ark, b-mobile, b-api, Status, About, Contact. On narrow windows a menu drawer holds them, with My wrap, About and privacy and Sign out.
+- A footer in the b-oss website's style: the unofficial notice, end date and copyright together; links aligned right (About and privacy, b-oss.dev, Contact).
 - Cards are viewed on a black background (View and Shared page). Cards keep their own colours.
 - The b-oss website links to b-wrap26.
 
@@ -54,7 +54,7 @@ Any time: 6 Problem · 16 About and privacy · 17 Closed
 **Who:** anyone not signed in.
 
 - Heading and one line: your 2026 on Blipfoto, as a set of cards you can keep or share.
-- Two or three example cards (made-up journal).
+- Three example cards: renderer output using photos from the `bmobiledemo` journal, with made-up figures.
 - "What happens": you sign in with Blipfoto (read-only), we read your year, we draw your cards. Nothing is shared unless you share it.
 - Button: **Sign in with Blipfoto**.
 - Footer: unofficial notice, About and privacy, "Available until 31 March 2027".
@@ -116,8 +116,8 @@ A wrap that fails or is cancelled does not use up the day's wrap; there is a lim
 
 **Purpose:** choose what to do with it. The landing page for any member who has a wrap.
 
-- "Your 2026 is wrapped", the cover card, and "Made on {date}. Figures are as they were then."
-- Four choices, each with an idea of what it is good for:
+- "Your 2026 is wrapped", the cover card (centred), and "Made on {date}. Figures are as they were then."
+- Four choices, each with an icon and an idea of what it is good for:
 
 | Choice                      | Goes to                                     | Suggested use                                                                                                  |
 | --------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
@@ -135,7 +135,8 @@ A wrap that fails or is cancelled does not use up the day's wrap; there is a lim
 
 **Purpose:** private viewing.
 
-- Card viewer: one card at a time, progress bars, swipe, tap or arrow keys.
+- Card viewer: one card at a time, progress bars; previous and next arrows beside the card (below it on narrow screens), swipe, tap or arrow keys.
+- A caption under the card gives its number and title.
 - Linked areas on cards: a photo opens its blip, a member's name opens their journal, each cover thumbnail opens its blip. A tap elsewhere moves on. Links open in a new tab.
 - Each card has a text description for screen readers.
 - **Back** to Your wrap is ready; **Download this card**.
@@ -208,7 +209,8 @@ Confirmation: "This deletes your cards, video and link. It can't be undone. We k
 
 **Who:** anyone with the link. No sign-in.
 
-- "{username}'s 2026 on Blipfoto", the card viewer with the same linked areas, and the video if included.
+- The card viewer with the same linked areas, and the video if included. Just the card: no caption and no visible title ("{username}'s 2026 on Blipfoto" is the page's title and in link previews).
+- **Make your own** below the card, outlined; between the arrows on narrow screens.
 - No download, share-management or other owner controls.
 - Footer: unofficial notice, About and privacy, **Make your own**.
 - Link previews show the title and the cover card (or the first chosen card).

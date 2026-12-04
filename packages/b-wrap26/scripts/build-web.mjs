@@ -39,3 +39,4 @@ await cp(join(out, 'app-styles.css'), join(out, 'app.css'));
 await rm(join(out, 'app-styles.css'));
 for (const file of ['index.html', '_headers']) await cp(join(pkg, 'web', file), join(out, file));
 await cp(icon, join(out, 'icon.png'));
+await cp(join(pkg, 'web/examples'), join(out, 'examples'), { recursive: true });
