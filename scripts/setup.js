@@ -39,6 +39,6 @@ console.log('🛠  Building b-view-backup (required by b-ark)...');
 execSync('npm run build --workspace=packages/b-view-backup', { cwd: root, stdio: 'inherit' });
 
 console.log('\n✅ Setup complete!');
-console.log('👉 Edit .env.local and add your VITE_BLIPFOTO_CLIENT_ID');
+console.log('👉 Edit .env.local and add your MAIN_VITE_BLIPFOTO_CLIENT_ID');
 console.log('   (Register at https://www.blipfoto.com/developer/apps)');
 console.log('   App type: distributed | Redirect URI: b-ark://oauth/callback');
