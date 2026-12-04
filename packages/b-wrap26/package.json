@@ -9,7 +9,7 @@
     "build:web": "node scripts/build-web.mjs",
     "typecheck": "tsc --noEmit && tsc -p web",
     "test": "vitest run",
-    "dev": "wrangler dev --local",
+    "dev": "scripts/local.sh",
     "stand-in": "node scripts/stand-in.mjs"
   },
   "dependencies": {

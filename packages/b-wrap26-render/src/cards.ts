@@ -22,6 +22,8 @@ export interface DrawnCard {
 const MONTH_LETTERS = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
+/** Each `title` is stored in shared links as the key of its card (`cardKey` in
+ * b-wrap26/src/share.ts): do not reword one after launch. */
 const AWARDS: Record<Metric, { colour: string; title: string; won: string }> = {
   views: { colour: 'views', title: 'Most viewed blip', won: 'most viewed' },
   stars: { colour: 'stars', title: 'Most starred blip', won: 'most starred' },
