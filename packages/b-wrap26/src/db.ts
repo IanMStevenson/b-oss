@@ -17,7 +17,7 @@ export interface DbLike {
 
 export type JobState = 'waiting' | 'reading' | 'people' | 'queued' | 'drawing' | 'failed';
 
-export type JobError = 'no-blips' | 'unreachable' | 'access-ended' | 'internal';
+export type JobError = 'no-blips' | 'unreachable' | 'photo' | 'access-ended' | 'internal';
 
 export interface WrapRow {
   member: string;

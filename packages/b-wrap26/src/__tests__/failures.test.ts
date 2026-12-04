@@ -8,6 +8,7 @@ import { BLIPFOTO_TIMEOUT_MS } from '../blipfoto-fetch.js';
 import { getJob, getToken, getVideoJob, updateJob, updateVideoJob } from '../db.js';
 import { context, type Env } from '../env.js';
 import { makeWrap } from '../job.js';
+import { RendererError } from '../renderer.js';
 import { sweep } from '../sweep.js';
 import { makeWrapVideo } from '../video-job.js';
 import { browser } from './browser.js';
@@ -230,5 +231,48 @@ describe('the scope granted at sign-in', () => {
     granting(w, scope);
     expect(await browser(w).signIn('Owner')).toBe('/');
     expect(await getToken(w.ctx.db, 'owner')).not.toBeNull();
+  });
+});
+
+describe('a photo that cannot be fetched while drawing', () => {
+  const photos = () => Promise.reject(new RendererError('photos'));
+
+  it('ends the wrap after about an hour, saying so', async () => {
+    const w = world();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    w.ctx.renderer = photos;
+    const { b, run } = await started(w);
+    const before = w.clock.now;
+    await makeWrap(w.ctx, steps(w), run);
+    expect((await b.status()).job).toMatchObject({ state: 'failed', error: 'photo' });
+    expect(w.clock.now - before).toBeGreaterThanOrEqual(HOUR);
+    expect(w.clock.now - before).toBeLessThan(1.5 * HOUR);
+    expect((await b.status()).refusal).toBeNull();
+    expect(w.site.tokens.size).toBe(0);
+  });
+
+  it('is not hurried by time already lost to a renderer that would not start', async () => {
+    const w = world();
+    const render = w.ctx.renderer;
+    // Eight refusals for want of a renderer come to an hour; then one photo fails once.
+    let asked = 0;
+    w.ctx.renderer = (stats) => {
+      asked++;
+      if (asked <= 8) return Promise.reject(new RendererError('unavailable'));
+      return asked === 9 ? photos() : render(stats);
+    };
+    const { b, run } = await started(w);
+    await makeWrap(w.ctx, steps(w), run);
+    expect((await b.status()).wrap).not.toBeNull();
+  });
+
+  it('is not given longer by queueing between tries', async () => {
+    const w = world();
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    let asked = 0;
+    w.ctx.renderer = () => (asked++ % 2 ? Promise.reject(new RendererError('busy')) : photos());
+    const { b, run } = await started(w);
+    await makeWrap(w.ctx, steps(w), run);
+    expect((await b.status()).job?.error).toBe('photo');
   });
 });

@@ -21,6 +21,8 @@ const MOST_BACKOFF = 15 * 60;
 const GIVE_UP_SECONDS = 24 * 60 * 60;
 /** A renderer that will not start is our fault, and nobody should wait a day to be told so. */
 const RENDERER_GIVE_UP_SECONDS = 2 * 60 * 60;
+/** A photo still not to be had after this long is likely gone for good. */
+const PHOTO_GIVE_UP_SECONDS = 60 * 60;
 /** A drawing job silent this long has lost its renderer, so its slot is free. */
 export const STALE_RENDER_MS = 10 * 60 * 1000;
 
@@ -29,6 +31,7 @@ type Outcome<T> =
   | { kind: 'wait'; seconds: number }
   | { kind: 'unreachable' }
   | { kind: 'no-renderer' }
+  | { kind: 'no-photo' }
   | { kind: 'fail'; error: JobError }
   | { kind: 'gone' };
 
@@ -61,7 +64,7 @@ function classify(error: unknown): Outcome<never> {
   }
   if (error instanceof RendererError) {
     if (error.reason === 'busy') return { kind: 'wait', seconds: QUEUE_SECONDS };
-    if (error.reason === 'photos') return { kind: 'unreachable' };
+    if (error.reason === 'photos') return { kind: 'no-photo' };
     if (error.reason === 'unavailable') return { kind: 'no-renderer' };
   }
   // Anything else is a fault of ours: let the workflow's own retries have it.
@@ -79,7 +82,8 @@ export interface Run<Job> {
 }
 
 /** Does one piece of work, waiting out the request limit and a queue for as long as it takes, an
- * outage at Blipfoto for up to a day and a renderer that will not start for a couple of hours. */
+ * outage at Blipfoto for up to a day, a renderer that will not start for a couple of hours and a
+ * photo that cannot be fetched for about one. */
 export async function attempt<Job, T>(
   run: Run<Job>,
   name: string,
@@ -87,6 +91,8 @@ export async function attempt<Job, T>(
 ): Promise<T> {
   let backoff = FIRST_BACKOFF;
   let lost = 0;
+  // Counted apart: neither a queue nor another kind of trouble starts or restarts this clock.
+  let photoless = 0;
   for (let i = 0; ; i++) {
     const outcome = await run.steps.run<Outcome<T>>(`${name}-${i}`, async () => {
       try {
@@ -108,11 +114,18 @@ export async function attempt<Job, T>(
       backoff = FIRST_BACKOFF;
     } else {
       seconds = backoff;
-      lost += seconds;
       backoff = Math.min(MOST_BACKOFF, backoff * 2);
-      if (outcome.kind === 'no-renderer') {
+      if (outcome.kind === 'no-photo') {
+        // Asked before this wait is counted, so that the whole of the time is waited first.
+        if (photoless >= PHOTO_GIVE_UP_SECONDS) throw new Stop('photo');
+        photoless += seconds;
+      } else if (outcome.kind === 'no-renderer') {
+        lost += seconds;
         if (lost > RENDERER_GIVE_UP_SECONDS) throw new Stop('internal');
-      } else if (lost > GIVE_UP_SECONDS) throw new Stop('unreachable');
+      } else {
+        lost += seconds;
+        if (lost > GIVE_UP_SECONDS) throw new Stop('unreachable');
+      }
     }
     const why =
       outcome.kind === 'wait'

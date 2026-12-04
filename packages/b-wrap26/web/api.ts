@@ -34,7 +34,7 @@ export interface WrapStatus {
     total: number;
     resumeAt: number | null;
     resumeWhy: 'limit' | 'unreachable' | 'renderer' | null;
-    error: 'no-blips' | 'unreachable' | 'access-ended' | 'internal' | null;
+    error: 'no-blips' | 'unreachable' | 'photo' | 'access-ended' | 'internal' | null;
     ahead: number;
   } | null;
 }
