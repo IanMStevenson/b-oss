@@ -157,14 +157,23 @@ describe('render', () => {
     expect(page(signedIn({ wrap }), '#view')).toContain('left:10.00%;top:20.00%;width:30.00%');
   });
 
-  it('puts arrows by the card, dead at either end, and keeps the caption for the owner', () => {
+  it('puts arrows by the card, dead at either end, and no caption under it', () => {
     const first = page(signedIn({ wrap }), '#view');
     expect(first).toMatch(/class="arrow previous"[^>]* disabled/);
     expect(first).not.toMatch(/class="arrow next"[^>]* disabled/);
-    expect(first).toContain('Card 1 of 2');
+    expect(first).not.toContain('Card 1 of 2');
     expect(page(signedIn({ wrap }), '#view', { card: 1 })).toMatch(
       /class="arrow next"[^>]* disabled/,
     );
+  });
+
+  it('puts Back beside the title where a page has it', () => {
+    for (const hash of ['#download', '#video', '#link']) {
+      expect(page(signedIn({ wrap }), hash)).toMatch(
+        /<div class="titled"><a class="button back" href="#ready">‹ Back<\/a><h1>/,
+      );
+    }
+    expect(page({ kind: 'signed-out' }, '#about')).toContain('class="button back" href="#"');
   });
 
   it('shows three example cards on the welcome screen', () => {

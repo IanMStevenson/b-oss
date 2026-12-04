@@ -39,7 +39,11 @@ export interface Local {
 
 export const row = (...items: string[]): string => `<div class="row">${items.join('')}</div>`;
 
-export const back = '<p><a class="button" href="#ready">← Back</a></p>';
+export const back = (href = '#ready'): string => `<a class="button back" href="${href}">‹ Back</a>`;
+
+/** A page's title with Back beside it. */
+export const titled = (title: string, href?: string): string =>
+  `<div class="titled">${back(href)}<h1>${title}</h1></div>`;
 
 export const progress = (local: Local): string => {
   const said = local.busy ?? local.failure;

@@ -6,7 +6,7 @@
 import { cardUrl, type WrapStatus } from './api.js';
 import { chooser } from './chooser.js';
 import { button, esc } from './html.js';
-import { back, progress, row, type Local } from './parts.js';
+import { progress, row, titled, type Local } from './parts.js';
 
 export const linkAddress = (origin: string, id: string): string => `${origin}/s/${id}`;
 
@@ -30,7 +30,7 @@ export function createLink(status: WrapStatus, local: Local): string {
   const names = (n: number): boolean => wrap.cards[n - 1]?.namesOthers ?? false;
   const others = [...local.chosen, ...included].some(names);
   const ready = local.understood && local.chosen.size > 0 && local.busy === null;
-  return `${back}<h1>${status.share ? 'Change your link' : 'Create a link'}</h1>
+  return `${titled(status.share ? 'Change your link' : 'Create a link')}
 ${chooser(wrap.cards, local.chosen, (n) => cardUrl(wrap.id, n))}
 ${includeVideo(status, local)}<div class="box warn"><p>Anyone with this link can see the cards you've chosen, including your photos, blip titles and figures, without signing in. They can pass the link on. You can turn it off at any time, but copies people have saved stay with them.</p>
 ${others ? "<p><b>These cards show other members' names.</b></p>" : ''}
@@ -56,7 +56,7 @@ export function manageLink(status: WrapStatus, local: Local): string {
     : status.video
       ? ' Your video is not on it: choose Change to include it.'
       : '';
-  return `${back}<h1>Your link is on</h1><input class="address" readonly value="${esc(address)}" aria-label="Your link">
+  return `${titled('Your link is on')}<input class="address" readonly value="${esc(address)}" aria-label="Your link">
 ${progress(local)}${row(...buttons)}${nothing}<p>It shows ${share.cards.length} of your ${wrap.cards.length} cards.${video}</p>${row('<a class="button" href="#change">Change</a>', button('Turn off link', 'unshare', { style: 'bad' }))}
 <p class="dim">This link stops working on 31 March 2027.</p>`;
 }

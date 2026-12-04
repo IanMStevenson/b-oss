@@ -8,7 +8,7 @@ import { videoSeconds } from '@b-oss/b-wrap26-core';
 import { cardUrl, videoUrl, type WrapStatus } from './api.js';
 import { chooser } from './chooser.js';
 import { button, esc, when } from './html.js';
-import { back, progress, row, type Local } from './parts.js';
+import { progress, row, titled, type Local } from './parts.js';
 
 export const videoMaking = (status: WrapStatus): boolean =>
   status.videoJob !== null && status.videoJob.state !== 'failed';
@@ -91,5 +91,5 @@ export function videoScreen(status: WrapStatus, local: Local, choosing: boolean)
         : status.video
           ? ready(status, local)
           : choose(status, local);
-  return `${back}<h1>Video</h1>${body}`;
+  return `${titled('Video')}${body}`;
 }
