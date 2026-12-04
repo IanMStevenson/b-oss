@@ -10,9 +10,9 @@ const root = new URL('..', import.meta.url).pathname;
 console.log('🔧 b-oss setup\n');
 
 // Check Node version
-const major = parseInt(process.versions.node.split('.')[0], 10);
-if (major < 20) {
-  console.error(`❌ Node 20+ required. Current: ${process.versions.node}`);
+const [major, minor] = process.versions.node.split('.').map(Number);
+if (major < 22 || (major === 22 && minor < 12)) {
+  console.error(`❌ Node 22.12+ required. Current: ${process.versions.node}`);
   process.exit(1);
 }
 console.log(`✓ Node ${process.versions.node}`);

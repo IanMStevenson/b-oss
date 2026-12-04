@@ -19,7 +19,7 @@ Short pointers live in [CONTRIBUTING.md](../CONTRIBUTING.md); package design is 
 You need three things: Git, Node.js, and Claude Code. Everything else is optional.
 
 1. **Git** — [git-scm.com/downloads](https://git-scm.com/downloads).
-2. **Node.js 20** (see `.nvmrc`) — [nodejs.org](https://nodejs.org/), or `nvm` ([nvm-windows](https://github.com/coreybutler/nvm-windows) on Windows).
+2. **Node.js 22**, 22.12 or later (see `.nvmrc`) — [nodejs.org](https://nodejs.org/), or `nvm` ([nvm-windows](https://github.com/coreybutler/nvm-windows) on Windows).
 3. **An agent** (optional but recommended) — this guide uses **Claude Code**: [install instructions](https://docs.claude.com/en/docs/claude-code/setup). It needs a Claude subscription or API key.
 4. **A GitHub account**, if you want to contribute. Fork the repo first (button at the top right of the repository page).
 
@@ -28,7 +28,7 @@ Then, in a terminal:
 ```bash
 git clone https://github.com/<your-username>/b-oss.git
 cd b-oss
-nvm use          # picks Node 20; skip if you installed Node 20 directly
+nvm use          # picks Node 22; skip if you installed Node 22 directly
 npm run setup    # installs dependencies, creates .env.local, typechecks, builds the viewer
 claude           # start Claude Code in the repo (or open the repo in your editor or other tool)
 ```
@@ -139,7 +139,7 @@ Two practical limits to know about:
 
 | Tool                                 | What it is for here                                                                                                                   |
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Node 20 + npm**                    | Runs everything. The repo is an npm-workspaces monorepo under `packages/`.                                                            |
+| **Node 22 + npm**                    | Runs everything. The repo is an npm-workspaces monorepo under `packages/`.                                                            |
 | **TypeScript** (`npm run typecheck`) | Strict mode, no `any`. Run after every change.                                                                                        |
 | **ESLint** (`npm run lint`)          | Zero warnings allowed. It also enforces the package boundaries (for example, only `b-mobile`'s `src/platform/` may import Capacitor). |
 | **Vitest** (`npm test`)              | Unit tests across the packages. `npm run test:watch` while you work.                                                                  |
