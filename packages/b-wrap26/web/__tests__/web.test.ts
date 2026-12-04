@@ -26,6 +26,9 @@ const base: WrapStatus = {
   wrap: null,
   share: null,
   job: null,
+  video: null,
+  videoJob: null,
+  videoRefusal: null,
 };
 const wrap = { id: 'w1', madeAt: Date.parse('2026-12-03T10:00:00Z'), cards: [card, card] };
 const job = {
@@ -50,6 +53,10 @@ const local = (over: Partial<Local> = {}): Local => ({
   canCopy: false,
   origin: 'https://wrap.test',
   understood: false,
+  withVideo: false,
+  canShareVideo: false,
+  videoFile: null,
+  cardFiles: new Set(),
   watched: false,
   ...over,
 });
@@ -167,8 +174,8 @@ describe('render', () => {
 
   it('gives each choice on the ready screen an icon', () => {
     const html = page(signedIn({ wrap }));
-    expect(html.match(/class="choice"/g)).toHaveLength(3);
-    expect(html.match(/<svg class="icon"/g)).toHaveLength(3);
+    expect(html.match(/class="choice"/g)).toHaveLength(4);
+    expect(html.match(/<svg class="icon"/g)).toHaveLength(4);
   });
 
   it('offers sharing only where the device can', () => {
@@ -199,7 +206,7 @@ describe('the bar and footer', () => {
 });
 
 describe('a shared link', () => {
-  const shared = { id: 'abc', cards: [1] };
+  const shared = { id: 'abc', cards: [1], video: false };
 
   it('opens the form until there is a link, and then its management', () => {
     expect(name(signedIn({ wrap }), '#link')).toBe('create-link');
@@ -223,6 +230,58 @@ describe('a shared link', () => {
     expect(page(signedIn({ wrap: named }), '#link')).not.toContain("other members' names");
     expect(page(signedIn({ wrap: named }), '#link', { chosen: new Set([2]) })).toContain(
       "other members' names",
+    );
+  });
+});
+
+describe('a video', () => {
+  const two = { ...wrap, cards: [card, { ...card, namesOthers: true }] };
+  const video = { id: 'v1', cards: [1, 2], madeAt: 0 };
+  const videoJob = { state: 'drawing' as const, cards: [1], resumeAt: null, resumeWhy: null };
+
+  it('is offered on the ready screen, with its state', () => {
+    expect(page(signedIn({ wrap }))).toContain('href="#video"');
+    expect(page(signedIn({ wrap, video }))).toContain('Video ready');
+    expect(page(signedIn({ wrap, videoJob }))).toContain('Being made');
+  });
+
+  it('moves from choosing to making to playing', () => {
+    const choosing = page(signedIn({ wrap }), '#video', { chosen: new Set([1, 2]) });
+    expect(choosing).toContain('About 6 seconds long');
+    expect(choosing).toContain('data-act="make-video"');
+    expect(page(signedIn({ wrap, videoJob }), '#video')).toContain('Making your video');
+    expect(page(signedIn({ wrap, videoJob }), '#video-cards')).toContain('Making your video');
+    const ready = page(signedIn({ wrap, video }), '#video');
+    expect(ready).toContain('src="/api/wrap/video?v=v1"');
+    expect(ready).toContain('download=');
+    expect(ready).not.toContain('data-act="send-video"');
+    expect(page(signedIn({ wrap, video }), '#video-cards')).toContain('data-act="make-video"');
+  });
+
+  it('can be shared only once it is in hand', () => {
+    const share = (videoFile: Local['videoFile']) =>
+      page(signedIn({ wrap, video }), '#video', { canShareVideo: true, videoFile });
+    expect(share('getting')).toMatch(/data-act="send-video" disabled/);
+    expect(share('ready')).not.toMatch(/data-act="send-video" disabled/);
+  });
+
+  it('offers another try after a failure, and says when no more may be made', () => {
+    const failed = { ...videoJob, state: 'failed' as const };
+    expect(page(signedIn({ wrap, videoJob: failed }), '#video')).toContain('retry-video');
+    const videoRefusal = { refused: 'made-today' as const, again: 0 };
+    const html = page(signedIn({ wrap, video, videoRefusal }), '#video');
+    expect(html).toContain('once a day');
+    expect(html).not.toContain('href="#video-cards"');
+  });
+
+  it('is included in a link only by choice, with what it adds pointed out', () => {
+    const status = signedIn({ wrap: two, video });
+    expect(page(signedIn({ wrap }), '#link')).not.toContain('Include my video');
+    const without = page(status, '#link');
+    expect(without).toContain("1 card you haven't ticked here, including other members");
+    expect(without).not.toContain("These cards show other members' names");
+    expect(page(status, '#link', { withVideo: true })).toContain(
+      "These cards show other members' names",
     );
   });
 });

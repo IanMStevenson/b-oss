@@ -42,6 +42,27 @@ export interface JobRow {
   updated_at: number;
 }
 
+export interface VideoRow {
+  member: string;
+  id: string;
+  wrap_id: string;
+  /** JSON: the numbers of the cards in it, in the wrap's order. */
+  cards: string;
+  made_at: number;
+}
+
+export interface VideoJobRow {
+  member: string;
+  id: string;
+  wrap_id: string;
+  cards: string;
+  state: 'waiting' | 'queued' | 'drawing' | 'failed';
+  resume_at: number | null;
+  resume_why: JobRow['resume_why'];
+  created_at: number;
+  updated_at: number;
+}
+
 export type TokenPurpose = 'consent' | 'job';
 
 export interface TokenRow {
@@ -165,8 +186,11 @@ export function updateJob(db: DbLike, id: string, change: JobChange, now: number
   return run(db, `UPDATE jobs SET ${sets} WHERE id = ?`, ...Object.values(change), now, id);
 }
 
-/** Takes a drawing slot if one is free. Drawing jobs not heard from since `staleBefore` do not
- * count. */
+/** Drawing slots in use by others: wraps being drawn and videos being encoded alike. */
+const IN_USE = `(SELECT COUNT(*) FROM jobs WHERE state = 'drawing' AND updated_at > ?1 AND id != ?2)
+  + (SELECT COUNT(*) FROM video_jobs WHERE state = 'drawing' AND updated_at > ?1 AND id != ?2)`;
+
+/** Takes a drawing slot if one is free. Jobs not heard from since `staleBefore` do not count. */
 export async function claimRender(
   db: DbLike,
   id: string,
@@ -176,17 +200,134 @@ export async function claimRender(
 ): Promise<boolean> {
   await run(
     db,
-    `UPDATE jobs SET state = 'drawing', resume_at = NULL, updated_at = ? WHERE id = ?
-     AND (SELECT COUNT(*) FROM jobs WHERE state = 'drawing' AND updated_at > ? AND id != ?) < ?`,
-    now,
-    id,
+    `UPDATE jobs SET state = 'drawing', resume_at = NULL, updated_at = ?3
+     WHERE id = ?2 AND ${IN_USE} < ?4`,
     staleBefore,
     id,
+    now,
     most,
   );
   const job = await first<JobRow>(db, 'SELECT * FROM jobs WHERE id = ?', id);
   return job?.state === 'drawing';
 }
+
+/** Takes a drawing slot for a video, which gives way to wraps: none while a wrap is waiting for a
+ * slot, and never all the slots for videos where there is more than one. */
+export async function claimVideo(
+  db: DbLike,
+  id: string,
+  most: number,
+  staleBefore: number,
+  now: number,
+): Promise<boolean> {
+  await run(
+    db,
+    `UPDATE video_jobs SET state = 'drawing', resume_at = NULL, updated_at = ?3
+     WHERE id = ?2 AND ${IN_USE} < ?4
+     AND (SELECT COUNT(*) FROM video_jobs WHERE state = 'drawing' AND updated_at > ?1 AND id != ?2) < ?5
+     AND NOT EXISTS (SELECT 1 FROM jobs WHERE state = 'queued' AND updated_at > ?1
+       AND COALESCE(resume_why, 'limit') = 'limit')`,
+    staleBefore,
+    id,
+    now,
+    most,
+    Math.max(1, most - 1),
+  );
+  const job = await first<VideoJobRow>(db, 'SELECT * FROM video_jobs WHERE id = ?', id);
+  return job?.state === 'drawing';
+}
+
+export const getVideo = (db: DbLike, member: string) =>
+  first<VideoRow>(db, 'SELECT * FROM videos WHERE member = ?', member);
+
+/** Records a finished video, but only while the job that made it and its wrap are still there. */
+export const putVideo = (db: DbLike, row: VideoRow) =>
+  run(
+    db,
+    `INSERT OR REPLACE INTO videos (member, id, wrap_id, cards, made_at)
+     SELECT ?, ?, ?, ?, ? WHERE EXISTS (SELECT 1 FROM video_jobs WHERE id = ?)
+     AND EXISTS (SELECT 1 FROM wraps WHERE member = ? AND id = ?)`,
+    row.member,
+    row.id,
+    row.wrap_id,
+    row.cards,
+    row.made_at,
+    row.id,
+    row.member,
+    row.wrap_id,
+  );
+
+export const getVideoJob = (db: DbLike, member: string) =>
+  first<VideoJobRow>(db, 'SELECT * FROM video_jobs WHERE member = ?', member);
+
+export const createVideoJob = (
+  db: DbLike,
+  job: Pick<VideoJobRow, 'member' | 'id' | 'wrap_id' | 'cards'>,
+  now: number,
+) =>
+  run(
+    db,
+    `INSERT OR REPLACE INTO video_jobs (member, id, wrap_id, cards, state, created_at, updated_at)
+     VALUES (?, ?, ?, ?, 'waiting', ?, ?)`,
+    job.member,
+    job.id,
+    job.wrap_id,
+    job.cards,
+    now,
+    now,
+  );
+
+export function updateVideoJob(
+  db: DbLike,
+  id: string,
+  change: Partial<Pick<VideoJobRow, 'state' | 'resume_at' | 'resume_why'>>,
+  now: number,
+) {
+  const columns = Object.keys(change);
+  const sets = [...columns, 'updated_at'].map((c) => `${c} = ?`).join(', ');
+  return run(db, `UPDATE video_jobs SET ${sets} WHERE id = ?`, ...Object.values(change), now, id);
+}
+
+export const deleteVideoJob = (db: DbLike, id: string) =>
+  run(db, 'DELETE FROM video_jobs WHERE id = ?', id);
+
+export const unfinishedVideosSince = (db: DbLike, before: number) =>
+  all<VideoJobRow>(
+    db,
+    "SELECT * FROM video_jobs WHERE state != 'failed' AND updated_at < ?",
+    before,
+  );
+
+/** Forgets the member's videos made from any wrap but `keep`; every one when it is left out. */
+export async function deleteOtherVideos(db: DbLike, member: string, keep = ''): Promise<void> {
+  await run(
+    db,
+    `DELETE FROM share_videos WHERE member = ?1
+     AND video_id NOT IN (SELECT id FROM videos WHERE member = ?1 AND wrap_id = ?2)`,
+    member,
+    keep,
+  );
+  for (const table of ['videos', 'video_jobs']) {
+    await run(db, `DELETE FROM ${table} WHERE member = ? AND wrap_id != ?`, member, keep);
+  }
+}
+
+/** The video a member's link includes. It names one video, so a new one is not shared until the
+ * owner says so. */
+export const getShareVideo = async (db: DbLike, member: string): Promise<string | null> =>
+  (
+    await first<{ video_id: string }>(
+      db,
+      'SELECT video_id FROM share_videos WHERE member = ?',
+      member,
+    )
+  )?.video_id ?? null;
+
+export const putShareVideo = (db: DbLike, member: string, videoId: string) =>
+  run(db, 'INSERT OR REPLACE INTO share_videos (member, video_id) VALUES (?, ?)', member, videoId);
+
+export const deleteShareVideo = (db: DbLike, member: string) =>
+  run(db, 'DELETE FROM share_videos WHERE member = ?', member);
 
 export async function queuedAhead(db: DbLike, job: JobRow): Promise<number> {
   const found = await first<{ n: number }>(
@@ -233,13 +374,16 @@ export const strayTokens = (db: DbLike, consentBefore: number) =>
 
 export const allTokens = (db: DbLike) => all<TokenRow>(db, 'SELECT * FROM tokens');
 
-export const getUsage = (db: DbLike, hash: string) =>
-  first<UsageRow>(db, 'SELECT * FROM usage WHERE member_hash = ?', hash);
+/** Wraps and videos are counted apart. */
+export type UsageTable = 'usage' | 'video_usage';
 
-export const putUsage = (db: DbLike, row: UsageRow) =>
+export const getUsage = (db: DbLike, hash: string, table: UsageTable = 'usage') =>
+  first<UsageRow>(db, `SELECT * FROM ${table} WHERE member_hash = ?`, hash);
+
+export const putUsage = (db: DbLike, row: UsageRow, table: UsageTable = 'usage') =>
   run(
     db,
-    'INSERT OR REPLACE INTO usage (member_hash, starts_day, starts, finished_at) VALUES (?, ?, ?, ?)',
+    `INSERT OR REPLACE INTO ${table} (member_hash, starts_day, starts, finished_at) VALUES (?, ?, ?, ?)`,
     row.member_hash,
     row.starts_day,
     row.starts,
@@ -275,7 +419,20 @@ export const setSessionsFrom = (db: DbLike, member: string, from: number) =>
   run(db, 'INSERT OR REPLACE INTO accounts (member, sessions_from) VALUES (?, ?)', member, from);
 
 export async function wipe(db: DbLike): Promise<void> {
-  for (const table of ['accounts', 'wraps', 'shares', 'jobs', 'tokens', 'usage', 'months']) {
+  const tables = [
+    'accounts',
+    'wraps',
+    'shares',
+    'jobs',
+    'tokens',
+    'usage',
+    'months',
+    'videos',
+    'video_jobs',
+    'share_videos',
+    'video_usage',
+  ];
+  for (const table of tables) {
     await run(db, `DELETE FROM ${table}`);
   }
 }

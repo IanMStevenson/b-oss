@@ -43,14 +43,20 @@ ${tap('back', -1)}${tap('forward', 1)}${linkAreas(card)}`;
 
 /** Moves through the cards with taps (data-act="step"), arrow keys and swipes. */
 export function onSteps(active: () => boolean, step: (by: number) => void): void {
+  // Keys and swipes on a video are its own.
+  const onVideo = (target: EventTarget | null): boolean =>
+    target instanceof Element && target.tagName === 'VIDEO';
   document.addEventListener('keydown', (event) => {
+    if (onVideo(event.target)) return;
     if (active() && event.key === 'ArrowRight') step(1);
     if (active() && event.key === 'ArrowLeft') step(-1);
   });
   let touched: number | null = null;
-  document.addEventListener('touchstart', (e) => (touched = e.touches[0]?.clientX ?? null), {
-    passive: true,
-  });
+  document.addEventListener(
+    'touchstart',
+    (e) => (touched = onVideo(e.target) ? null : (e.touches[0]?.clientX ?? null)),
+    { passive: true },
+  );
   document.addEventListener('touchend', (e) => {
     const moved = (e.changedTouches[0]?.clientX ?? 0) - (touched ?? 0);
     if (!active() || touched === null || Math.abs(moved) < 50) return;

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Ian Stevenson
 
-import type { RenderResponse, WrapStats } from '@b-oss/b-wrap26-core';
+import type { RenderResponse, VideoRequest, WrapStats } from '@b-oss/b-wrap26-core';
 
 export type Renderer = (stats: WrapStats) => Promise<RenderResponse>;
 
@@ -14,22 +14,34 @@ export class RendererError extends Error {
   }
 }
 
+/** Makes an MP4 of the card images (base64 JPEG), in order. */
+export type VideoMaker = (images: string[]) => Promise<Uint8Array>;
+
+export type Send = (url: string, init: RequestInit) => Promise<Response>;
+
+const direct: Send = (url, init) => fetch(url, init);
+
 /** Calls the renderer service (b-wrap26-render, `--serve`). */
-export function httpRenderer(
-  baseUrl: string,
-  fetchImpl: (url: string, init: RequestInit) => Promise<Response> = (url, init) =>
-    fetch(url, init),
-): Renderer {
-  return async (stats) => {
-    const response = await fetchImpl(new URL('/render', baseUrl).href, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(stats),
-    });
-    if (response.status === 503) throw new RendererError('busy');
-    if (response.status === 504) throw new RendererError('unavailable');
-    if (response.status === 502) throw new RendererError('photos');
-    if (!response.ok) throw new RendererError('failed');
-    return response.json<RenderResponse>();
+async function call(baseUrl: string, path: string, body: unknown, send: Send): Promise<Response> {
+  const response = await send(new URL(path, baseUrl).href, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (response.status === 503) throw new RendererError('busy');
+  if (response.status === 504) throw new RendererError('unavailable');
+  if (response.status === 502) throw new RendererError('photos');
+  if (!response.ok) throw new RendererError('failed');
+  return response;
+}
+
+export function httpRenderer(baseUrl: string, send: Send = direct): Renderer {
+  return async (stats) => (await call(baseUrl, '/render', stats, send)).json<RenderResponse>();
+}
+
+export function httpVideoMaker(baseUrl: string, send: Send = direct): VideoMaker {
+  return async (images) => {
+    const request: VideoRequest = { images };
+    return new Uint8Array(await (await call(baseUrl, '/video', request, send)).arrayBuffer());
   };
 }

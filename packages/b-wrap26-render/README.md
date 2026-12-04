@@ -16,4 +16,5 @@ While drawing, the page runs no script and can load only the bundled fonts and p
 holed wrap is never stored; a few missing cover thumbnails are tolerated.
 
 The web service calls it over HTTP: `--serve <port>`, then `POST /render` with the figures answers with
-the manifest and the images (base64). It draws one wrap at a time and answers 503 while busy.
+the manifest and the images (base64); `POST /video` with `{"images": [base64 JPEG, …]}` answers with
+the MP4. It does one job at a time, of either kind, and answers 503 while busy.

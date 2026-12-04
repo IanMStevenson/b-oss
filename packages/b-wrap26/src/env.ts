@@ -3,15 +3,16 @@
 
 import { BlipfotoClient } from '@b-oss/b-api';
 
-import { containerRenderer } from './container.js';
+import { containerRenderer, containerVideoMaker } from './container.js';
 import type { Context } from './context.js';
 import { r2Files } from './files.js';
-import { httpRenderer, type Renderer } from './renderer.js';
+import { httpRenderer, httpVideoMaker } from './renderer.js';
+import type { WorkflowRun } from './context.js';
 
 export interface Env {
   DB: D1Database;
   FILES: R2Bucket;
-  WRAP: Workflow<{ jobId: string; member: string }>;
+  WRAP: Workflow<WorkflowRun>;
   BLIPFOTO_CLIENT_ID: string;
   TOKEN_KEY: string;
   SIGNING_KEY: string;
@@ -29,9 +30,11 @@ export interface Env {
 
 const REQUIRED = ['BLIPFOTO_CLIENT_ID', 'TOKEN_KEY', 'SIGNING_KEY', 'REDIRECT_URI'] as const;
 
-function renderer(env: Env, most: number): Renderer {
-  if (env.RENDERER_URL) return httpRenderer(env.RENDERER_URL);
-  return containerRenderer((name) => env.RENDERER.get(env.RENDERER.idFromName(name)), most);
+function renderers(env: Env, most: number): Pick<Context, 'renderer' | 'videoMaker'> {
+  const url = env.RENDERER_URL;
+  if (url) return { renderer: httpRenderer(url), videoMaker: httpVideoMaker(url) };
+  const slot = (name: string) => env.RENDERER.get(env.RENDERER.idFromName(name));
+  return { renderer: containerRenderer(slot, most), videoMaker: containerVideoMaker(slot, most) };
 }
 
 export function context(env: Env): Context {
@@ -51,7 +54,7 @@ export function context(env: Env): Context {
     db: env.DB,
     files: r2Files(env.FILES),
     api: (token) => new BlipfotoClient(token, env.BLIPFOTO_API_URL || undefined),
-    renderer: renderer(env, maxRenders),
+    ...renderers(env, maxRenders),
     startWorkflow: async (params) => {
       await env.WRAP.create({ id: params.jobId, params });
     },

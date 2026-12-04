@@ -16,7 +16,18 @@ export interface WrapStatus {
     | null;
   wrap: { id: string; madeAt: number; cards: RenderedCard[] } | null;
   /** The member's shared link, with the numbers of the cards it shows. */
-  share: { id: string; cards: number[] } | null;
+  share: { id: string; cards: number[]; video: boolean } | null;
+  /** The wrap's video, with the numbers of the cards in it. */
+  video: { id: string; cards: number[]; madeAt: number } | null;
+  /** A video being made, or one that failed. */
+  videoJob: {
+    state: 'waiting' | 'queued' | 'drawing' | 'failed';
+    cards: number[];
+    resumeAt: number | null;
+    resumeWhy: 'limit' | 'unreachable' | 'renderer' | null;
+  } | null;
+  /** Why another video may not be asked for just now. */
+  videoRefusal: { refused: 'made-today' | 'too-many-starts'; again: number } | null;
   job: {
     state: 'waiting' | 'reading' | 'people' | 'queued' | 'drawing' | 'failed';
     read: number;
@@ -76,3 +87,6 @@ export async function send(
 
 export const cardUrl = (wrapId: string, number: number): string =>
   `/api/wrap/cards/${number}?wrap=${encodeURIComponent(wrapId)}`;
+
+export const videoUrl = (videoId: string): string =>
+  `/api/wrap/video?v=${encodeURIComponent(videoId)}`;

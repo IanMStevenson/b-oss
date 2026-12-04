@@ -9,7 +9,8 @@ import type { WrapApi } from '@b-oss/b-wrap26-core';
 import { decrypt, encrypt, hmac } from './crypto.js';
 import { deleteToken, getToken, putToken, type DbLike, type TokenPurpose } from './db.js';
 import type { Files } from './files.js';
-import type { Renderer } from './renderer.js';
+import type { Renderer, VideoMaker } from './renderer.js';
+import type { VideoRun } from './video-job.js';
 
 export const YEAR = 2026;
 /** After this moment the service is closed and everything goes. */
@@ -30,6 +31,9 @@ export interface Config {
   monthlyCap: number;
 }
 
+/** What a workflow run is for: a wrap when `kind` is left out. */
+export type WorkflowRun = { kind?: undefined; jobId: string; member: string } | VideoRun;
+
 export interface Context {
   config: Config;
   db: DbLike;
@@ -37,7 +41,8 @@ export interface Context {
   /** A client acting with `token`: a member's, or the app's own id. */
   api: (token: string) => Api;
   renderer: Renderer;
-  startWorkflow: (run: { jobId: string; member: string }) => Promise<void>;
+  videoMaker: VideoMaker;
+  startWorkflow: (run: WorkflowRun) => Promise<void>;
   now: () => number;
 }
 

@@ -6,13 +6,25 @@ import type { Manifest } from '@b-oss/b-wrap26-core';
 import { callback, login } from './auth.js';
 import { CLOSES_AT, dropToken, heldToken, storeToken, type Context } from './context.js';
 import { randomId } from './crypto.js';
-import { createJob, deleteShare, getJob, getToken, getWrap, queuedAhead } from './db.js';
-import { getJson, wrapPrefix } from './files.js';
+import {
+  createJob,
+  deleteShare,
+  deleteShareVideo,
+  getJob,
+  getToken,
+  getVideoJob,
+  getWrap,
+  queuedAhead,
+  type WrapRow,
+} from './db.js';
+import { getJson, videoKey, wrapPrefix } from './files.js';
 import { forgetJob, forgetMember } from './forget.js';
 import { failJob } from './job.js';
-import { mayStart, noteStart } from './limits.js';
+import { mayStart, mayStartVideo, noteStart } from './limits.js';
+import { serveVideo } from './range.js';
 import { readSession, setCookie, type Session } from './session.js';
-import { choose, closedShare, serveShare, shareStatus } from './share.js';
+import { choose, closedShare, serveShare, shareStatus, videoOf } from './share.js';
+import { askForVideo } from './video-job.js';
 
 const SECURITY = {
   'Cache-Control': 'no-store',
@@ -33,6 +45,27 @@ const signedOut = (request: Request): Record<string, string> => ({
   'Set-Cookie': setCookie(request, 'bw_session', '', 0),
 });
 
+/** The wrap's video, any being made, and whether another may be asked for. */
+async function videoStatus(ctx: Context, wrap: WrapRow) {
+  const video = await videoOf(ctx, wrap);
+  const job = await getVideoJob(ctx.db, wrap.member);
+  return {
+    video: video
+      ? { id: video.id, cards: JSON.parse(video.cards) as number[], madeAt: video.made_at }
+      : null,
+    videoJob:
+      job && job.wrap_id === wrap.id
+        ? {
+            state: job.state,
+            cards: JSON.parse(job.cards) as number[],
+            resumeAt: job.resume_at,
+            resumeWhy: job.resume_why,
+          }
+        : null,
+    videoRefusal: await mayStartVideo(ctx, wrap.member),
+  };
+}
+
 /** Where the member stands: everything the pages need to choose a screen. */
 async function status(ctx: Context, session: Session): Promise<Response> {
   const { member } = session;
@@ -48,7 +81,10 @@ async function status(ctx: Context, session: Session): Promise<Response> {
     consentPending: token?.purpose === 'consent',
     refusal: await mayStart(ctx, member),
     wrap: wrap && manifest ? { id: wrap.id, madeAt: wrap.made_at, cards: manifest.cards } : null,
-    share: manifest ? await shareStatus(ctx, member, manifest.cards) : null,
+    share: wrap && manifest ? await shareStatus(ctx, wrap, manifest.cards) : null,
+    ...(wrap && manifest
+      ? await videoStatus(ctx, wrap)
+      : { video: null, videoJob: null, videoRefusal: null }),
     job: job
       ? {
           state: job.state,
@@ -118,6 +154,36 @@ async function card(ctx: Context, session: Session, number: number): Promise<Res
   });
 }
 
+async function privateVideo(ctx: Context, session: Session, request: Request): Promise<Response> {
+  const wrap = await getWrap(ctx.db, session.member);
+  const video = wrap ? await videoOf(ctx, wrap) : null;
+  // The pages name the video in the address, so a new one is a new address.
+  const asked = new URL(request.url).searchParams.get('v');
+  if (!wrap || !video || (asked !== null && asked !== video.id)) return error(404, 'not-found');
+  const served = await serveVideo(ctx.files, videoKey(wrap.id, video.id), request, {
+    ...SECURITY,
+    'Cache-Control': 'private, max-age=3600',
+  });
+  return served ?? error(404, 'not-found');
+}
+
+async function makeVideo(ctx: Context, session: Session, request: Request): Promise<Response> {
+  const body: unknown = await request.json().catch(() => null);
+  const outcome = await askForVideo(ctx, session.member, body);
+  switch (outcome.kind) {
+    case 'started':
+      return json({ started: true }, 202);
+    case 'refused':
+      return json({ error: outcome.refusal.refused, ...outcome.refusal }, 429);
+    case 'bad-request':
+      return error(400, outcome.kind);
+    case 'internal':
+      return error(500, outcome.kind);
+    default:
+      return error(409, outcome.kind);
+  }
+}
+
 async function share(ctx: Context, session: Session, request: Request): Promise<Response> {
   const body: unknown = await request.json().catch(() => null);
   const outcome = await choose(ctx, session.member, body);
@@ -131,7 +197,7 @@ export async function handle(ctx: Context, request: Request): Promise<Response> 
   // HEAD too: some link previewers ask that first.
   const shared = ['GET', 'HEAD'].includes(request.method) && url.pathname.startsWith('/s/');
   if (ctx.now() >= CLOSES_AT) return shared ? closedShare() : error(410, 'closed');
-  if (shared) return serveShare(ctx, url);
+  if (shared) return serveShare(ctx, request);
   if (route === 'GET /auth/login') return login(ctx, request);
   if (route === 'GET /auth/callback') return callback(ctx, request);
   if (!url.pathname.startsWith('/api/')) return error(404, 'not-found');
@@ -156,10 +222,15 @@ export async function handle(ctx: Context, request: Request): Promise<Response> 
     case 'POST /api/wrap/cancel':
       await forgetJob(ctx, member);
       return json({ cancelled: true });
+    case 'GET /api/wrap/video':
+      return privateVideo(ctx, session, request);
+    case 'POST /api/wrap/video':
+      return makeVideo(ctx, session, request);
     case 'PUT /api/wrap/share':
       return share(ctx, session, request);
     case 'DELETE /api/wrap/share':
       await deleteShare(ctx.db, member);
+      await deleteShareVideo(ctx.db, member);
       return json({ off: true });
     case 'DELETE /api/wrap':
       await forgetMember(ctx, member);

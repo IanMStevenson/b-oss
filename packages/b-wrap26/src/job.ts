@@ -5,10 +5,8 @@
 // retry, sleep and resume without reading anything twice. A step returns only small, harmless
 // values: never a token, which is read afresh inside the step that needs it.
 
-import { BlipfotoError, HttpError, NetworkError } from '@b-oss/b-api';
 import {
   buildStats,
-  EmptyYearError,
   listYear,
   readEntries,
   readPeople,
@@ -18,11 +16,21 @@ import {
   type YearList,
 } from '@b-oss/b-wrap26-core';
 
+import {
+  attempt,
+  QUEUE_SECONDS,
+  STALE_RENDER_MS,
+  Stop,
+  Wait,
+  type Run as Attempts,
+  type Steps,
+} from './attempt.js';
 import { dropToken, heldToken, YEAR, type Api, type Context } from './context.js';
 import {
   claimRender,
   countWrap,
   deleteJob,
+  deleteOtherVideos,
   getJob,
   getWrap,
   putWrap,
@@ -32,73 +40,19 @@ import {
 } from './db.js';
 import { getJson, putJson, rawPrefix, wrapPrefix } from './files.js';
 import { month, noteFinish } from './limits.js';
-import { RendererError } from './renderer.js';
 
-export interface Steps {
-  run<T>(name: string, work: () => Promise<T>): Promise<T>;
-  sleep(name: string, seconds: number): Promise<void>;
-}
+export type { Steps } from './attempt.js';
 
 const CHUNK = 50;
-const QUEUE_SECONDS = 15;
-const FIRST_BACKOFF = 30;
-const MOST_BACKOFF = 15 * 60;
-const GIVE_UP_SECONDS = 24 * 60 * 60;
-/** A renderer that will not start is our fault, and nobody should wait a day to be told so. */
-const RENDERER_GIVE_UP_SECONDS = 2 * 60 * 60;
-/** A drawing job silent this long has lost its renderer, so its slot is free. */
-const STALE_RENDER_MS = 10 * 60 * 1000;
 
-type Outcome<T> =
-  | { kind: 'done'; value: T }
-  | { kind: 'wait'; seconds: number }
-  | { kind: 'unreachable' }
-  | { kind: 'no-renderer' }
-  | { kind: 'fail'; error: JobError }
-  | { kind: 'gone' };
-
-/** Ends the run: the wrap was cancelled, or has been marked failed. */
-class Stop extends Error {
-  constructor(readonly error: JobError | null) {
-    super(error ?? 'cancelled');
-  }
-}
-
-class Wait extends Error {
-  constructor(readonly seconds: number) {
-    super('wait');
-  }
-}
-
-function classify(error: unknown): Outcome<never> {
-  if (error instanceof Wait) return { kind: 'wait', seconds: error.seconds };
-  if (error instanceof EmptyYearError) return { kind: 'fail', error: 'no-blips' };
-  if (error instanceof BlipfotoError) {
-    if (error.isTokenInvalid) return { kind: 'fail', error: 'access-ended' };
-    if (error.isRateLimited) return { kind: 'wait', seconds: MOST_BACKOFF };
-  }
-  if (error instanceof NetworkError || (error instanceof HttpError && error.isServerError)) {
-    return { kind: 'unreachable' };
-  }
-  if (error instanceof RendererError) {
-    if (error.reason === 'busy') return { kind: 'wait', seconds: QUEUE_SECONDS };
-    if (error.reason === 'photos') return { kind: 'unreachable' };
-    if (error.reason === 'unavailable') return { kind: 'no-renderer' };
-  }
-  // Anything else is a fault of ours: let the workflow's own retries have it.
-  throw error;
-}
-
-interface Run {
-  ctx: Context;
-  steps: Steps;
+interface Run extends Attempts<JobRow> {
   jobId: string;
   member: string;
 }
 
-async function current(run: Run): Promise<JobRow> {
-  const job = await getJob(run.ctx.db, run.member);
-  if (!job || job.id !== run.jobId || job.state === 'failed') throw new Stop(null);
+async function current(ctx: Context, jobId: string, member: string): Promise<JobRow> {
+  const job = await getJob(ctx.db, member);
+  if (!job || job.id !== jobId || job.state === 'failed') throw new Stop(null);
   return job;
 }
 
@@ -106,56 +60,6 @@ async function memberApi(run: Run): Promise<Api> {
   const token = await heldToken(run.ctx, run.member);
   if (!token) throw new Stop('access-ended');
   return run.ctx.api(token);
-}
-
-/** Does one piece of work, waiting out the request limit and a queue for as long as it takes, an
- * outage at Blipfoto for up to a day and a renderer that will not start for a couple of hours. */
-async function attempt<T>(run: Run, name: string, work: (job: JobRow) => Promise<T>): Promise<T> {
-  let backoff = FIRST_BACKOFF;
-  let lost = 0;
-  for (let i = 0; ; i++) {
-    const outcome = await run.steps.run<Outcome<T>>(`${name}-${i}`, async () => {
-      try {
-        return { kind: 'done', value: await work(await current(run)) };
-      } catch (error) {
-        if (error instanceof Stop) {
-          return error.error ? { kind: 'fail', error: error.error } : { kind: 'gone' };
-        }
-        return classify(error);
-      }
-    });
-    if (outcome.kind === 'done') return outcome.value;
-    if (outcome.kind === 'gone') throw new Stop(null);
-    if (outcome.kind === 'fail') throw new Stop(outcome.error);
-    let seconds: number;
-    if (outcome.kind === 'wait') {
-      seconds = outcome.seconds;
-      lost = 0;
-      backoff = FIRST_BACKOFF;
-    } else {
-      seconds = backoff;
-      lost += seconds;
-      backoff = Math.min(MOST_BACKOFF, backoff * 2);
-      if (outcome.kind === 'no-renderer') {
-        if (lost > RENDERER_GIVE_UP_SECONDS) throw new Stop('internal');
-      } else if (lost > GIVE_UP_SECONDS) throw new Stop('unreachable');
-    }
-    const why =
-      outcome.kind === 'wait'
-        ? 'limit'
-        : outcome.kind === 'no-renderer'
-          ? 'renderer'
-          : 'unreachable';
-    await run.steps.run(`${name}-${i}-pause`, () =>
-      updateJob(
-        run.ctx.db,
-        run.jobId,
-        { resume_at: run.ctx.now() + seconds * 1000, resume_why: why },
-        run.ctx.now(),
-      ).then(() => null),
-    );
-    await run.steps.sleep(`${name}-${i}-sleep`, seconds);
-  }
 }
 
 const note = (run: Run, change: Parameters<typeof updateJob>[2]) =>
@@ -257,6 +161,8 @@ async function tidy(run: Run, replaced: string | null): Promise<void> {
   const { ctx } = run;
   await dropToken(ctx, run.member);
   await ctx.files.deletePrefix(rawPrefix(run.jobId));
+  // A video belongs to the wrap it was made from.
+  await deleteOtherVideos(ctx.db, run.member, run.jobId);
   if (replaced && replaced !== run.jobId) await ctx.files.deletePrefix(wrapPrefix(replaced));
   await deleteJob(ctx.db, run.member);
 }
@@ -285,7 +191,14 @@ export async function makeWrap(
   steps: Steps,
   params: { jobId: string; member: string },
 ): Promise<void> {
-  const run: Run = { ctx, steps, ...params };
+  const run: Run = {
+    ctx,
+    steps,
+    ...params,
+    current: () => current(ctx, params.jobId, params.member),
+    pause: (until, why) =>
+      updateJob(ctx.db, params.jobId, { resume_at: until, resume_why: why }, ctx.now()),
+  };
   try {
     const total = await attempt(run, 'list', async (job) => {
       await note(run, { state: 'reading', resume_at: null });

@@ -62,3 +62,40 @@ CREATE TABLE IF NOT EXISTS months (
   month TEXT PRIMARY KEY,
   wraps INTEGER NOT NULL
 );
+
+-- A wrap's finished video, one at most: wraps/{wrap_id}/video-{id}.mp4. `cards` is the JSON list of
+-- the card numbers in it.
+CREATE TABLE IF NOT EXISTS videos (
+  member TEXT PRIMARY KEY,
+  id TEXT NOT NULL,
+  wrap_id TEXT NOT NULL,
+  cards TEXT NOT NULL,
+  made_at INTEGER NOT NULL
+);
+
+-- A video being made, or one that failed.
+CREATE TABLE IF NOT EXISTS video_jobs (
+  member TEXT PRIMARY KEY,
+  id TEXT NOT NULL,
+  wrap_id TEXT NOT NULL,
+  cards TEXT NOT NULL,
+  state TEXT NOT NULL,
+  resume_at INTEGER,
+  resume_why TEXT,
+  created_at INTEGER NOT NULL,
+  updated_at INTEGER NOT NULL
+);
+
+-- Present when the member's link includes a video, and names which.
+CREATE TABLE IF NOT EXISTS share_videos (
+  member TEXT PRIMARY KEY,
+  video_id TEXT NOT NULL
+);
+
+-- As `usage`, for videos.
+CREATE TABLE IF NOT EXISTS video_usage (
+  member_hash TEXT PRIMARY KEY,
+  starts_day TEXT NOT NULL,
+  starts INTEGER NOT NULL,
+  finished_at INTEGER
+);

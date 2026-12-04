@@ -14,6 +14,8 @@ export type Screen =
   | { name: 'ready'; status: WrapStatus }
   | { name: 'view'; status: WrapStatus }
   | { name: 'download'; status: WrapStatus }
+  | { name: 'video'; status: WrapStatus }
+  | { name: 'video-cards'; status: WrapStatus }
   | { name: 'create-link'; status: WrapStatus }
   | { name: 'manage-link'; status: WrapStatus }
   | { name: 'delete'; status: WrapStatus }
@@ -38,6 +40,8 @@ export function screenFor(loaded: Loaded, hash: string, query: string): Screen {
   if (wrap) {
     if (hash === '#view') return { name: 'view', status };
     if (hash === '#download') return { name: 'download', status };
+    if (hash === '#video') return { name: 'video', status };
+    if (hash === '#video-cards') return { name: 'video-cards', status };
     if (hash === '#link')
       return { name: wrap && status.share ? 'manage-link' : 'create-link', status };
     if (hash === '#change') return { name: 'create-link', status };
