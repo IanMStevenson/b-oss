@@ -17,6 +17,7 @@ import {
   getWrap,
   putVideo,
   updateVideoJob,
+  type JobError,
   type VideoJobRow,
 } from './db.js';
 import { getJson, videoKey, wrapPrefix } from './files.js';
@@ -97,7 +98,12 @@ async function record(ctx: Context, job: VideoJobRow): Promise<void> {
   await noteVideoFinish(ctx, member);
 }
 
-export async function failVideo(ctx: Context, jobId: string, member: string): Promise<void> {
+export async function failVideo(
+  ctx: Context,
+  jobId: string,
+  member: string,
+  reason: JobError,
+): Promise<void> {
   const job = await getVideoJob(ctx.db, member);
   if (job?.id !== jobId) return;
   // The video was made and only the clearing away failed: it stands.
@@ -105,6 +111,7 @@ export async function failVideo(ctx: Context, jobId: string, member: string): Pr
     return void (await deleteVideoJob(ctx.db, jobId));
   await ctx.files.deletePrefix(videoKey(job.wrap_id, jobId));
   await updateVideoJob(ctx.db, jobId, { state: 'failed', resume_at: null }, ctx.now());
+  console.error(JSON.stringify({ event: 'video-failed', jobId, reason, stage: job.state }));
 }
 
 export async function makeWrapVideo(ctx: Context, steps: Steps, params: VideoRun): Promise<void> {
@@ -131,9 +138,9 @@ export async function makeWrapVideo(ctx: Context, steps: Steps, params: VideoRun
       return null;
     });
   } catch (error) {
-    const failed = !(error instanceof Stop) || error.error !== null;
+    const reason = error instanceof Stop ? error.error : 'internal';
     await steps.run('end', async () => {
-      if (failed) await failVideo(ctx, params.jobId, params.member);
+      if (reason) await failVideo(ctx, params.jobId, params.member, reason);
       return null;
     });
     if (!(error instanceof Stop)) throw error;
@@ -190,7 +197,7 @@ export async function askForVideo(
     await ctx.startWorkflow({ kind: 'video', jobId, member });
   } catch (cause) {
     console.error('[b-wrap26] could not start', cause instanceof Error ? cause.name : 'unknown');
-    await failVideo(ctx, jobId, member);
+    await failVideo(ctx, jobId, member, 'internal');
     return { kind: 'internal' };
   }
   return { kind: 'started' };

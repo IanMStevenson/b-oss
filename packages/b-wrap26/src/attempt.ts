@@ -52,6 +52,10 @@ function classify(error: unknown): Outcome<never> {
     if (error.isTokenInvalid) return { kind: 'fail', error: 'access-ended' };
     if (error.isRateLimited) return { kind: 'wait', seconds: MOST_BACKOFF };
   }
+  // A rate limit answered by something in front of the API, with no envelope to say so.
+  if (error instanceof HttpError && error.status === 429) {
+    return { kind: 'wait', seconds: MOST_BACKOFF };
+  }
   if (error instanceof NetworkError || (error instanceof HttpError && error.isServerError)) {
     return { kind: 'unreachable' };
   }
