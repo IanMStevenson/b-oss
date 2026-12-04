@@ -226,7 +226,7 @@ Confirmation: "This deletes your cards, video and link. It can't be undone. We k
 
 ## 16. About and privacy
 
-Who runs it and that it is unofficial; what is read; what is stored and for how long, including the usage record kept after deletion; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete; how to get in touch; the open-source code.
+Who runs it and that it is unofficial; what is read; what is stored and for how long, including the usage record kept after deletion; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete ("Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days."); how to get in touch; the open-source code.
 
 ## 17. Closed
 
