@@ -20,6 +20,7 @@ b-wrap26 should look like part of b-oss.
 - The dark theme b-mobile uses: the `b-visual` tokens and themes with `data-theme="dark"`, and Roboto.
 - A green top bar with "b-wrap26" on the left, linking to this site's home, and no logo. It carries the b-oss website header's links, with its Home called b-oss: b-oss, b-ark, b-mobile, b-api, Status, About, Contact. On narrow windows a menu drawer holds them, with My wrap, About and privacy and Sign out.
 - A footer in the b-oss website's style: the unofficial notice, end date and copyright together; links aligned right (About and privacy, b-oss.dev, Contact).
+- Page titles are centred. **Back**, where a page has it, is a small `‹ Back` to the left of the title, which wraps onto a second line if it must.
 - Cards are viewed on a black background (View and Shared page). Cards keep their own colours.
 - The b-oss website links to b-wrap26.
 
@@ -136,10 +137,9 @@ A wrap that fails or is cancelled does not use up the day's wrap; there is a lim
 **Purpose:** private viewing.
 
 - Card viewer: one card at a time, progress bars; previous and next arrows beside the card (below it on narrow screens), swipe, tap or arrow keys.
-- A caption under the card gives its number and title.
 - Linked areas on cards: a photo opens its blip, a member's name opens their journal, each cover thumbnail opens its blip. A tap elsewhere moves on. Links open in a new tab.
 - Each card has a text description for screen readers.
-- **Back** to Your wrap is ready; **Download this card**.
+- **Back** to Your wrap is ready; **Download this card**, centred under the card.
 
 ### Cards
 

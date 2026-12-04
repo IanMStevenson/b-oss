@@ -14,7 +14,7 @@ async function start(root: HTMLElement): Promise<void> {
   const { cards } = (await response.json()) as { cards: ShownCard[] };
   let at = 0;
   const draw = (): void => {
-    root.innerHTML = viewer(cards, at, (n) => `/s/${id}/cards/${n}`, { under: makeYourOwn });
+    root.innerHTML = viewer(cards, at, (n) => `/s/${id}/cards/${n}`, makeYourOwn);
   };
   const step = (by: number): void => {
     at = Math.max(0, Math.min(cards.length - 1, at + by));

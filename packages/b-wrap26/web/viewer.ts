@@ -25,7 +25,7 @@ export function viewer(
   cards: ShownCard[],
   at: number,
   src: (number: number) => string,
-  options: { caption?: boolean; under?: string } = {},
+  under?: string,
 ): string {
   const card = cards[at];
   if (!card) return '';
@@ -34,11 +34,8 @@ export function viewer(
     `<button class="tap tap-${side}" data-act="step" data-arg="${by}" tabindex="-1" aria-hidden="true"></button>`;
   const stage = `${bars(cards.length, at)}<img src="${esc(src(at + 1))}" alt="${esc(card.alt)}">
 ${tap('back', -1)}${tap('forward', 1)}${linkAreas(card)}`;
-  const caption = options.caption
-    ? `\n<p class="dim centred">Card ${at + 1} of ${cards.length}: ${esc(card.title)}. Tap right for next, left for back.</p>`
-    : '';
   const can = { previous: at > 0, next: at < cards.length - 1 };
-  return `${deck(stage, can, options.under)}${caption}`;
+  return deck(stage, can, under);
 }
 
 /** Moves through the cards with taps (data-act="step"), arrow keys and swipes. */

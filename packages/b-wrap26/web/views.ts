@@ -7,7 +7,7 @@ import { cardUrl, type WrapStatus } from './api.js';
 import { chooser } from './chooser.js';
 import { button, date, esc, when } from './html.js';
 import { createLink, manageLink } from './link-views.js';
-import { back, progress, row, type Local } from './parts.js';
+import { back, progress, row, titled, type Local } from './parts.js';
 import type { Screen } from './screen.js';
 import { videoMaking, videoScreen } from './video-views.js';
 import { viewer } from './viewer.js';
@@ -170,8 +170,8 @@ function view(status: WrapStatus, local: Local): string {
   const wrap = status.wrap;
   if (!wrap) return '';
   const at = Math.min(local.card, wrap.cards.length - 1);
-  return `${back}${viewer(wrap.cards, at, (n) => cardUrl(wrap.id, n), { caption: true })}
-${progress(local)}${row(button('Download this card', 'save-card', { arg: String(at + 1), disabled: local.busy !== null }))}`;
+  return `<div class="titled">${back()}</div>${viewer(wrap.cards, at, (n) => cardUrl(wrap.id, n))}
+${progress(local)}<div class="row middle">${button('Download this card', 'save-card', { arg: String(at + 1), disabled: local.busy !== null })}</div>`;
 }
 
 function download(status: WrapStatus, local: Local): string {
@@ -179,7 +179,7 @@ function download(status: WrapStatus, local: Local): string {
   if (!wrap) return '';
   const none = local.chosen.size === 0 || local.busy !== null;
   const fetching = [...local.chosen].some((n) => !local.cardFiles.has(n));
-  return `${back}<h1>Download images</h1>${chooser(wrap.cards, local.chosen, (n) => cardUrl(wrap.id, n))}${progress(local)}
+  return `${titled('Download images')}${chooser(wrap.cards, local.chosen, (n) => cardUrl(wrap.id, n))}${progress(local)}
 ${row(button('Download (zip)', 'zip', { style: 'go', disabled: none }), local.canShare ? button(fetching && !none ? 'Getting ready to share…' : 'Share', 'share', { disabled: none || fetching }) : '')}
 <p class="dim">To save a single card, open it in View and use Download this card.</p>`;
 }
@@ -189,7 +189,7 @@ const remove = (): string =>
 
 function about(status: WrapStatus | null): string {
   const section = (title: string, body: string): string => `<h2>${title}</h2><p>${body}</p>`;
-  return `<p><a class="button" href="${status ? '#ready' : '#'}">← Back</a></p><h1>About and privacy</h1>
+  return `${titled('About and privacy', status ? '#ready' : '#')}
 ${section('Who runs it', 'b-wrap26 is part of b-oss, a set of open-source tools for Blipfoto users. It is unofficial: it is not run by or endorsed by Blipfoto.')}
 ${section('What is read', 'With your permission, read-only: your 2026 blips with their figures, camera details and comments, your followers and who you follow, and your total of unread comments. Reading a blip with its comments marks your unread comments on it as read.')}
 ${section('What is stored', 'The figures worked out from your year, the card images and your video if you make one, until you delete them or until 31 March 2027. What is read along the way is deleted as soon as your cards are drawn.')}

@@ -177,6 +177,27 @@ h1 {
   font-weight: 500;
   line-height: var(--leading-tight);
   margin: 14px 0 10px;
+  text-align: center;
+}
+/* Back, then the title, with as much room left on the other side so that the title is centred on
+   the page. */
+.titled {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) 68px;
+  align-items: center;
+  column-gap: 6px;
+  margin: 0 -8px 10px;
+}
+.titled h1 {
+  margin: 0;
+}
+.button.back {
+  justify-self: start;
+  justify-content: center;
+  gap: 4px;
+  min-height: 34px;
+  padding: 4px 9px;
+  font-size: var(--text-sm);
 }
 h2 {
   font-size: var(--text-lg);
@@ -225,6 +246,9 @@ button:disabled {
   flex-wrap: wrap;
   gap: 10px;
   margin: 16px 0;
+}
+.row.middle {
+  justify-content: center;
 }
 .box {
   background: var(--bg-alt);
