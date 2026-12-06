@@ -70,6 +70,17 @@ describe('drawCard', () => {
   });
 });
 
+describe('the Blipfoto card', () => {
+  it('comes last, with the address as a linked area', () => {
+    expect(cards.at(-1)?.kind).toBe('blipfoto');
+    const html = of('blipfoto')?.html ?? '';
+    expect(html).toContain('Save your life');
+    expect(html).toContain('The daily photo journal');
+    expect(html).toContain('data-href="https://blipfoto.com"');
+    expect(html).toContain('<svg');
+  });
+});
+
 describe('cameraShare', () => {
   it('claims no fraction the camera did not reach', () => {
     expect(cameraShare(0.96)).toBe('took nearly all of your blips this year.');

@@ -17,6 +17,7 @@ h1,h2,p,ol,ul,figure{margin:0;padding:0}
 .slide{width:100%;height:100%;position:relative;overflow:hidden;color:#111;display:flex;flex-direction:column}
 .c-ink{background:#0b0b0c}.c-slate{background:#161618}.c-score{background:var(--score)}.c-violet{background:#8f7bff}
 .c-views{background:#ff5a36}.c-stars{background:#ffc83d}.c-hearts{background:#ff6fa3}.c-comments{background:#62c3ff}
+.c-blipfoto{background:#212121}
 .c-mint{background:#3ddc97}.c-teal{background:#17c3b2}.c-cream{background:#f4f1ea}
 .slide.dark{color:var(--ink)}
 .brand{position:absolute;top:22px;left:16px;right:16px;z-index:3;font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:12px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
@@ -98,6 +99,12 @@ h1{font-size:clamp(50px,17cqw,96px);line-height:1;margin-bottom:14px;overflow-wr
 .srow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:12px;font-weight:600}
 .winner .srow{margin-top:14px}
 .srow b{display:block;font-size:22px;line-height:1.15}
+
+.ad .pad{align-items:center;text-align:center}
+.ad h2{position:absolute;top:24%;left:0;right:0;font-size:10.5cqw;white-space:nowrap;display:block;color:#fff}
+.ad .logo{width:78%;height:auto;margin-bottom:22px;color:#fff}
+.ad .lead{color:#fff;opacity:.85;font-size:clamp(18px,5.5cqw,24px)}
+.ad .url{position:absolute;left:0;right:0;bottom:34px;text-align:center;font-weight:600;font-size:19px;color:#fff;letter-spacing:.02em}
 `;
 
 const FONT_SHEETS = ['anton/400.css', 'inter/400.css', 'inter/600.css', 'inter/800.css'];
