@@ -405,6 +405,23 @@ export const countWrap = (db: DbLike, month: string) =>
     month,
   );
 
+/** Adds one to the count of a measure on a day. */
+export const countOne = (db: DbLike, day: string, measure: string) =>
+  run(
+    db,
+    `INSERT INTO daily_counts (day, measure, count) VALUES (?, ?, 1)
+     ON CONFLICT(day, measure) DO UPDATE SET count = count + 1`,
+    day,
+    measure,
+  );
+
+/** Newest day first. */
+export const dailyCounts = (db: DbLike) =>
+  all<{ day: string; measure: string; count: number }>(
+    db,
+    'SELECT day, measure, count FROM daily_counts ORDER BY day DESC',
+  );
+
 export async function sessionsFrom(db: DbLike, account: string): Promise<number> {
   const found = await first<{ sessions_from: number }>(
     db,
@@ -428,6 +445,7 @@ export const setSessionsFrom = (db: DbLike, account: string, from: number) =>
 export const deletePlainAccounts = (db: DbLike) =>
   run(db, "DELETE FROM accounts WHERE member NOT LIKE 'h:%'");
 
+/** Everything but `daily_counts`, which holds nothing about anyone. */
 export async function wipe(db: DbLike): Promise<void> {
   const tables = [
     'accounts',

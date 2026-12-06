@@ -27,6 +27,8 @@ export interface Env {
   BLIPFOTO_API_URL?: string;
   MAX_RENDERS: string;
   MONTHLY_CAP: string;
+  /** Usernames, comma-separated, who may see the admin screen. */
+  ADMINS?: string;
 }
 
 /** How long Cloudflare keeps a finished instance's state, which includes the member's key. */
@@ -54,6 +56,10 @@ export function context(env: Env): Context {
       signingKey: env.SIGNING_KEY,
       maxRenders,
       monthlyCap: Number(env.MONTHLY_CAP) || 0,
+      admins: (env.ADMINS ?? '')
+        .split(',')
+        .map((name) => name.trim().toLowerCase())
+        .filter(Boolean),
     },
     db: env.DB,
     files: r2Files(env.FILES),

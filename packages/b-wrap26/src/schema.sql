@@ -101,3 +101,12 @@ CREATE TABLE IF NOT EXISTS video_usage (
   starts INTEGER NOT NULL,
   finished_at INTEGER
 );
+
+-- How many times each thing happened on each UTC day (b-oss#1138). Nothing about members, so it
+-- outlives Delete and the closing date, and is not part of `wipe`.
+CREATE TABLE IF NOT EXISTS daily_counts (
+  day TEXT NOT NULL,
+  measure TEXT NOT NULL,
+  count INTEGER NOT NULL,
+  PRIMARY KEY (day, measure)
+);

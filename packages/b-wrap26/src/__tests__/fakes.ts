@@ -183,6 +183,7 @@ export function world(): World {
       signingKey: 'signing',
       maxRenders: 1,
       monthlyCap: 100,
+      admins: ['admin'],
     },
     db: testDb(),
     files,

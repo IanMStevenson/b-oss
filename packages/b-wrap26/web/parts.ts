@@ -3,9 +3,12 @@
 
 // What several screens share.
 
+import type { AdminStats } from '../src/measures.js';
 import { esc } from './html.js';
 
 /** What the member is doing on a screen, kept while the figures behind it are refreshed. */
+export type AdminRange = '14' | '30' | 'all';
+
 export interface Local {
   card: number;
   /** Sign-in is offered on the welcome page: until launch, only once its heading has been tapped. */
@@ -37,6 +40,9 @@ export interface Local {
   origin: string;
   /** A wrap has been seen being made on this visit, so its owner is not just coming back. */
   watched: boolean;
+  /** The admin screen's counts: undefined while asking, null when there are none to show. */
+  admin: AdminStats | null | undefined;
+  range: AdminRange;
 }
 
 export const row = (...items: string[]): string => `<div class="row">${items.join('')}</div>`;

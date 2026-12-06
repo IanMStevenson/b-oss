@@ -3,7 +3,7 @@
 
 // Fetches where the member stands, shows the matching screen and acts on what they press.
 
-import { load, send, unreadTotal, type Loaded, type WrapStatus } from './api.js';
+import { load, loadAdmin, send, unreadTotal, type Loaded, type WrapStatus } from './api.js';
 import { fetched } from './prefetch.js';
 import { header } from './chrome.js';
 import {
@@ -51,6 +51,8 @@ const local: Local = {
   canCopy: window.isSecureContext && 'clipboard' in navigator,
   origin: location.origin,
   watched: false,
+  admin: undefined,
+  range: '14',
 };
 let shown = '';
 /** The screen last arrived at, and the wrap it was showing. */
@@ -134,6 +136,13 @@ function arrive(): void {
   if (here === arrived) return;
   arrived = here;
   if (screen.name === 'making') local.watched = true;
+  if (screen.name === 'admin') {
+    local.admin = undefined;
+    void loadAdmin().then((stats) => {
+      local.admin = stats;
+      draw();
+    });
+  }
   window.scrollTo(0, 0);
   local.failure = null;
   if (screen.name === 'view') local.card = 0;
@@ -306,6 +315,10 @@ function act(name: string, arg: string): void {
         location.assign('/auth/login?again=1');
       }
       break;
+    case 'range':
+      if (arg === '14' || arg === '30' || arg === 'all') local.range = arg;
+      draw();
+      break;
     case 'step':
       step(Number(arg));
       break;
@@ -339,7 +352,10 @@ function act(name: string, arg: string): void {
       break;
     case 'send-video': {
       const files = videoToShare.take([0]);
-      if (files) void working('Sharing…', () => shareFiles(files));
+      if (files) {
+        void send('POST', '/api/stats/share');
+        void working('Sharing…', () => shareFiles(files));
+      }
       break;
     }
     case 'share-link':
@@ -372,7 +388,10 @@ function act(name: string, arg: string): void {
       break;
     case 'share': {
       const files = cardsToShare.take(chosen());
-      if (files) void working('Sharing…', () => shareFiles(files));
+      if (files) {
+        void send('POST', '/api/stats/share');
+        void working('Sharing…', () => shareFiles(files));
+      }
       break;
     }
   }

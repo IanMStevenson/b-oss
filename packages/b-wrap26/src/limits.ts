@@ -7,7 +7,7 @@ import { getUsage, monthCount, putUsage, type UsageTable } from './db.js';
 const DAY = 24 * 60 * 60 * 1000;
 export const STARTS_PER_DAY = 3;
 
-const day = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
+export const day = (ms: number): string => new Date(ms).toISOString().slice(0, 10);
 export const month = (ms: number): string => day(ms).slice(0, 7);
 
 export type Refusal =
