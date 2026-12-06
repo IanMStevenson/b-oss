@@ -59,6 +59,8 @@ const local = (over: Partial<Local> = {}): Local => ({
   videoFile: null,
   cardFiles: new Set(),
   watched: false,
+  admin: undefined,
+  range: '14',
   ...over,
 });
 

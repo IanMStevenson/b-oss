@@ -47,7 +47,7 @@ A wrap is held by the service against the member's Blipfoto account, not on a de
                                    └─ has a wrap, once confirmed as theirs ────────→ 7 ready, 5 being made, or 6 failed
 7 Your wrap is ready → 8 View · 9 Download images · 10 Video · 11 Create link → 12 Manage link · 13 Delete
 Visitor with a link → 14 Shared page, or 15 Link not available
-Any time: 6 Problem · 16 About and privacy · 17 Closed
+Any time: 6 Problem · 16 About and privacy · 17 Closed · 18 Admin (by address only)
 ```
 
 ## 1. Welcome
@@ -227,11 +227,17 @@ Confirmation: "This deletes your cards, video and link. It can't be undone. We k
 
 ## 16. About and privacy
 
-Who runs it and that it is unofficial; what is read; what is stored and for how long, including the usage record kept after deletion; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete ("Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days."); how to get in touch; the open-source code.
+Who runs it and that it is unofficial; what is read; what is stored and for how long, including the usage record kept after deletion; the anonymous daily counts, which stay; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete ("Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days."); how to get in touch; the open-source code.
 
 ## 17. Closed
 
 After the end date, every address shows: "b-wrap26 has closed. Stored wraps have been deleted."
+
+## 18. Admin (not linked)
+
+Opened only by its address, `/#admin`, after signing in as one of the names in `ADMINS`. Anyone else sees "There is nothing here." It needs no wrap.
+
+A graph for each of eight counts, from new users to link views: the all-time total large at the top right, columns by day below it, each graph on its own scale with the top value at the left, the first day at the foot and today's count on the right. Touching or hovering a column gives its day (or week) and count. Today's column is a different shade. Above them a switch: 14 days (the default), 30 days, All; All draws a column for each week once there are more than 45 days. What each count means is in a note under the graphs ([daily counts](ARCHITECTURE.md#daily-counts)).
 
 ## Not in the first version
 

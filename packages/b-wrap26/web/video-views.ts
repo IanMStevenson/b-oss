@@ -33,7 +33,7 @@ function player(status: WrapStatus): string {
 function ready(status: WrapStatus, local: Local): string {
   const video = status.video;
   if (!video) return '';
-  const save = `<a class="button go" href="${esc(videoUrl(video.id))}" download="${esc(status.username)}-wrap-2026.mp4">Download</a>`;
+  const save = `<a class="button go" href="${esc(videoUrl(video.id, 'download'))}" download="${esc(status.username)}-wrap-2026.mp4">Download</a>`;
   const share = local.canShareVideo
     ? button(local.videoFile === 'getting' ? 'Getting ready to share…' : 'Share', 'send-video', {
         disabled: local.videoFile !== 'ready' || local.busy !== null,
@@ -74,7 +74,7 @@ function making(status: WrapStatus): string {
 function failed(status: WrapStatus, local: Local): string {
   const off = local.busy !== null || status.videoRefusal !== null;
   const earlier = status.video
-    ? `<h2>Your earlier video</h2>${player(status)}${row(`<a class="button" href="${esc(videoUrl(status.video.id))}" download="${esc(status.username)}-wrap-2026.mp4">Download</a>`)}`
+    ? `<h2>Your earlier video</h2>${player(status)}${row(`<a class="button" href="${esc(videoUrl(status.video.id, 'download'))}" download="${esc(status.username)}-wrap-2026.mp4">Download</a>`)}`
     : '';
   return `<div class="box warn"><p>Your video couldn't be made. Something went wrong on our side.</p></div>
 ${progress(local)}${row(button('Try again', 'retry-video', { style: 'go', disabled: off }), '<a class="button" href="#video-cards">Choose different cards</a>')}${note(status)}${earlier}`;

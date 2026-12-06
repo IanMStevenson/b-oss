@@ -40,6 +40,7 @@ import {
 } from './db.js';
 import { getJson, putJson, rawPrefix, wrapPrefix } from './files.js';
 import { month, noteFinish } from './limits.js';
+import { count } from './stats.js';
 
 export type { Steps } from './attempt.js';
 
@@ -153,6 +154,7 @@ async function record(run: Run, job: JobRow): Promise<void> {
   if ((await getWrap(ctx.db, run.member))?.id !== run.jobId) throw new Stop(null);
   await noteFinish(ctx, run.member);
   await countWrap(ctx.db, month(ctx.now()));
+  await count(ctx, 'wraps');
 }
 
 /** Clears away what making the wrap needed, and the wrap it replaced. The job goes last, so that

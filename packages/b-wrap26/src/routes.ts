@@ -4,7 +4,7 @@
 import type { Manifest } from '@b-oss/b-wrap26-core';
 
 import { callback, login } from './auth.js';
-import { CLOSES_AT, dropToken, heldToken, storeToken, type Context } from './context.js';
+import { CLOSES_AT, dropToken, heldToken, storeToken, usageHash, type Context } from './context.js';
 import { randomId } from './crypto.js';
 import {
   createJob,
@@ -12,6 +12,7 @@ import {
   deleteShareVideo,
   getJob,
   getToken,
+  getUsage,
   getVideoJob,
   getWrap,
   queuedAhead,
@@ -23,6 +24,7 @@ import { failJob } from './job.js';
 import { mayStart, mayStartVideo, noteStart } from './limits.js';
 import { serveVideo } from './range.js';
 import { endSessions, readSession, setCookie, type Session } from './session.js';
+import { adminStats, count } from './stats.js';
 import { choose, closedShare, serveShare, shareStatus, videoOf } from './share.js';
 import { askForVideo } from './video-job.js';
 
@@ -128,7 +130,10 @@ async function start(ctx: Context, session: Session): Promise<Response> {
     ctx.now(),
   );
   await storeToken(ctx, member, token, 'job');
+  // Nobody who has started before has a usage record, and it outlives Delete.
+  const known = await getUsage(ctx.db, await usageHash(ctx, member));
   await noteStart(ctx, member);
+  if (!known) await count(ctx, 'new-users');
   try {
     await ctx.startWorkflow({ jobId, member });
   } catch (cause) {
@@ -139,7 +144,18 @@ async function start(ctx: Context, session: Session): Promise<Response> {
   return json({ started: true }, 202);
 }
 
-async function card(ctx: Context, session: Session, number: number): Promise<Response> {
+/** The pages mark a save with `use=download`, on the first card of what is saved only, so that a
+ * zip counts once. Sharing is told apart by its own call, since the cards are fetched before the
+ * Share button is pressed. */
+const asksToDownload = (request: Request): boolean =>
+  request.method === 'GET' && new URL(request.url).searchParams.get('use') === 'download';
+
+async function card(
+  ctx: Context,
+  session: Session,
+  request: Request,
+  number: number,
+): Promise<Response> {
   const wrap = await getWrap(ctx.db, session.member);
   if (!wrap) return error(404, 'not-found');
   const prefix = wrapPrefix(wrap.id);
@@ -147,6 +163,7 @@ async function card(ctx: Context, session: Session, number: number): Promise<Res
   const found = manifest?.cards[number - 1];
   const image = found ? await ctx.files.get(`${prefix}${found.file}`) : null;
   if (!image) return error(404, 'not-found');
+  if (asksToDownload(request)) await count(ctx, 'card-downloads');
   return new Response(image, {
     // The pages ask with the wrap's id in the address, so a new wrap is a new address.
     headers: {
@@ -167,6 +184,12 @@ async function privateVideo(ctx: Context, session: Session, request: Request): P
     ...SECURITY,
     'Cache-Control': 'private, max-age=3600',
   });
+  // A save asks for the whole file, or from its start; a player asks in parts, and so does a
+  // browser asking again for the rest, which is not another save.
+  const from = request.headers.get('Range');
+  if (served && asksToDownload(request) && (from === null || /^bytes=0-/.test(from))) {
+    await count(ctx, 'video-downloads');
+  }
   return served ?? error(404, 'not-found');
 }
 
@@ -216,11 +239,21 @@ export async function handle(ctx: Context, request: Request): Promise<Response> 
   const { member } = session;
 
   const cardRoute = /^GET \/api\/wrap\/cards\/(\d{1,2})$/.exec(route);
-  if (cardRoute) return card(ctx, session, Number(cardRoute[1]));
+  if (cardRoute) return card(ctx, session, request, Number(cardRoute[1]));
 
   switch (route) {
     case 'GET /api/wrap':
       return status(ctx, session);
+    case 'GET /api/admin/stats':
+      // Anyone else is told what a missing page would be.
+      return ctx.config.admins.includes(member)
+        ? json(await adminStats(ctx))
+        : error(404, 'not-found');
+    case 'POST /api/stats/share':
+      // Cards or a video handed to the share sheet: the intent, whether or not it was sent.
+      if (!(await getWrap(ctx.db, member))) return error(404, 'not-found');
+      await count(ctx, 'shares');
+      return json({ counted: true });
     case 'GET /api/consent':
       return consent(ctx, session);
     case 'POST /api/wrap':

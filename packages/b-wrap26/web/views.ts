@@ -6,6 +6,7 @@
 import { cardUrl, type WrapStatus } from './api.js';
 import { chooser } from './chooser.js';
 import { button, date, esc, when } from './html.js';
+import { adminPage } from './admin-views.js';
 import { createLink, manageLink } from './link-views.js';
 import { back, progress, row, titled, type Local } from './parts.js';
 import type { Screen } from './screen.js';
@@ -202,6 +203,7 @@ ${section('What is stored', 'The figures worked out from your year, the card ima
 ${section('Your sign-in', 'The key Blipfoto gives us is stored encrypted only while your wrap is being made, then ended. If you sign in and do not go on, it is ended within about an hour. A cookie keeps you signed in to this site for 7 days.')}
 ${section('Shared links', 'Nothing is shared unless you make a link. Anyone with it can see the cards you chose, and your video if you include it, without signing in, until you turn it off. If you make your wrap again, the link shows the new cards; a new video is shown only if you include it.')}
 ${section('Limits', 'So that we can allow one wrap and one video a day, we keep a scrambled form of your username with the dates you last made them. It stays until 31 March 2027, even if you delete your wrap.')}
+${section('Counts', 'So that we can see how the service is used, we keep daily totals of how many wraps and videos were made, saved or shared, and how many links were made and opened. They are plain counts and hold nothing about you, so they stay after 31 March 2027 and when you delete your wrap.')}
 ${section('Deleting', 'Sign in and choose Delete my wrap. If you have changed your username since making it, or cannot sign in, get in touch. Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days.')}
 <h2>Get in touch</h2><p>${external(CONTACT, 'Contact b-oss')}</p><h2>The code</h2><p>${external(SOURCE, 'b-wrap26 is open source')} (GPL-3.0).</p>`;
 }
@@ -236,6 +238,8 @@ export function render(screen: Screen, local: Local, now: number): string {
       return remove();
     case 'about':
       return about(screen.status);
+    case 'admin':
+      return adminPage(local.admin, local.range, now);
     case 'closed':
       return '<h1>b-wrap26 has closed.</h1><p>Stored wraps have been deleted.</p>';
     case 'offline':

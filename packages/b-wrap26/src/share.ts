@@ -22,6 +22,7 @@ import {
 } from './db.js';
 import { getJson, videoKey, wrapPrefix } from './files.js';
 import { serveVideo } from './range.js';
+import { count } from './stats.js';
 import { closedPage, sharedPage, unavailablePage } from './share-page.js';
 
 /** What names a card from one wrap to the next. There is one of each kind, but several awards. */
@@ -112,7 +113,9 @@ export async function choose(
   if (body.video === undefined) await deleteShareVideo(ctx.db, member);
   else await putShareVideo(ctx.db, member, body.video);
   // Nothing is written if the wrap was replaced or deleted while this ran.
-  return (await getWrap(ctx.db, member))?.id === wrap.id ? 'saved' : 'wrap-changed';
+  if ((await getWrap(ctx.db, member))?.id !== wrap.id) return 'wrap-changed';
+  if (!existing) await count(ctx, 'links');
+  return 'saved';
 }
 
 /** What a link shows just now, or null if it shows nothing. */
@@ -158,7 +161,11 @@ export async function serveShare(ctx: Context, request: Request): Promise<Respon
   if (!route || !found) return unavailable();
   const [, id = '', part, number] = route;
   const { wrap, cards, video } = found;
-  if (!part) return html(sharedPage(url.origin, id, wrap.username, cards, video !== null));
+  if (!part) {
+    // Previews from messaging apps are counted too; they ask with HEAD, which is not.
+    if (request.method === 'GET') await count(ctx, 'link-views');
+    return html(sharedPage(url.origin, id, wrap.username, cards, video !== null));
+  }
   if (part === 'wrap.json') {
     return Response.json(
       { cards: cards.map(({ title, alt, links }) => ({ title, alt, links })) },

@@ -20,6 +20,7 @@ export type Screen =
   | { name: 'manage-link'; status: WrapStatus }
   | { name: 'delete'; status: WrapStatus }
   | { name: 'about'; status: WrapStatus | null }
+  | { name: 'admin'; status: WrapStatus }
   | { name: 'closed' }
   | { name: 'offline' };
 
@@ -34,6 +35,8 @@ export function screenFor(loaded: Loaded, hash: string, query: string): Screen {
     const notice = signin === 'declined' || signin === 'failed' ? signin : null;
     return { name: 'welcome', notice };
   }
+  // Reached by address only; the Worker says whether this member may see it.
+  if (hash === '#admin') return { name: 'admin', status };
   const { job, wrap } = status;
   const running = job !== null && job.state !== 'failed';
   // A wrap can still be looked at while its replacement is made, or after that failed.

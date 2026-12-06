@@ -22,6 +22,7 @@ import {
 } from './db.js';
 import { getJson, videoKey, wrapPrefix } from './files.js';
 import { mayStartVideo, noteVideoFinish, noteVideoStart, type Refusal } from './limits.js';
+import { count } from './stats.js';
 
 export interface VideoRun {
   kind: 'video';
@@ -96,6 +97,7 @@ async function record(ctx: Context, job: VideoJobRow): Promise<void> {
   await putVideo(ctx.db, { member, id, wrap_id, cards, made_at: ctx.now() });
   if ((await getVideo(ctx.db, member))?.id !== id) throw new Stop(null);
   await noteVideoFinish(ctx, member);
+  await count(ctx, 'videos');
 }
 
 export async function failVideo(

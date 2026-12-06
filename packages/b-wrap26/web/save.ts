@@ -7,14 +7,17 @@ import { zip } from './zip.js';
 const cardName = (status: WrapStatus, number: number): string =>
   `${status.username}-2026-${String(number).padStart(2, '0')}.jpg`;
 
-export async function fetchCard(status: WrapStatus, number: number): Promise<File> {
-  const response = await fetch(cardUrl(status.wrap?.id ?? '', number));
+/** `saved`: this card is the one that counts as a download, which is the first of any set. */
+export async function fetchCard(status: WrapStatus, number: number, saved = false): Promise<File> {
+  const response = await fetch(
+    cardUrl(status.wrap?.id ?? '', number, saved ? 'download' : undefined),
+  );
   if (!response.ok) throw new Error('card');
   return new File([await response.arrayBuffer()], cardName(status, number), { type: 'image/jpeg' });
 }
 
 const fetchCards = (status: WrapStatus, numbers: number[]): Promise<File[]> =>
-  Promise.all(numbers.map((n) => fetchCard(status, n)));
+  Promise.all(numbers.map((n, i) => fetchCard(status, n, i === 0)));
 
 function saveAs(blob: Blob, name: string): void {
   const link = document.createElement('a');
@@ -25,7 +28,7 @@ function saveAs(blob: Blob, name: string): void {
 }
 
 export async function saveCard(status: WrapStatus, number: number): Promise<void> {
-  const file = await fetchCard(status, number);
+  const file = await fetchCard(status, number, true);
   saveAs(file, file.name);
 }
 

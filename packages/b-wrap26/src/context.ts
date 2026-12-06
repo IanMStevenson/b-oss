@@ -29,6 +29,8 @@ export interface Config {
   signingKey: string;
   maxRenders: number;
   monthlyCap: number;
+  /** Usernames, lower-cased, who may see the admin screen. */
+  admins: string[];
 }
 
 /** What a workflow run is for: a wrap when `kind` is left out. */

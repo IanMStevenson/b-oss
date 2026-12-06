@@ -34,7 +34,7 @@ and reads are made with the app's own client id.
 
 ## Configuration
 
-Plain settings are in `wrangler.toml`: `REDIRECT_URI`, `MAX_RENDERS` and `MONTHLY_CAP`.
+Plain settings are in `wrangler.toml`: `REDIRECT_URI`, `MAX_RENDERS`, `MONTHLY_CAP` and `ADMINS` (the Blipfoto usernames, comma-separated, who may open the admin screen at `/#admin`).
 `BLIPFOTO_CLIENT_ID`, `TOKEN_KEY` (32 random bytes, base64) and `SIGNING_KEY` are Worker secrets.
 Locally, `.dev.vars` holds the secrets and overrides `REDIRECT_URI`.
 

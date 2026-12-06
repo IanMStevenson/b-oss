@@ -5,6 +5,8 @@
 
 import type { RenderedCard } from '@b-oss/b-wrap26-core';
 
+import type { AdminStats } from '../src/measures.js';
+
 export interface WrapStatus {
   username: string;
   protected: boolean;
@@ -85,8 +87,21 @@ export async function send(
   }
 }
 
-export const cardUrl = (wrapId: string, number: number): string =>
-  `/api/wrap/cards/${number}?wrap=${encodeURIComponent(wrapId)}`;
+/** The admin screen's counts, or null when there are none to show this visitor. */
+export async function loadAdmin(): Promise<AdminStats | null> {
+  try {
+    const response = await fetch('/api/admin/stats');
+    return response.ok ? ((await response.json()) as AdminStats) : null;
+  } catch {
+    return null;
+  }
+}
 
-export const videoUrl = (videoId: string): string =>
-  `/api/wrap/video?v=${encodeURIComponent(videoId)}`;
+/** `use=download` is how a save is told from a look. The Worker counts it. */
+const saving = (use: 'download' | undefined): string => (use ? `&use=${use}` : '');
+
+export const cardUrl = (wrapId: string, number: number, use?: 'download'): string =>
+  `/api/wrap/cards/${number}?wrap=${encodeURIComponent(wrapId)}${saving(use)}`;
+
+export const videoUrl = (videoId: string, use?: 'download'): string =>
+  `/api/wrap/video?v=${encodeURIComponent(videoId)}${saving(use)}`;
