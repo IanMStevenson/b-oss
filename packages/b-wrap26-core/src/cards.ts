@@ -22,7 +22,8 @@ export type Card =
   | { kind: 'words' }
   | { kind: 'teaser'; entryId: string }
   | { kind: 'blip-of-the-year'; entryId: string; alsoWon: Metric[] }
-  | { kind: 'top-blips'; blips: { entryId: string; won: Metric[] }[] };
+  | { kind: 'top-blips'; blips: { entryId: string; won: Metric[] }[] }
+  | { kind: 'blipfoto' };
 
 export type CardKind = Card['kind'];
 
@@ -103,6 +104,7 @@ export function buildCards(stats: WrapStats): Card[] {
     { kind: 'teaser', entryId: topId },
     { kind: 'blip-of-the-year', entryId: topId, alsoWon },
     { kind: 'top-blips', blips: topBlips },
+    { kind: 'blipfoto' },
   ];
   return cards.filter((c): c is Card => Boolean(c));
 }

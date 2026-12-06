@@ -153,6 +153,7 @@ describe('buildCards', () => {
       'teaser',
       'blip-of-the-year',
       'top-blips',
+      'blipfoto',
     ]);
   });
 

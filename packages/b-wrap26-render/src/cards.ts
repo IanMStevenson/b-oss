@@ -9,6 +9,7 @@ import { entryUrl, profileUrl } from '@b-oss/b-api-web';
 import type { Card, Metric, NameCount, ScoredEntry, WrapStats } from '@b-oss/b-wrap26-core';
 
 import { count, esc, fit, list, longDay, monthName, num } from './format.js';
+import { BLIPFOTO_LOGO } from './logo.js';
 
 export interface DrawnCard {
   /** A single <section>. */
@@ -32,6 +33,9 @@ const AWARDS: Record<Metric, { colour: string; title: string; won: string }> = {
 };
 
 const titleOf = (entry: ScoredEntry): string => entry.title || 'Untitled';
+
+/** Where the last card points. Drawn as text; the web version makes it a link. */
+const BLIPFOTO_URL = 'https://blipfoto.com';
 
 const linkTo = (href: string, label: string): string =>
   `data-href="${esc(href)}" data-label="${esc(label)}"`;
@@ -387,5 +391,15 @@ export function drawCard(card: Card, stats: WrapStats): DrawnCard {
         ),
       };
     }
+    case 'blipfoto':
+      return {
+        title: 'Blipfoto',
+        alt: `Save your life. Blipfoto, the daily photo journal. ${BLIPFOTO_URL}`,
+        html: section(
+          'blipfoto',
+          `<div class="pad centred"><h2>Save your life</h2>${BLIPFOTO_LOGO}<p class="lead">The daily photo journal</p></div><p class="url" ${linkTo(BLIPFOTO_URL, 'Blipfoto')}>${BLIPFOTO_URL}</p>`,
+          'dark ad',
+        ),
+      };
   }
 }

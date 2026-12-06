@@ -166,6 +166,7 @@ Cards carry the wrapped journal's name (for example "{username}'s 2026, wrapped"
 | Blip of the year: teaser                    | always                                                | no                  |                     |
 | Blip of the year                            | always                                                | no                  | the blip            |
 | Top blips                                   | always                                                | no                  | the blips           |
+| Blipfoto (last)                             | always                                                | no                  | blipfoto.com        |
 
 ## Choosing cards (used by 9, 10 and 11)
 
