@@ -81,6 +81,20 @@ describe('buildStats', () => {
     expect(s.circle?.unfollowed).toEqual([['Bob', 5, expect.any(Number)]]);
   });
 
+  it('suggests two to follow when all eight top fans are followed, otherwise three', () => {
+    // f1 has the most comments, f12 the fewest (but still enough to be suggested).
+    const names = Array.from({ length: 12 }, (_, i) => `f${i + 1}`);
+    const commenters = names.flatMap((name, i) => Array<string>(20 - i).fill(name));
+    const circle = (following: string[]) =>
+      stats([entry('2026-01-01', { commenters })], { ...nobody, following }).circle;
+    const places = (following: string[]) => circle(following)?.unfollowed.map(([, , p]) => p);
+
+    expect(places(names.slice(0, 8))).toEqual([9, 10]);
+    const seven = names.slice(0, 8).filter((name) => name !== 'f2');
+    expect(circle(seven)?.followed.map(([, , p]) => p)).toEqual([1, 3, 4, 5, 6, 7, 8]);
+    expect(places(seven)).toEqual([2, 9, 10]);
+  });
+
   it('finds the milestone blip passed this year', () => {
     const s = stats(run('2026-01-01', 20), { ...nobody, lifetime: 1005 });
     expect(s.milestone).toEqual({
