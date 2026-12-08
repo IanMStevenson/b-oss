@@ -29,16 +29,13 @@ export function viewer(
 ): string {
   const card = cards[at];
   if (!card) return '';
-  // The tap zones repeat the arrows, so only the arrows are offered to keyboards and readers.
-  const tap = (side: string, by: number): string =>
-    `<button class="tap tap-${side}" data-act="step" data-arg="${by}" tabindex="-1" aria-hidden="true"></button>`;
   const stage = `${bars(cards.length, at)}<img src="${esc(src(at + 1))}" alt="${esc(card.alt)}">
-${tap('back', -1)}${tap('forward', 1)}${linkAreas(card)}`;
+${linkAreas(card)}`;
   const can = { previous: at > 0, next: at < cards.length - 1 };
   return deck(stage, can, under);
 }
 
-/** Moves through the cards with taps (data-act="step"), arrow keys and swipes. */
+/** Moves through the cards with the arrow buttons (data-act="step"), arrow keys and swipes. */
 export function onSteps(active: () => boolean, step: (by: number) => void): void {
   // Keys and swipes on a video are its own.
   const onVideo = (target: EventTarget | null): boolean =>

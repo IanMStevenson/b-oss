@@ -41,6 +41,9 @@ export type ScoredEntry = EntryFacts & { score: number };
 
 export type NameCount = [username: string, comments: number];
 
+/** With its place among all commenters, most comments first (from 1). */
+export type PlacedName = [username: string, comments: number, place: number];
+
 export type Milestone =
   | { kind: 'passed'; number: number; entryId: string; lifetime: number }
   | { kind: 'next'; number: number; gap: number; date: string; lifetime: number };
@@ -80,7 +83,8 @@ export interface WrapStats {
   fans: NameCount[];
   fanCount: number;
   followers: number;
-  circle: { top: number; mutual: number; following: number; unfollowed: NameCount[] } | null;
+  /** `followed`: those of `fans` the owner follows. `unfollowed`: suggestions, from all commenters. */
+  circle: { followed: PlacedName[]; unfollowed: PlacedName[] } | null;
   milestone: Milestone | null;
   /** 0 = Monday. Null when too few blips to compare. */
   weekdays: { day: number; blips: number; averageViews: number }[] | null;

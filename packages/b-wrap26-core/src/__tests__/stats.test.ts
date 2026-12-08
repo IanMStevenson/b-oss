@@ -77,7 +77,8 @@ describe('buildStats', () => {
       ['Bob', 5],
       ['Cat', 1],
     ]);
-    expect(s.circle).toEqual({ top: 3, mutual: 1, following: 1, unfollowed: [['Bob', 5]] });
+    expect(s.circle?.followed.length).toBe(1);
+    expect(s.circle?.unfollowed).toEqual([['Bob', 5, expect.any(Number)]]);
   });
 
   it('finds the milestone blip passed this year', () => {

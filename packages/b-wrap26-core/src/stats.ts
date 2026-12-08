@@ -4,7 +4,15 @@
 import { mostCommon, sum } from './count.js';
 import { addDays, daysBetween, daysInMonth, pad, weekday } from './dates.js';
 import { kitStats } from './kit.js';
-import type { EntryFacts, Metric, Milestone, People, ScoredEntry, WrapStats } from './types.js';
+import type {
+  EntryFacts,
+  Metric,
+  Milestone,
+  People,
+  PlacedName,
+  ScoredEntry,
+  WrapStats,
+} from './types.js';
 import { wordStats } from './words.js';
 
 export const METRICS: readonly Metric[] = ['views', 'stars', 'hearts', 'comments'];
@@ -124,8 +132,10 @@ export function buildStats(input: {
   };
   const fans = mostCommon(entries.flatMap((e) => e.commenters));
   const followed = new Set(people.following.map((u) => u.toLowerCase()));
-  const follows = ([name]: [string, number]): boolean => followed.has(name.toLowerCase());
+  const follows = ([name]: [string, ...number[]]): boolean => followed.has(name.toLowerCase());
   const topFans = fans.slice(0, 8);
+  const placed = fans.map(([name, n], i): PlacedName => [name, n, i + 1]);
+  const followedFans = placed.slice(0, topFans.length).filter(follows);
   return {
     username,
     year,
@@ -139,10 +149,11 @@ export function buildStats(input: {
     followers: people.followers,
     circle: fans.length
       ? {
-          top: topFans.length,
-          mutual: topFans.filter(follows).length,
-          following: people.following.length,
-          unfollowed: fans.filter((f) => !follows(f) && f[1] >= 5).slice(0, 3),
+          followed: followedFans,
+          // One fewer suggestion when the list above is full, so that the card holds them all.
+          unfollowed: placed
+            .filter((f) => !follows(f) && f[1] >= 5)
+            .slice(0, followedFans.length === 8 ? 2 : 3),
         }
       : null,
     milestone:

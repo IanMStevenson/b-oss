@@ -6,7 +6,14 @@
 // may only make sense when it can be clicked, because the same picture is downloaded and filmed.
 
 import { entryUrl, profileUrl } from '@b-oss/b-api-web';
-import type { Card, Metric, NameCount, ScoredEntry, WrapStats } from '@b-oss/b-wrap26-core';
+import type {
+  Card,
+  Metric,
+  NameCount,
+  PlacedName,
+  ScoredEntry,
+  WrapStats,
+} from '@b-oss/b-wrap26-core';
 
 import { count, esc, fit, list, longDay, monthName, num } from './format.js';
 import { BLIPFOTO_LOGO } from './logo.js';
@@ -51,10 +58,11 @@ const monthLetters = `<div class="ml">${MONTH_LETTERS.map((m) => `<span>${m}</sp
 const figure = (value: string, label: string): string =>
   `<div><b>${esc(value)}</b><span>${esc(label)}</span></div>`;
 
-function nameList(names: NameCount[]): string {
+/** Numbered by each name's own place when it carries one, otherwise in order. */
+function nameList(names: (NameCount | PlacedName)[]): string {
   const rows = names.map(
-    ([name, n], i) =>
-      `<li ${linkTo(profileUrl(name), name)}><em>${i + 1}</em><span>${esc(name)}</span><span class="n">${num(n)}</span></li>`,
+    ([name, n, place], i) =>
+      `<li ${linkTo(profileUrl(name), name)}><em>${place ?? i + 1}</em><span>${esc(name)}</span><span class="n">${num(n)}</span></li>`,
   );
   return `<ol class="fans">${rows.join('')}</ol>`;
 }
@@ -273,17 +281,18 @@ export function drawCard(card: Card, stats: WrapStats): DrawnCard {
       const circle = stats.circle;
       if (!circle) throw new Error('Circle card without a circle');
       const lead = 'of your biggest fans are people you follow back.';
-      const rest = circle.unfollowed.length
-        ? `<p class="kick foot">Big fans you don't follow yet</p>${nameList(circle.unfollowed)}`
-        : circle.mutual === circle.top
-          ? '<h2 class="foot">You follow every one of your top fans. Nice.</h2>'
-          : '';
+      const of = `${circle.followed.length} of ${stats.fans.length}`;
+      const group = (label: string, names: PlacedName[]): string =>
+        names.length ? `<p class="kick">${label}</p>${nameList(names)}` : '';
+      const named = (label: string, names: PlacedName[]): string =>
+        names.length ? ` ${label}: ${list(names.map(([n]) => n))}.` : '';
       return {
         title: 'Your circle',
-        alt: `Your circle: ${circle.mutual} of ${circle.top} ${lead}${circle.unfollowed.length ? ` Not yet followed: ${list(circle.unfollowed.map(([n]) => n))}.` : ''}`,
+        alt: `Your circle: ${of} ${lead}${named('Followed', circle.followed)}${named('Not yet followed', circle.unfollowed)}`,
         html: pad(
           'hearts',
-          `<p class="kick">Your circle</p><div class="big">${circle.mutual} of ${circle.top}</div><p class="lead">${lead}</p>${rest}`,
+          `<p class="kick">Your circle</p><div class="big">${of}</div><p class="lead">${lead}</p>${group('You follow', circle.followed)}${group("You don't follow yet", circle.unfollowed)}`,
+          'circle',
         ),
       };
     }
@@ -397,7 +406,7 @@ export function drawCard(card: Card, stats: WrapStats): DrawnCard {
         alt: `Save your life. Blipfoto, the daily photo journal. ${BLIPFOTO_URL}`,
         html: section(
           'blipfoto',
-          `<div class="pad centred"><h2>Save your life</h2>${BLIPFOTO_LOGO}<p class="lead">The daily photo journal</p></div><p class="url" ${linkTo(BLIPFOTO_URL, 'Blipfoto')}>${BLIPFOTO_URL}</p>`,
+          `<div class="pad centred"><h2>Save your life</h2>${BLIPFOTO_LOGO.replace('<svg ', `<svg ${linkTo(BLIPFOTO_URL, 'Blipfoto')} `)}<p class="lead">The daily photo journal</p></div><p class="url" ${linkTo(BLIPFOTO_URL, 'Blipfoto')}>${BLIPFOTO_URL}</p>`,
           'dark ad',
         ),
       };

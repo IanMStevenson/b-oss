@@ -20,7 +20,7 @@ import { CARD_HEIGHT, CARD_WIDTH, SCALE, cardDocument } from './page.js';
 import { photoStore, type Photo } from './photos.js';
 
 /** Changes whenever the same figures would draw differently. */
-export const TEMPLATE_VERSION = 1;
+export const TEMPLATE_VERSION = 2;
 
 /** An address that resolves nowhere: every request the page makes is answered here or refused. */
 const ORIGIN = 'http://cards.invalid';
