@@ -27,7 +27,7 @@ export interface Env {
   BLIPFOTO_API_URL?: string;
   MAX_RENDERS: string;
   MONTHLY_CAP: string;
-  /** Usernames, comma-separated, who may see the admin screen. */
+  /** Usernames, comma-separated, who may see the admin screen and have no daily limits. */
   ADMINS?: string;
 }
 

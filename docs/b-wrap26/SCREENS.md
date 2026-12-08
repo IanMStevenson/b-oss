@@ -236,7 +236,7 @@ After the end date, every address shows: "b-wrap26 has closed. Stored wraps have
 
 ## 18. Admin (not linked)
 
-Opened only by its address, `/#admin`, after signing in as one of the names in `ADMINS`. Anyone else sees "There is nothing here." It needs no wrap.
+Opened only by its address, `/#admin`, after signing in as one of the names in `ADMINS`. Anyone else sees "There is nothing here." It needs no wrap. The same names have no once-a-day limit on wraps or videos.
 
 A graph for each of eight counts, from new users to link views: the all-time total large at the top right, columns by day below it, each graph on its own scale with the top value at the left, the first day at the foot and today's count on the right. Touching or hovering a column gives its day (or week) and count. Today's column is a different shade. Above them a switch: 14 days (the default), 30 days, All; All draws a column for each week once there are more than 45 days. What each count means is in a note under the graphs ([daily counts](ARCHITECTURE.md#daily-counts)).
 
