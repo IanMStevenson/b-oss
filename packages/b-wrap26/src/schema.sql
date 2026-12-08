@@ -88,6 +88,9 @@ CREATE TABLE IF NOT EXISTS video_jobs (
   updated_at INTEGER NOT NULL
 );
 
+-- Links no longer include a video (b-oss#1140).
+DROP TABLE IF EXISTS share_videos;
+
 -- As `usage`, for videos.
 CREATE TABLE IF NOT EXISTS video_usage (
   member_hash TEXT PRIMARY KEY,
