@@ -8,20 +8,16 @@ import type { Manifest, RenderedCard } from '@b-oss/b-wrap26-core';
 import type { Context } from './context.js';
 import { randomId } from './crypto.js';
 import {
-  deleteShareVideo,
   getShare,
   getShareById,
-  getShareVideo,
   getVideo,
   getWrap,
   putShare,
-  putShareVideo,
   type ShareRow,
   type VideoRow,
   type WrapRow,
 } from './db.js';
-import { getJson, videoKey, wrapPrefix } from './files.js';
-import { serveVideo } from './range.js';
+import { getJson, wrapPrefix } from './files.js';
 import { count } from './stats.js';
 import { closedPage, sharedPage, unavailablePage } from './share-page.js';
 
@@ -43,24 +39,17 @@ export async function videoOf(ctx: Context, wrap: WrapRow): Promise<VideoRow | n
   return video?.wrap_id === wrap.id ? video : null;
 }
 
-/** The video the member's link includes: only ever the one they said it could. */
-async function sharedVideo(ctx: Context, wrap: WrapRow): Promise<VideoRow | null> {
-  const video = await videoOf(ctx, wrap);
-  return video && (await getShareVideo(ctx.db, wrap.member)) === video.id ? video : null;
-}
-
 /** The member's link as their pages see it: the chosen cards by their numbers in the wrap. */
 export async function shareStatus(
   ctx: Context,
   wrap: WrapRow,
   cards: RenderedCard[],
-): Promise<{ id: string; cards: number[]; video: boolean } | null> {
+): Promise<{ id: string; cards: number[] } | null> {
   const share = await getShare(ctx.db, wrap.member);
   if (!share) return null;
   return {
     id: share.id,
     cards: chosen(share, cards).map((card) => cards.indexOf(card) + 1),
-    video: (await sharedVideo(ctx, wrap)) !== null,
   };
 }
 
@@ -68,8 +57,6 @@ interface Choice {
   /** The wrap the numbers refer to. */
   wrap: string;
   cards: number[];
-  /** The video to include, by its id; none when left out. */
-  video?: string;
   understood: true;
 }
 
@@ -78,7 +65,6 @@ function isChoice(value: unknown): value is Choice {
   return (
     typeof v?.wrap === 'string' &&
     v.understood === true &&
-    (v.video === undefined || typeof v.video === 'string') &&
     Array.isArray(v.cards) &&
     v.cards.length > 0 &&
     v.cards.every((n) => Number.isInteger(n))
@@ -97,10 +83,6 @@ export async function choose(
   const cards = (await manifestOf(ctx, wrap))?.cards ?? [];
   const picked = body.cards.map((n) => cards[n - 1]);
   if (picked.some((card) => !card)) return 'bad-request';
-  // Agreeing to share one video is not agreeing to share whatever has since replaced it.
-  if (body.video !== undefined && (await videoOf(ctx, wrap))?.id !== body.video) {
-    return 'wrap-changed';
-  }
   const keys = picked.flatMap((card) => (card ? [cardKey(card)] : []));
   const existing = await getShare(ctx.db, member);
   const row = {
@@ -110,8 +92,6 @@ export async function choose(
     consented_at: ctx.now(),
   };
   await putShare(ctx.db, row, wrap.id);
-  if (body.video === undefined) await deleteShareVideo(ctx.db, member);
-  else await putShareVideo(ctx.db, member, body.video);
   // Nothing is written if the wrap was replaced or deleted while this ran.
   if ((await getWrap(ctx.db, member))?.id !== wrap.id) return 'wrap-changed';
   if (!existing) await count(ctx, 'links');
@@ -125,7 +105,7 @@ async function shown(ctx: Context, id: string) {
   const manifest = wrap ? await manifestOf(ctx, wrap) : null;
   if (!share || !wrap || !manifest) return null;
   const cards = chosen(share, manifest.cards);
-  return cards.length ? { wrap, cards, video: await sharedVideo(ctx, wrap) } : null;
+  return cards.length ? { wrap, cards } : null;
 }
 
 // Nothing is cached: a link that has been turned off stops at once.
@@ -152,31 +132,25 @@ const html = (body: string, status = 200): Response =>
 
 export const closedShare = (): Response => html(closedPage(), 410);
 
-/** Everything under /s/: the page, its list of cards, the card images and the video. No sign-in. */
+/** Everything under /s/: the page, its list of cards, and the card images. No sign-in. */
 export async function serveShare(ctx: Context, request: Request): Promise<Response> {
   const url = new URL(request.url);
   const unavailable = (): Response => html(unavailablePage(), 404);
-  const route = /^\/s\/([\w-]{1,64})(?:\/(wrap\.json|video|cards\/(\d{1,2})))?$/.exec(url.pathname);
+  const route = /^\/s\/([\w-]{1,64})(?:\/(wrap\.json|cards\/(\d{1,2})))?$/.exec(url.pathname);
   const found = route?.[1] ? await shown(ctx, route[1]) : null;
   if (!route || !found) return unavailable();
   const [, id = '', part, number] = route;
-  const { wrap, cards, video } = found;
+  const { wrap, cards } = found;
   if (!part) {
     // Previews from messaging apps are counted too; they ask with HEAD, which is not.
     if (request.method === 'GET') await count(ctx, 'link-views');
-    return html(sharedPage(url.origin, id, wrap.username, cards, video !== null));
+    return html(sharedPage(url.origin, id, wrap.username, cards));
   }
   if (part === 'wrap.json') {
     return Response.json(
       { cards: cards.map(({ title, alt, links }) => ({ title, alt, links })) },
       { headers: HEADERS },
     );
-  }
-  if (part === 'video') {
-    const served = video
-      ? await serveVideo(ctx.files, videoKey(wrap.id, video.id), request, HEADERS)
-      : null;
-    return served ?? unavailable();
   }
   const card = cards[Number(number) - 1];
   const image = card ? await ctx.files.get(`${wrapPrefix(wrap.id)}${card.file}`) : null;

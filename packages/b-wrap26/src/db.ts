@@ -299,34 +299,10 @@ export const unfinishedVideosSince = (db: DbLike, before: number) =>
 
 /** Forgets the member's videos made from any wrap but `keep`; every one when it is left out. */
 export async function deleteOtherVideos(db: DbLike, member: string, keep = ''): Promise<void> {
-  await run(
-    db,
-    `DELETE FROM share_videos WHERE member = ?1
-     AND video_id NOT IN (SELECT id FROM videos WHERE member = ?1 AND wrap_id = ?2)`,
-    member,
-    keep,
-  );
   for (const table of ['videos', 'video_jobs']) {
     await run(db, `DELETE FROM ${table} WHERE member = ? AND wrap_id != ?`, member, keep);
   }
 }
-
-/** The video a member's link includes. It names one video, so a new one is not shared until the
- * owner says so. */
-export const getShareVideo = async (db: DbLike, member: string): Promise<string | null> =>
-  (
-    await first<{ video_id: string }>(
-      db,
-      'SELECT video_id FROM share_videos WHERE member = ?',
-      member,
-    )
-  )?.video_id ?? null;
-
-export const putShareVideo = (db: DbLike, member: string, videoId: string) =>
-  run(db, 'INSERT OR REPLACE INTO share_videos (member, video_id) VALUES (?, ?)', member, videoId);
-
-export const deleteShareVideo = (db: DbLike, member: string) =>
-  run(db, 'DELETE FROM share_videos WHERE member = ?', member);
 
 export async function queuedAhead(db: DbLike, job: JobRow): Promise<number> {
   const found = await first<{ n: number }>(
@@ -457,7 +433,6 @@ export async function wipe(db: DbLike): Promise<void> {
     'months',
     'videos',
     'video_jobs',
-    'share_videos',
     'video_usage',
   ];
   for (const table of tables) {

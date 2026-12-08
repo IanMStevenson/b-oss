@@ -78,7 +78,7 @@ describe('a shared link', () => {
     expect(html).toContain('<h1 class="unseen">');
     expect(html).not.toContain('Card 1 of');
     expect(html.match(/class="arrow (previous|next)"[^>]* disabled/g)).toHaveLength(2);
-    expect(html).toContain('class="button outline" href="/">Make your own');
+    expect(html).toContain('class="own" href="/">Make your own');
     expect(html).toContain('https://b-oss.dev/b-api');
     expect(html).not.toContain('github.com');
   });
@@ -108,7 +108,7 @@ describe('a shared link', () => {
     await put([1]);
     const first = (await link())?.id ?? '';
     await put([2]);
-    expect(await link()).toEqual({ id: first, cards: [2], video: false });
+    expect(await link()).toEqual({ id: first, cards: [2] });
     await b.send('DELETE', '/api/wrap/share');
     expect(await link()).toBeNull();
     const gone = await visit(w, `/s/${first}`);

@@ -18,7 +18,7 @@ export interface WrapStatus {
     | null;
   wrap: { id: string; madeAt: number; cards: RenderedCard[] } | null;
   /** The member's shared link, with the numbers of the cards it shows. */
-  share: { id: string; cards: number[]; video: boolean } | null;
+  share: { id: string; cards: number[] } | null;
   /** The wrap's video, with the numbers of the cards in it. */
   video: { id: string; cards: number[]; madeAt: number } | null;
   /** A video being made, or one that failed. */

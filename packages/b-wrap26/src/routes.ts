@@ -9,7 +9,6 @@ import { randomId } from './crypto.js';
 import {
   createJob,
   deleteShare,
-  deleteShareVideo,
   getJob,
   getToken,
   getUsage,
@@ -269,7 +268,6 @@ export async function handle(ctx: Context, request: Request): Promise<Response> 
       return share(ctx, session, request);
     case 'DELETE /api/wrap/share':
       await deleteShare(ctx.db, member);
-      await deleteShareVideo(ctx.db, member);
       return json({ off: true });
     case 'DELETE /api/wrap':
       await forgetMember(ctx, member);

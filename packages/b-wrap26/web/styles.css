@@ -601,6 +601,51 @@ button.check {
   }
 }
 
+/* A shared page opens on the card alone: it fills the screen but for a tenth above and below (more
+   where the screen is narrow), with the header just off the top and the footer off the bottom. */
+.shared header {
+  position: static;
+}
+.shared main {
+  max-width: none;
+  padding: 0 8px;
+}
+.shared .deck {
+  height: 100vh;
+  height: 100svh;
+  margin: 0;
+  grid-template-columns: 44px minmax(0, calc(80vh * 9 / 16)) 44px;
+  grid-template-columns: 44px minmax(0, calc(80svh * 9 / 16)) 44px;
+  grid-template-rows: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-areas: '. . .' 'previous stage next' '. under .';
+}
+.shared .under {
+  margin: 0;
+}
+.own {
+  display: inline-block;
+  padding: 8px 12px;
+  color: #777;
+  font-size: var(--text-sm);
+}
+@media (max-width: 559px) {
+  .shared .deck {
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    grid-template-areas: '. . .' 'stage stage stage' 'previous under next';
+  }
+  .shared .deck .stage {
+    width: min(100%, calc(80vh * 9 / 16));
+    width: min(100%, calc(80svh * 9 / 16));
+  }
+  .shared .deck .arrow {
+    margin: 0;
+    opacity: 0.5;
+  }
+  .shared .deck .arrow:disabled {
+    opacity: 0.2;
+  }
+}
+
 /* Where a shared page, which has no menu, keeps the family links on a narrow screen. */
 .more {
   display: flex;
