@@ -27,7 +27,7 @@
     "@capacitor/app": "^8.1.2",
     "@capacitor/browser": "^8.0.5",
     "@capacitor/camera": "^8.2.7",
-    "@capacitor/core": "8.6.3",
+    "@capacitor/core": "9.1.0",
     "@capacitor/file-transfer": "^2.0.7",
     "@capacitor/filesystem": "^8.1.6",
     "@capacitor/geolocation": "^8.2.6",
