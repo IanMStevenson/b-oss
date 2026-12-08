@@ -59,7 +59,7 @@ Needed once:
 - A GitHub Environment `b-wrap26`, limited to the tag pattern and requiring approval, holding the
   values listed in [CI-SECRETS.md](../../docs/CI-SECRETS.md).
 
-A new column in an existing table needs applying by hand: the schema load does not alter existing tables.
+A new column in an existing table needs applying by hand: the schema load only adds missing tables.
 
 ## Still to settle
 

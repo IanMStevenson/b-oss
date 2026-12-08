@@ -49,7 +49,7 @@ writeFileSync(config, deployConfig(readFileSync(join(pkg, 'wrangler.toml'), 'utf
 
 const scratch = mkdtempSync(join(tmpdir(), 'wrap26-'));
 try {
-  // The schema leaves an existing table alone, apart from dropping any no longer used.
+  // Every statement in the schema leaves an existing table alone.
   wrangler(['d1', 'execute', NAME, '--remote', '--yes', '--file', 'src/schema.sql', '-c', config]);
   if (wrangler(['r2', 'bucket', 'info', NAME], { capture: true, mayFail: true }).status !== 0) {
     wrangler(['r2', 'bucket', 'create', NAME]);
