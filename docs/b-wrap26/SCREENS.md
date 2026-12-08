@@ -191,17 +191,16 @@ A grid of small cards with ticks. **Select all** / **Clear**. Cards that name ot
 
 ## 11. Create link
 
-- Card chooser, plus "Include my video" (unticked to begin with) when there is one, with a note if its cards include any that are unticked here.
-- The agreement is to share that video. One made later is not on the link until it is included through **Change**.
+- Card chooser. A link shows cards only; a video is for downloading and posting elsewhere.
 - Privacy warning, always: "Anyone with this link can see the cards you've chosen, including your photos, blip titles and figures, without signing in. They can pass the link on. You can turn it off at any time, but copies people have saved stay with them."
-- Added when a card naming other members is ticked, or is in an included video: "These cards show other members' names."
+- Added when a card naming other members is ticked: "These cards show other members' names."
 - Added for protected journals: "Your journal is protected. Anyone with this link will see these cards and photos without being your follower."
 - Tick box: "I understand who can see this." **Create link** stays disabled until ticked.
 
 ## 12. Manage link
 
 - The link, **Copy**, **Share** (where supported), **Open**.
-- Which cards it shows and whether it includes the video, and **Change** (same address; the warning and tick box appear again).
+- How many cards it shows, and **Change** (same address; the warning and tick box appear again).
 - **Turn off link** (confirm). It stops working at once. A link created later has a new address.
 - "This link stops working on 31 March 2027."
 - Reached only after Blipfoto sign-in, so only the journal's owner can change or revoke a link.
@@ -214,8 +213,10 @@ Confirmation: "This deletes your cards, video and link. It can't be undone. We k
 
 **Who:** anyone with the link. No sign-in.
 
-- The card viewer with the same linked areas, and the video if included. Just the card: no caption and no visible title ("{username}'s 2026 on Blipfoto" is the page's title and in link previews).
-- **Make your own** below the card, outlined; between the arrows on narrow screens.
+- The card viewer with the same linked areas. Just the card: no caption and no visible title ("{username}'s 2026 on Blipfoto" is the page's title and in link previews).
+- The card fills the screen but for a tenth above and below (more on a narrow screen). The page opens scrolled to it: the header is just above the screen and the footer below.
+- **Make your own**, as small grey text below the card, on the first and last cards only.
+- On narrow screens the arrows are dimmed, below the card.
 - No download, share-management or other owner controls.
 - Footer: unofficial notice, About and privacy, **Make your own**.
 - Link previews show the title and the cover card (or the first chosen card).

@@ -18,7 +18,7 @@ const ESCAPES: Record<string, string> = {
 
 const esc = (text: string): string => text.replace(/[&<>"']/g, (c) => ESCAPES[c] ?? c);
 
-function page(title: string, main: string, extra = ''): string {
+function page(title: string, main: string, extra = '', body = 'viewing'): string {
   return `<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
@@ -30,7 +30,7 @@ function page(title: string, main: string, extra = ''): string {
 <link rel="icon" href="/icon.png">
 <link rel="stylesheet" href="/app.css">
 ${extra}</head>
-<body class="viewing">
+<body class="${body}">
 <header><div id="bar"><a class="brand" href="/">b-wrap26</a><nav class="family">${familyLinks}</nav></div></header>
 <main>${main}</main>
 <footer>
@@ -47,7 +47,6 @@ export function sharedPage(
   id: string,
   username: string,
   cards: RenderedCard[],
-  video = false,
 ): string {
   const title = `${username}'s 2026 on Blipfoto`;
   const first = `/s/${id}/cards/1`;
@@ -65,14 +64,11 @@ export function sharedPage(
   return page(
     title,
     `<h1 class="unseen">${esc(title)}</h1>
-<div id="viewer" data-id="${esc(id)}">${deck(stage, { previous: false, next: false }, makeYourOwn)}</div>${
-      video
-        ? `\n<h2 class="centred">The video</h2>\n<video class="player" controls playsinline preload="metadata" poster="${first}" src="/s/${esc(id)}/video"></video>`
-        : ''
-    }`,
+<div id="viewer" data-id="${esc(id)}">${deck(stage, { previous: false, next: false }, makeYourOwn)}</div>`,
     `${preview}<meta name="twitter:card" content="summary_large_image">
 <script type="module" src="/share.js"></script>
 `,
+    'viewing shared',
   );
 }
 

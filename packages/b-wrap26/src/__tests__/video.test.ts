@@ -29,7 +29,7 @@ const cards = [card('cover', 'Cover'), card('fans', 'Fans'), card('award', 'Top'
 
 interface Seen {
   wrap: { id: string } | null;
-  share: { id: string; cards: number[]; video: boolean } | null;
+  share: { id: string; cards: number[] } | null;
   video: { id: string; cards: number[] } | null;
   videoJob: { state: string; cards: number[] } | null;
   videoRefusal: { refused: string } | null;
@@ -59,12 +59,12 @@ async function owner(w: World) {
     expect((await ask(chosen)).status).toBe(202);
     await makeWrapVideo(w.ctx, steps(w), run());
   };
-  const share = async (video?: string) =>
+  const share = async () =>
     b.send(
       'PUT',
       '/api/wrap/share',
       {},
-      { wrap: (await see()).wrap?.id, cards: [1], video, understood: true },
+      { wrap: (await see()).wrap?.id, cards: [1], understood: true },
     );
   return { b, see, ask, run, make, share, wrapAgain };
 }
@@ -203,47 +203,15 @@ describe('a video', () => {
   });
 });
 
-describe('a video on a shared link', () => {
-  it('is served only while the link includes it', async () => {
+describe('a shared link', () => {
+  it('never shows the video', async () => {
     const w = world();
-    const { b, see, make, share } = await owner(w);
+    const { see, make, share } = await owner(w);
     await make([1, 2]);
     await share();
     const id = (await see()).share?.id ?? '';
-    expect((await see()).share?.video).toBe(false);
-    expect((await visit(w, `/s/${id}/video`)).status).toBe(404);
     expect(await (await visit(w, `/s/${id}`)).text()).not.toContain('<video');
-
-    expect((await share((await see()).video?.id)).status).toBe(200);
-    expect((await see()).share?.video).toBe(true);
-    expect(await (await visit(w, `/s/${id}`)).text()).toContain(`src="/s/${id}/video"`);
-    const part = await visit(w, `/s/${id}/video`, { Range: 'bytes=0-2' });
-    expect(part.status).toBe(206);
-    expect(part.headers.get('Cache-Control')).toBe('no-store');
-    expect(await part.text()).toBe('mp4');
-
-    await b.send('DELETE', '/api/wrap/share');
     expect((await visit(w, `/s/${id}/video`)).status).toBe(404);
-    await share();
-    expect((await see()).share?.video).toBe(false);
-  });
-
-  it('is not replaced by a new one without the owner saying so', async () => {
-    const w = world();
-    const { b, see, make, share, wrapAgain } = await owner(w);
-    await make([1]);
-    const first = (await see()).video?.id;
-    await share(first);
-    const id = (await see()).share?.id ?? '';
-    w.clock.now += DAY + 1;
-    await b.signIn('Owner');
-    await make([2]);
-    expect((await see()).share?.video).toBe(false);
-    expect((await visit(w, `/s/${id}/video`)).status).toBe(404);
-    expect((await share(first)).status).toBe(409);
-    await share((await see()).video?.id);
-    await wrapAgain();
-    expect((await see()).share?.video).toBe(false);
   });
 });
 

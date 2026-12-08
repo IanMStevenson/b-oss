@@ -38,7 +38,6 @@ const local: Local = {
   unlocked: testers.unlocked(),
   chosen: new Set(),
   understood: false,
-  withVideo: false,
   canShareVideo: canShareVideos(),
   videoFile: null,
   cardFiles: new Set(),
@@ -155,7 +154,6 @@ function arrive(): void {
       share?.cards ?? wrap?.cards.flatMap((card, i) => (card.namesOthers ? [] : [i + 1])),
     );
     local.understood = false;
-    local.withVideo = share?.video ?? false;
   }
   if (screen.name === 'video' || screen.name === 'video-cards') {
     const { wrap, video, videoJob } = screen.status;
@@ -242,8 +240,7 @@ const chosen = (): number[] => [...local.chosen].sort((a, b) => a - b);
 
 const saveLink = (wrap: string): Promise<void> =>
   working('Saving…', async () => {
-    const video = local.withVideo ? status()?.video?.id : undefined;
-    const body = { wrap, cards: chosen(), video, understood: local.understood };
+    const body = { wrap, cards: chosen(), understood: local.understood };
     if (!(await send('PUT', '/api/wrap/share', body))) {
       // The wrap may have been made again meanwhile: show what there is now.
       await refresh();
@@ -336,12 +333,6 @@ function act(name: string, arg: string): void {
       break;
     case 'understood':
       local.understood = !local.understood;
-      draw();
-      break;
-    case 'with-video':
-      local.withVideo = !local.withVideo;
-      // What is agreed to has changed.
-      local.understood = false;
       draw();
       break;
     case 'make-video':

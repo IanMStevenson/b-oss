@@ -88,11 +88,8 @@ CREATE TABLE IF NOT EXISTS video_jobs (
   updated_at INTEGER NOT NULL
 );
 
--- Present when the member's link includes a video, and names which.
-CREATE TABLE IF NOT EXISTS share_videos (
-  member TEXT PRIMARY KEY,
-  video_id TEXT NOT NULL
-);
+-- Links no longer include a video (b-oss#1140).
+DROP TABLE IF EXISTS share_videos;
 
 -- As `usage`, for videos.
 CREATE TABLE IF NOT EXISTS video_usage (

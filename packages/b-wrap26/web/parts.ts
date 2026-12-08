@@ -17,7 +17,6 @@ export interface Local {
   /** The tick on "Create link". */
   understood: boolean;
   /** The tick on "Include my video". */
-  withVideo: boolean;
   /** This device can hand a video to other apps. */
   canShareVideo: boolean;
   /** The video is fetched before the tap that shares it: a browser only allows sharing straight

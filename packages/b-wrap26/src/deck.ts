@@ -23,4 +23,4 @@ export function deck(stage: string, can: { previous: boolean; next: boolean }, u
 export const bars = (count: number, at: number): string =>
   `<div class="bars">${Array.from({ length: count }, (_, i) => `<i class="${i <= at ? 'on' : ''}"></i>`).join('')}</div>`;
 
-export const makeYourOwn = '<a class="button outline" href="/">Make your own</a>';
+export const makeYourOwn = '<a class="own" href="/">Make your own</a>';

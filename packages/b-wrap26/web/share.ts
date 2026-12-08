@@ -14,7 +14,12 @@ async function start(root: HTMLElement): Promise<void> {
   const { cards } = (await response.json()) as { cards: ShownCard[] };
   let at = 0;
   const draw = (): void => {
-    root.innerHTML = viewer(cards, at, (n) => `/s/${id}/cards/${n}`, makeYourOwn);
+    root.innerHTML = viewer(
+      cards,
+      at,
+      (n) => `/s/${id}/cards/${n}`,
+      at === 0 || at === cards.length - 1 ? makeYourOwn : '',
+    );
   };
   const step = (by: number): void => {
     at = Math.max(0, Math.min(cards.length - 1, at + by));
@@ -30,4 +35,9 @@ async function start(root: HTMLElement): Promise<void> {
 }
 
 const root = document.getElementById('viewer');
-if (root) void start(root);
+if (root) {
+  // Opens on the card, with the header above the screen.
+  history.scrollRestoration = 'manual';
+  root.scrollIntoView();
+  void start(root);
+}

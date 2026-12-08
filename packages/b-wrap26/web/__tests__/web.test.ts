@@ -54,7 +54,6 @@ const local = (over: Partial<Local> = {}): Local => ({
   canCopy: false,
   origin: 'https://wrap.test',
   understood: false,
-  withVideo: false,
   canShareVideo: false,
   videoFile: null,
   cardFiles: new Set(),
@@ -235,7 +234,7 @@ describe('the bar and footer', () => {
 });
 
 describe('a shared link', () => {
-  const shared = { id: 'abc', cards: [1], video: false };
+  const shared = { id: 'abc', cards: [1] };
 
   it('opens the form until there is a link, and then its management', () => {
     expect(name(signedIn({ wrap }), '#link')).toBe('create-link');
@@ -264,7 +263,6 @@ describe('a shared link', () => {
 });
 
 describe('a video', () => {
-  const two = { ...wrap, cards: [card, { ...card, namesOthers: true }] };
   const video = { id: 'v1', cards: [1, 2], madeAt: 0 };
   const videoJob = { state: 'drawing' as const, cards: [1], resumeAt: null, resumeWhy: null };
 
@@ -301,17 +299,6 @@ describe('a video', () => {
     const html = page(signedIn({ wrap, video, videoRefusal }), '#video');
     expect(html).toContain('once a day');
     expect(html).not.toContain('href="#video-cards"');
-  });
-
-  it('is included in a link only by choice, with what it adds pointed out', () => {
-    const status = signedIn({ wrap: two, video });
-    expect(page(signedIn({ wrap }), '#link')).not.toContain('Include my video');
-    const without = page(status, '#link');
-    expect(without).toContain("1 card you haven't ticked here, including other members");
-    expect(without).not.toContain("These cards show other members' names");
-    expect(page(status, '#link', { withVideo: true })).toContain(
-      "These cards show other members' names",
-    );
   });
 });
 
