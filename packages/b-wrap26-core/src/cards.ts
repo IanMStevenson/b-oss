@@ -98,7 +98,7 @@ export function buildCards(stats: WrapStats): Card[] {
     stats.kit !== null && { kind: 'kit' },
     stats.weekdays !== null && { kind: 'weekday' },
     stats.fans.length > 0 && { kind: 'fans' },
-    stats.circle !== null && stats.circle.top >= 3 && { kind: 'circle' },
+    stats.circle !== null && stats.fans.length >= 3 && { kind: 'circle' },
     stats.months.length > 1 && { kind: 'month', month: busiest.month },
     stats.words !== null && stats.words.top.length >= 5 && { kind: 'words' },
     { kind: 'teaser', entryId: topId },

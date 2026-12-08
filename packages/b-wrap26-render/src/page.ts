@@ -20,19 +20,19 @@ h1,h2,p,ol,ul,figure{margin:0;padding:0}
 .c-blipfoto{background:#212121}
 .c-mint{background:#3ddc97}.c-teal{background:#17c3b2}.c-cream{background:#f4f1ea}
 .slide.dark{color:var(--ink)}
-.brand{position:absolute;top:22px;left:16px;right:16px;z-index:3;font-size:13px;font-weight:600;display:flex;justify-content:space-between;gap:12px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
+.brand{position:absolute;top:22px;left:16px;right:16px;z-index:3;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:12px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 .brand span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .brand span:last-child{flex:none}
 .light .brand{color:#111;text-shadow:none}
 .pad{padding:56px 26px 30px;display:flex;flex-direction:column;flex:1;min-height:0;position:relative}
 .pad.centred{justify-content:center}
-.kick{font-weight:800;font-size:17px;margin-bottom:8px}
+.kick{font-weight:800;font-size:20px;margin-bottom:8px}
 .accent{color:var(--score)}
 .big,h1,h2,.stats b,.srow b,.wd b,.fans em,.fans .n,.tops figcaption b,.total b,.cloud{font-family:Anton,Impact,'Noto Sans',sans-serif;font-weight:400}
 .big{font-size:clamp(70px,22cqw,150px);line-height:.95;white-space:nowrap}
 h2{font-size:clamp(30px,10cqw,52px);line-height:1.05;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;flex:none}
 h2.huge{font-size:clamp(40px,15cqw,76px);-webkit-line-clamp:3}
-.lead{font-size:clamp(16px,4.6cqw,21px);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
+.lead{font-size:clamp(17px,4.9cqw,21px);font-weight:600;line-height:1.3;overflow-wrap:anywhere}
 h2 + .lead{margin-top:8px}
 .foot{margin-top:auto}
 .gap{margin-top:12px}
@@ -46,7 +46,7 @@ h2 + .lead{margin-top:8px}
 .cap .unit{font-weight:800;font-size:19px}
 .cap h2{font-size:clamp(24px,8cqw,40px);margin-top:4px;-webkit-line-clamp:2}
 .cap.winner h2{font-size:clamp(32px,11cqw,58px)}
-.meta{font-size:14px;margin-top:4px;opacity:.8}
+.meta{font-size:16px;margin-top:4px;opacity:.8}
 .mosaic{position:absolute;inset:0;display:grid;grid-template-columns:repeat(9,1fr);gap:3px;opacity:.55;align-content:start}
 .t{aspect-ratio:1;background:#222;overflow:hidden}
 .t img{display:block;width:100%;height:100%;object-fit:cover}
@@ -56,27 +56,29 @@ h1{font-size:clamp(50px,17cqw,96px);line-height:1;margin-bottom:14px;overflow-wr
 .cal div{display:grid;grid-auto-rows:6px;gap:2px}
 .cal span{background:#111;border-radius:1px}
 .cal span.off{background:rgba(0,0,0,.12)}
-.ml{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;font-size:12px;font-weight:600;text-align:center;margin-top:6px}
+.ml{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;font-size:15px;font-weight:600;text-align:center;margin-top:6px}
 .wd{display:grid;gap:7px;margin-top:auto}
-.wd div{display:grid;grid-template-columns:3em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:14px;font-weight:600}
+.wd div{display:grid;grid-template-columns:3em minmax(0,1fr) 3em;gap:8px;align-items:center;font-size:17px;font-weight:600}
 .wd i{display:block;height:18px;background:rgba(0,0,0,.22);border-radius:2px}
 .wd .best i{background:#111}
-.wd b{font-size:18px;text-align:right}
+.wd b{font-size:20px;text-align:right}
 .cloud{display:flex;flex-wrap:wrap;align-items:baseline;align-content:center;gap:4px 14px;margin:18px 0;flex:1;min-height:0;overflow:hidden;line-height:1.1}
 .cloud span:nth-child(3n+2){opacity:.7}
 .rule{border-top:2px solid #111;padding-top:10px;margin-top:14px}
-.kitlist{list-style:none;margin-top:16px;display:grid;gap:6px;font-size:16px;font-weight:600}
+.kitlist{list-style:none;margin-top:16px;display:grid;gap:6px;font-size:18px;font-weight:600}
 .kitlist li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid rgba(0,0,0,.25);padding-bottom:5px}
 .kitlist span:first-child{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:18px 14px;margin-top:auto}
 .stats div{border-top:2px solid currentColor;padding-top:6px}
 .stats b{font-size:clamp(28px,9cqw,44px);display:block;line-height:1.1}
-.stats span{font-size:14px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.stats span{font-size:17px;font-weight:600;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .kit .stats{gap:12px 14px;padding-top:12px}
 .kit .stats b{font-size:32px}
 .fans{list-style:none;margin-top:20px;display:grid;gap:10px}
-.foot + .fans{margin-top:0}
-.fans li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:18px;font-weight:600}
+.circle .fans{margin-top:0;gap:3px;line-height:1.3}
+.circle .lead + .kick{margin-top:18px}
+.circle .fans + .kick{margin-top:16px}
+.fans li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:20px;font-weight:600}
 .fans li span:nth-child(2){overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fans em{font-style:normal;font-size:26px}
 .fans .n{font-size:22px}
@@ -93,10 +95,10 @@ h1{font-size:clamp(50px,17cqw,96px);line-height:1;margin-bottom:14px;overflow-wr
 .tops.n3{grid-template-columns:1fr 1fr;grid-template-rows:1.2fr 1fr}
 .tops.n3 figure:first-child{grid-column:span 2}
 .tops figure{position:relative;background:#111;overflow:hidden;border-radius:4px;min-height:0}
-.tops figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:12px;font-weight:600;line-height:1.3}
+.tops figcaption{position:absolute;left:0;right:0;bottom:0;padding:22px 10px 8px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.85));font-size:15px;font-weight:600;line-height:1.3}
 .tops figcaption b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:20px;line-height:1.1}
 .tops figcaption span{display:block;font-weight:800;color:var(--score)}
-.srow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:12px;font-weight:600}
+.srow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;font-size:16px;font-weight:600}
 .winner .srow{margin-top:14px}
 .srow b{display:block;font-size:22px;line-height:1.15}
 

@@ -138,8 +138,8 @@ A wrap that fails or is cancelled does not use up the day's wrap; there is a lim
 
 **Purpose:** private viewing.
 
-- Card viewer: one card at a time, progress bars; previous and next arrows beside the card (below it on narrow screens), swipe, tap or arrow keys.
-- Linked areas on cards: a photo opens its blip, a member's name opens their journal, each cover thumbnail opens its blip. A tap elsewhere moves on. Links open in a new tab.
+- Card viewer: one card at a time, progress bars; previous and next arrows beside the card (below it on narrow screens), swipe or arrow keys.
+- Linked areas on cards: a photo opens its blip, a member's name opens their journal, each cover thumbnail opens its blip. A click or tap elsewhere does nothing. Links open in a new tab.
 - Each card has a text description for screen readers.
 - **Back** to Your wrap is ready; **Download this card**, centred under the card.
 
