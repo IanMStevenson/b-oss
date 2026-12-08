@@ -184,6 +184,16 @@ describe('coming back', () => {
     expect((await b.send('POST', '/api/wrap')).status).toBe(202);
   });
 
+  it('lets an admin make it again straight away', async () => {
+    const w = world();
+    w.ctx.config.admins = ['owner'];
+    await made(w);
+    const b = browser(w);
+    await b.signIn('Owner', true);
+    expect((await b.status()).refusal).toBeNull();
+    expect((await b.send('POST', '/api/wrap')).status).toBe(202);
+  });
+
   it('does not reset the limit on delete', async () => {
     const w = world();
     const { b } = await made(w);

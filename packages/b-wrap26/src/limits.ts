@@ -15,8 +15,9 @@ export type Refusal =
   | { refused: 'too-many-starts'; again: number }
   | { refused: 'monthly-cap' };
 
-/** A wrap or a video: one finished a day, and three tries at it. */
+/** A wrap or a video: one finished a day, and three tries at it. Admins are not held to this. */
 async function daily(ctx: Context, member: string, table: UsageTable): Promise<Refusal | null> {
+  if (ctx.config.admins.includes(member)) return null;
   const now = ctx.now();
   const usage = await getUsage(ctx.db, await usageHash(ctx, member), table);
   if (usage?.finished_at && now - usage.finished_at < DAY) {

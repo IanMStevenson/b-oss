@@ -54,7 +54,7 @@ REDIRECT_URI = "https://wrap26.b-oss.dev/auth/callback"
 # The most renders at once, and the most finished wraps in a calendar month.
 MAX_RENDERS = "2"
 MONTHLY_CAP = "150"
-# Who may see the admin screen (#admin): Blipfoto usernames, comma-separated.
+# Who may see the admin screen (#admin) and has no daily limits: Blipfoto usernames, comma-separated.
 ADMINS = "cyclops,davidd"
 
 [observability]
