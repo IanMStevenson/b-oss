@@ -494,7 +494,7 @@ link), so turning the toggle on shows a "One more step" alert whose button opens
 ## 17. Android project configuration
 
 `android/` is checked in; `google-services.json` is gitignored (§11). SDK levels
-(`variables.gradle`): **minSdk 24, compileSdk 36, targetSdk 36**, Capacitor 8's defaults; re-check on
+(`variables.gradle`): **minSdk 26, compileSdk 37, targetSdk 37**, Capacitor 9's defaults; re-check on
 a Capacitor major upgrade.
 
 **Permissions**, each requested at point of use: `INTERNET`; `POST_NOTIFICATIONS` (push, reminders);

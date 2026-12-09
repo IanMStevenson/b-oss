@@ -114,7 +114,7 @@ First release: **1.0.0, version code 761**, uploaded 2026-10-21 from the release
 (`b-mobile-v1.0.0`) to **Internal testing**, with Play App Signing (Google-generated app signing
 key). The Console accepted it with two advisory warnings, both fine for 1.0: no deobfuscation file
 (minification is off by design) and no native debug symbols (the native libraries are prebuilt
-AndroidX ones). The bundle explorer reports Android 7+ (API 24), target 36, 11 permissions, and
+AndroidX ones). The bundle explorer reports Android 8+ (API 26), target 37, 11 permissions, and
 "Supports 16 KB" memory pages.
 
 Signing certificates (SHA-256; fingerprints are public):
