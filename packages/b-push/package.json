@@ -14,7 +14,7 @@
     "@b-oss/b-notify-core": "*"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261128.1",
+    "@cloudflare/workers-types": "^5.20261203.1",
     "vitest": "^5.1.2"
   }
 }

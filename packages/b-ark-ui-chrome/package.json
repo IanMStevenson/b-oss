@@ -17,12 +17,12 @@
     "@b-oss/b-ark-ui-components": "*",
     "@b-oss/b-view": "*",
     "@b-oss/b-view-backup": "*",
-    "lucide-react": "^1.83.0",
+    "lucide-react": "^1.88.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@types/chrome": "^0.3.9",
+    "@types/chrome": "^0.3.10",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0"
   }
