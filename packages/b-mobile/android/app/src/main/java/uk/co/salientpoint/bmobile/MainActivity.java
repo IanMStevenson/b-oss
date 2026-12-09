@@ -5,6 +5,7 @@ import android.app.NotificationManager;
 import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
+import androidx.activity.EdgeToEdge;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.PluginHandle;
 import java.net.CookieHandler;
@@ -34,6 +35,7 @@ public class MainActivity extends BridgeActivity {
     String themePreference = ThemePlugin.storedPreference(this);
     ThemePlugin.applyNightMode(themePreference);
     super.onCreate(savedInstanceState);
+    EdgeToEdge.enable(this);
     // Capacitor's built-in cookie plugin has just made the WebView's cookie store the process's default
     // CookieHandler, so native HTTP (CapacitorHttp) would send the website login a WebView holds on
     // every request to blipfoto.com, and the app's anonymous page reads (platform/siteText.ts) would act
