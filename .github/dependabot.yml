@@ -12,6 +12,12 @@ updates:
         update-types: ["version-update:semver-major"]
       - dependency-name: "react-router-dom"
         update-types: ["version-update:semver-major"]
+      # TEMPORARY: Capacitor 9 is being upgraded as one change (#1152). Delete these two
+      # entries in that upgrade, or 9.x updates stay hidden. Capacitor 10 is still reported.
+      - dependency-name: "@capacitor/*"
+        versions: ["9.x"]
+      - dependency-name: "@capacitor/file-transfer"
+        versions: ["3.x"]
     groups:
       # vitest and @vitest/* have exact peer deps on each other, so split PRs can't install (#426)
       vitest:
