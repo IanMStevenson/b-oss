@@ -22,6 +22,6 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "vitest": "^5.1.2",
-    "wrangler": "^4.171.0"
+    "wrangler": "^4.171.1"
   }
 }
