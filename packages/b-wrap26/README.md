@@ -36,17 +36,6 @@ and reads are made with the app's own client id.
 
 Plain settings are in `wrangler.toml`: `REDIRECT_URI`, `MAX_RENDERS`, `MONTHLY_CAP` and `ADMINS` (the Blipfoto usernames, comma-separated, who may open the admin screen at `/#admin`).
 `BLIPFOTO_CLIENT_ID`, `TOKEN_KEY` (32 random bytes, base64) and `SIGNING_KEY` are Worker secrets.
-`WEB3FORMS_KEY` is an optional Worker secret: the access key of the Web3Forms account that delivers Contact
-messages to the maintainer (the same account the project website's contact form uses). Without it, Contact
-answers "unavailable" and nothing else is affected. **The owner sets it by hand, once; the deploy does not
-touch it:**
-
-```bash
-cd packages/b-wrap26 && npx wrangler secret put WEB3FORMS_KEY
-```
-
-Paste the key when asked. Never put it in the repository. Web3Forms may refuse calls made from a server on its
-free plan; if Contact shows "That didn't send" after the secret is set, check the account's plan first.
 Locally, `.dev.vars` holds the secrets and overrides `REDIRECT_URI`.
 
 The renderer runs as a Cloudflare container owned by the `RenderContainer` Durable Object, which

@@ -1,4 +1,4 @@
 /*
-  Content-Security-Policy: default-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; style-src 'self' 'unsafe-inline'
+  Content-Security-Policy: default-src 'self'; img-src 'self'; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://api.web3forms.com
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer

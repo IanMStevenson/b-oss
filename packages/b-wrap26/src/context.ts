@@ -8,7 +8,6 @@ import type { WrapApi } from '@b-oss/b-wrap26-core';
 
 import { decrypt, encrypt, hmac } from './crypto.js';
 import { deleteToken, getToken, putToken, type DbLike, type TokenPurpose } from './db.js';
-import type { Deliver } from './contact.js';
 import type { Files } from './files.js';
 import type { Renderer, VideoMaker } from './renderer.js';
 import type { VideoRun } from './video-job.js';
@@ -47,8 +46,6 @@ export interface Context {
   videoMaker: VideoMaker;
   startWorkflow: (run: WorkflowRun) => Promise<void>;
   now: () => number;
-  /** Hands a Contact message to the maintainer; absent where no delivery key is set. */
-  deliver?: Deliver;
 }
 
 export const usageHash = (ctx: Context, member: string): Promise<string> =>

@@ -426,7 +426,7 @@ document.addEventListener('submit', (event) => {
     name: field('name'),
     email: field('email'),
     message: field('message'),
-    website: field('website'),
+    botcheck: form.querySelector<HTMLInputElement>('[name="botcheck"]')?.checked ?? false,
   }).then((result) => {
     local.contact = result === 'sent' ? 'sent' : 'form';
     if (result === 'sent') {
@@ -435,10 +435,7 @@ document.addEventListener('submit', (event) => {
     }
     if (button) button.disabled = false;
     if (said) {
-      said.textContent =
-        result === 'too-many'
-          ? "You've sent several messages today. Please try again tomorrow."
-          : "That didn't send. Try again in a little while.";
+      said.textContent = "That didn't send. Try again in a little while.";
     }
   });
 });

@@ -24,6 +24,12 @@ describe('the static pages', () => {
     expect(readFileSync(web('index.html'), 'utf8')).toContain('<a href="#contact">Contact</a>');
   });
 
+  it('lets the pages post to Web3Forms and nowhere else', () => {
+    const headers = readFileSync(web('_headers'), 'utf8');
+    expect(headers).toContain("connect-src 'self' https://api.web3forms.com");
+    expect(headers.match(/connect-src[^\n]*/)?.[0]).not.toMatch(/\*/);
+  });
+
   it('has no GitHub link in the footer', () => {
     expect(readFileSync(web('index.html'), 'utf8')).not.toContain('github.com');
   });

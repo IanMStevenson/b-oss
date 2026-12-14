@@ -47,7 +47,7 @@ A wrap is held by the service against the member's Blipfoto account, not on a de
                                    └─ has a wrap, once confirmed as theirs ────────→ 7 ready, 5 being made, or 6 failed
 7 Your wrap is ready → 8 View · 9 Download images · 10 Video · 11 Create link → 12 Manage link · 13 Delete
 Visitor with a link → 14 Shared page, or 15 Link not available
-Any time: 6 Problem · 16 About and privacy · Contact (`#contact`: name, email, message; sent to the maintainer) · 17 Closed · 18 Admin (by address only)
+Any time: 6 Problem · 16 About and privacy · Contact (`#contact`: name, email, message; posted from the browser to Web3Forms, which passes it to the maintainer; the Worker never sees it) · 17 Closed · 18 Admin (by address only)
 ```
 
 ## 1. Welcome

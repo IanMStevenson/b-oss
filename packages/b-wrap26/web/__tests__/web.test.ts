@@ -241,7 +241,7 @@ describe('the bar and footer', () => {
     const html = page({ kind: 'signed-out' }, '#contact');
     expect(html).toContain('Blipfuture CIC');
     expect(html).toContain('id="contact-form"');
-    expect(html).toContain('name="website"');
+    expect(html).toContain('name="botcheck"');
     expect(html).toContain('maxlength="4000"');
     expect(html).toContain('class="button back" href="#"');
     expect(page(signedIn({ wrap }), '#contact')).toContain('href="#ready"');
@@ -252,7 +252,7 @@ describe('the bar and footer', () => {
     const about = page({ kind: 'signed-out' }, '#about');
     expect(about).toContain('href="#contact"');
     expect(about).not.toContain('b-oss.dev');
-    expect(about).toContain('passed on to the maintainer');
+    expect(about).toContain('Web3Forms');
   });
 
   it('says on About who stands behind it and who to ask', () => {
