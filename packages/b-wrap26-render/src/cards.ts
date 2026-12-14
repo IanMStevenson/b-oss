@@ -6,6 +6,7 @@
 // may only make sense when it can be clicked, because the same picture is downloaded and filmed.
 
 import { entryUrl, profileUrl } from '@b-oss/b-api-web';
+import { BLIPFOTO_LOGO } from '@b-oss/b-wrap26-core';
 import type {
   Card,
   Metric,
@@ -16,7 +17,6 @@ import type {
 } from '@b-oss/b-wrap26-core';
 
 import { count, esc, fit, list, longDay, monthName, num } from './format.js';
-import { BLIPFOTO_LOGO } from './logo.js';
 
 export interface DrawnCard {
   /** A single <section>. */

@@ -8,3 +8,4 @@ export * from './manifest.js';
 export * from './collect.js';
 export * from './video.js';
 export { plainText } from './words.js';
+export { BLIPFOTO_LOGO } from './logo.js';

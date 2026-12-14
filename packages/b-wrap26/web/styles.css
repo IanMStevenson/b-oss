@@ -4,6 +4,23 @@
 @import '@b-oss/b-visual/tokens.css';
 @import '@b-oss/b-visual/themes.css';
 
+/* The Blipfoto look, local to b-wrap26: the dark title bar and the website's three accent colours.
+   Re-points tokens here only; the shared tokens in b-visual are not touched. */
+:root[data-theme='dark'] {
+  --brand-fill: #212121;
+  --on-brand-fill: #ffffff;
+  --accent: #0096d5;
+  --accent-alt: #33aadd;
+  --accent-shade: #0082bb;
+  --accent-rgb: 0, 150, 213;
+  --on-accent: #ffffff;
+  --on-accent-rgb: 255, 255, 255;
+  --accent-soft: #0e3a50;
+  --selected-row-bg: #0e3a50;
+  --blipfoto-green: #6cb33f;
+  --blipfoto-orange: #e08f27;
+}
+
 * {
   box-sizing: border-box;
 }
@@ -41,21 +58,37 @@ header {
   gap: 10px;
   padding: 0 14px;
 }
+/* The Blipfoto logo is pure white on the bar, never tinted. */
+#bar .blipfoto {
+  display: flex;
+  align-items: center;
+  color: #ffffff;
+  padding: 8px 0;
+}
+#bar .blipfoto .logo {
+  height: 26px;
+  width: auto;
+  display: block;
+}
 .brand {
   color: #fff;
   text-decoration: none;
-  font-weight: 700;
+  font-weight: 500;
   font-size: var(--text-lg);
   white-space: nowrap;
+  padding-left: 12px;
+  margin-left: 2px;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  line-height: 26px;
 }
-.family {
+#bar .links {
   margin-left: auto;
   display: flex;
   align-items: center;
   gap: 2px;
 }
-.family a,
-.family button {
+#bar .links a,
+#bar .links button {
   color: rgba(255, 255, 255, 0.85);
   background: none;
   text-decoration: none;
@@ -65,8 +98,8 @@ header {
   min-height: 0;
   border-radius: 7px;
 }
-.family a:hover,
-.family button:hover {
+#bar .links a:hover,
+#bar .links button:hover {
   background: rgba(255, 255, 255, 0.08);
   color: #fff;
 }
@@ -139,7 +172,7 @@ header {
   font-weight: 400;
 }
 @media (max-width: 759px) {
-  .family {
+  #bar .links {
     display: none;
   }
   .burger {
@@ -261,7 +294,7 @@ button:disabled {
   padding: 14px;
 }
 .warn {
-  border-color: #e0b04a;
+  border-color: var(--blipfoto-orange);
 }
 
 .examples {
@@ -324,7 +357,7 @@ button:disabled {
   font-weight: 700;
 }
 .stages li.done {
-  color: var(--accent);
+  color: var(--blipfoto-green);
 }
 
 .cover {
@@ -626,19 +659,6 @@ button.check {
   }
   .shared .deck .arrow:disabled {
     opacity: 0.2;
-  }
-}
-
-/* Where a shared page, which has no menu, keeps the family links on a narrow screen. */
-.more {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 4px 14px;
-}
-@media (min-width: 760px) {
-  .more {
-    display: none;
   }
 }
 

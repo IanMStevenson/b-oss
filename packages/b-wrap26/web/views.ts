@@ -15,6 +15,7 @@ import { viewer } from './viewer.js';
 
 export type { Local } from './parts.js';
 
+// Until the in-app contact page lands (b-oss#1161), which replaces this address.
 const CONTACT = 'https://b-oss.dev/contact';
 const SOURCE = 'https://github.com/IanMStevenson/b-oss';
 
@@ -197,7 +198,7 @@ const remove = (): string =>
 function about(status: WrapStatus | null): string {
   const section = (title: string, body: string): string => `<h2>${title}</h2><p>${body}</p>`;
   return `${titled('About and privacy', status ? '#ready' : '#')}
-${section('Who runs it', 'b-wrap26 is part of b-oss, a set of open-source tools for Blipfoto users. It is unofficial: it is not run by or endorsed by Blipfoto.')}
+${section('Who runs it', 'b-wrap26 is an official Blipfoto experiment, endorsed by Blipfoto. The organisation behind it is Blipfuture CIC, and it is built and run by its maintainer. Blipfoto itself does not run or support it, so questions about b-wrap26 go to the maintainer, through Contact below.')}
 ${section('What is read', 'With your permission, read-only: your 2026 blips with their figures, camera details and comments, your followers and who you follow, and your total of unread comments. Reading a blip with its comments marks your unread comments on it as read.')}
 ${section('What is stored', 'The figures worked out from your year, the card images and your video if you make one, until you delete them or until 31 March 2027. What is read along the way is deleted as soon as your cards are drawn.')}
 ${section('Your sign-in', 'The key Blipfoto gives us is stored encrypted only while your wrap is being made, then ended. If you sign in and do not go on, it is ended within about an hour. A cookie keeps you signed in to this site for 7 days.')}
@@ -205,7 +206,7 @@ ${section('Shared links', 'Nothing is shared unless you make a link. Anyone with
 ${section('Limits', 'So that we can allow one wrap and one video a day, we keep a scrambled form of your username with the dates you last made them. It stays until 31 March 2027, even if you delete your wrap.')}
 ${section('Counts', 'So that we can see how the service is used, we keep daily totals of how many wraps and videos were made, saved or shared, and how many links were made and opened. They are plain counts and hold nothing about you, so they stay after 31 March 2027 and when you delete your wrap.')}
 ${section('Deleting', 'Sign in and choose Delete my wrap. If you have changed your username since making it, or cannot sign in, get in touch. Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days.')}
-<h2>Get in touch</h2><p>${external(CONTACT, 'Contact b-oss')}</p><h2>The code</h2><p>${external(SOURCE, 'b-wrap26 is open source')} (GPL-3.0).</p>`;
+<h2>Get in touch</h2><p>${external(CONTACT, 'Contact the b-wrap26 maintainer')}</p><h2>The code</h2><p>${external(SOURCE, 'b-wrap26 is open source')} (GPL-3.0).</p>`;
 }
 
 export function render(screen: Screen, local: Local, now: number): string {

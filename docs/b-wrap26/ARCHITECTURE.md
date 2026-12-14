@@ -2,10 +2,12 @@
 
 Design for [b-oss#1087](https://github.com/IanMStevenson/b-oss/issues/1087). Screens are in [SCREENS.md](SCREENS.md).
 
+Look and branding (b-oss#1160): the pages and the share page share one top bar and footer line (`packages/b-wrap26/src/brand.ts`) and one copy of the logo (`BLIPFOTO_LOGO`, `b-wrap26-core`, also drawn on cards). The Blipfoto colours are local to `web/styles.css`.
+
 ## Parts
 
 - Styled from the `b-visual` tokens and dark theme.
-- A web app of its own at `wrap26.b-oss.dev` (the `b-oss.dev` zone is on Cloudflare). The b-oss website does not link to it yet. Package name `b-wrap26`.
+- A web app of its own at `wrap26.b-oss.dev` (the `b-oss.dev` zone is on Cloudflare). Package name `b-wrap26`.
 - **Worker**: web pages, API, serving stored files.
 - **Workflow**: one instance per wrap or video; retries, sleeps and resumes. Cloudflare keeps a finished instance, succeeded or errored, for one day.
 - **Drawing slots**: cap how many renders run at once. Each wrap or video claims one in D1, and waits while none is free; there is no separate queue service.

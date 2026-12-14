@@ -79,7 +79,9 @@ describe('a shared link', () => {
     expect(html).not.toContain('Card 1 of');
     expect(html.match(/class="arrow (previous|next)"[^>]* disabled/g)).toHaveLength(2);
     expect(html).toContain('class="own" href="/">Make your own');
-    expect(html).toContain('https://b-oss.dev/b-api');
+    expect(html).toContain('class="blipfoto" href="https://www.blipfoto.com/"');
+    expect(html).toContain('official Blipfoto experiment');
+    expect(html).not.toMatch(/b-oss|unofficial/i);
     expect(html).not.toContain('github.com');
   });
 

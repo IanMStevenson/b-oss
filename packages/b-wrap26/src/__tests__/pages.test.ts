@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { FOOTER_NOTICE } from '../brand.js';
+
 const web = (file: string): string =>
   fileURLToPath(new URL(`../../web/${file}`, import.meta.url).href);
 
@@ -20,5 +22,11 @@ describe('the static pages', () => {
 
   it('has no GitHub link in the footer', () => {
     expect(readFileSync(web('index.html'), 'utf8')).not.toContain('github.com');
+  });
+
+  it('says in the footer that it is an official Blipfoto experiment, and nothing about b-oss', () => {
+    const html = readFileSync(web('index.html'), 'utf8').replace(/\s+/g, ' ');
+    expect(html).toContain(FOOTER_NOTICE);
+    expect(html).not.toMatch(/b-oss|unofficial/i);
   });
 });

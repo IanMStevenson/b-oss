@@ -213,23 +213,31 @@ describe('render', () => {
 });
 
 describe('the bar and footer', () => {
-  it("follows the b-oss website's header, with no logo", () => {
+  it('carries the white Blipfoto logo, linking to Blipfoto, and no b-oss links', () => {
     const { bar, drawer } = header(screenFor(signedIn({ wrap }), '', ''));
-    const labels = [...bar.matchAll(/href="https:\/\/b-oss\.dev\/[\w-]*"[^>]*>([^<]+)</g)];
-    expect(labels.map((m) => m[1])).toEqual([
-      'b-oss',
-      'b-ark',
-      'b-mobile',
-      'b-api',
-      'Status',
-      'About',
-      'Contact',
-    ]);
-    expect(bar).not.toContain('<img');
+    expect(bar).toContain('class="blipfoto" href="https://www.blipfoto.com/"');
+    expect(bar).toContain('<svg class="logo"');
+    expect(bar).toContain('class="brand" href="#ready">b-wrap26');
     expect(bar).toContain('data-act="sign-out"');
     expect(drawer).toContain('My wrap');
     expect(drawer).toContain('About and privacy');
-    expect(drawer).toContain('https://b-oss.dev/b-api');
+    expect(bar + drawer).not.toMatch(/b-oss/i);
+    expect(drawer).not.toContain('More from');
+  });
+
+  it('shows the logo and no menu entries to someone who is not signed in', () => {
+    const { bar, drawer } = header(screenFor({ kind: 'signed-out' }, '', ''));
+    expect(bar).toContain('class="brand" href="/">b-wrap26');
+    expect(bar).not.toContain('sign-out');
+    expect(drawer).toContain('not signed in');
+  });
+
+  it('says on About who stands behind it and who to ask', () => {
+    const about = page({ kind: 'signed-out' }, '#about');
+    expect(about).toContain('official Blipfoto experiment, endorsed by Blipfoto');
+    expect(about).toContain('Blipfuture CIC');
+    expect(about).toContain('Blipfoto itself does not run or support it');
+    expect(about).not.toMatch(/unofficial|part of b-oss/i);
   });
 });
 
