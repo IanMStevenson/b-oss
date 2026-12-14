@@ -20,6 +20,10 @@ describe('the static pages', () => {
     }
   });
 
+  it('has Contact in the footer', () => {
+    expect(readFileSync(web('index.html'), 'utf8')).toContain('<a href="#contact">Contact</a>');
+  });
+
   it('has no GitHub link in the footer', () => {
     expect(readFileSync(web('index.html'), 'utf8')).not.toContain('github.com');
   });

@@ -4,6 +4,7 @@
 import type { Manifest } from '@b-oss/b-wrap26-core';
 
 import { callback, login } from './auth.js';
+import { receive } from './contact.js';
 import { CLOSES_AT, dropToken, heldToken, storeToken, usageHash, type Context } from './context.js';
 import { randomId } from './crypto.js';
 import {
@@ -216,6 +217,19 @@ async function share(ctx: Context, session: Session, request: Request): Promise<
   return error(outcome === 'bad-request' ? 400 : 409, outcome);
 }
 
+async function contact(ctx: Context, request: Request): Promise<Response> {
+  switch (await receive(ctx, request)) {
+    case 'sent':
+      return json({ sent: true });
+    case 'bad-request':
+      return error(400, 'bad-request');
+    case 'too-many':
+      return error(429, 'too-many');
+    default:
+      return error(503, 'unavailable');
+  }
+}
+
 export async function handle(ctx: Context, request: Request): Promise<Response> {
   const url = new URL(request.url);
   const route = `${request.method} ${url.pathname}`;
@@ -230,6 +244,8 @@ export async function handle(ctx: Context, request: Request): Promise<Response> 
   if (request.method !== 'GET' && request.headers.get('Origin') !== url.origin) {
     return error(403, 'wrong-origin');
   }
+  // Open to anyone, signed in or not.
+  if (route === 'POST /api/contact') return contact(ctx, request);
   const session = await readSession(ctx, request);
   if (!session) {
     // Signing out where the session has already ended, say from another device, still succeeds.

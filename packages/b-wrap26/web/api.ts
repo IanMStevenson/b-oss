@@ -87,6 +87,26 @@ export async function send(
   }
 }
 
+/** Sends a Contact message: 'sent', 'too-many' (the day's allowance is used up) or 'failed'. */
+export async function sendContact(message: {
+  name: string;
+  email: string;
+  message: string;
+  website: string;
+}): Promise<'sent' | 'too-many' | 'failed'> {
+  try {
+    const response = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(message),
+    });
+    if (response.ok) return 'sent';
+    return response.status === 429 ? 'too-many' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
+
 /** The admin screen's counts, or null when there are none to show this visitor. */
 export async function loadAdmin(): Promise<AdminStats | null> {
   try {

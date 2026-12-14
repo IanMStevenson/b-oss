@@ -20,6 +20,7 @@ export type Screen =
   | { name: 'manage-link'; status: WrapStatus }
   | { name: 'delete'; status: WrapStatus }
   | { name: 'about'; status: WrapStatus | null }
+  | { name: 'contact'; status: WrapStatus | null }
   | { name: 'admin'; status: WrapStatus }
   | { name: 'closed' }
   | { name: 'offline' };
@@ -28,6 +29,7 @@ export function screenFor(loaded: Loaded, hash: string, query: string): Screen {
   if (loaded.kind === 'closed') return { name: 'closed' };
   const status = loaded.kind === 'signed-in' ? loaded.status : null;
   if (hash === '#about') return { name: 'about', status };
+  if (hash === '#contact') return { name: 'contact', status };
   if (loaded.kind === 'offline') return { name: 'offline' };
   if (!status) {
     const signin = new URLSearchParams(query).get('signin');

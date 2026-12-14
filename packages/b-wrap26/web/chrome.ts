@@ -12,7 +12,7 @@ export function header(screen: Screen): { bar: string; drawer: string } {
   const mine = status?.wrap ? '<a href="#ready">My wrap</a>' : '';
   const out = status ? button('Sign out', 'sign-out') : '';
   return {
-    bar: `${logoLink}${productLink(status ? '#ready' : '/')}<nav class="links">${mine}<a href="#about">About</a>${out}</nav><button class="burger" data-act="menu" aria-label="Menu">☰</button>`,
-    drawer: `<div class="top"><b>b-wrap26</b>${status ? esc(status.username) : 'not signed in'}</div>${mine}<a href="#about">About and privacy</a>${out}`,
+    bar: `${logoLink}${productLink(status ? '#ready' : '/')}<nav class="links">${mine}<a href="#about">About</a><a href="#contact">Contact</a>${out}</nav><button class="burger" data-act="menu" aria-label="Menu">☰</button>`,
+    drawer: `<div class="top"><b>b-wrap26</b>${status ? esc(status.username) : 'not signed in'}</div>${mine}<a href="#about">About and privacy</a><a href="#contact">Contact</a>${out}`,
   };
 }

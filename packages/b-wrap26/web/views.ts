@@ -7,6 +7,7 @@ import { cardUrl, type WrapStatus } from './api.js';
 import { chooser } from './chooser.js';
 import { button, date, esc, when } from './html.js';
 import { adminPage } from './admin-views.js';
+import { contactPage } from './contact-views.js';
 import { createLink, manageLink } from './link-views.js';
 import { back, progress, row, titled, type Local } from './parts.js';
 import type { Screen } from './screen.js';
@@ -15,8 +16,6 @@ import { viewer } from './viewer.js';
 
 export type { Local } from './parts.js';
 
-// Until the in-app contact page lands (b-oss#1161), which replaces this address.
-const CONTACT = 'https://b-oss.dev/contact';
 const SOURCE = 'https://github.com/IanMStevenson/b-oss';
 
 const external = (href: string, label: string): string =>
@@ -198,15 +197,16 @@ const remove = (): string =>
 function about(status: WrapStatus | null): string {
   const section = (title: string, body: string): string => `<h2>${title}</h2><p>${body}</p>`;
   return `${titled('About and privacy', status ? '#ready' : '#')}
-${section('Who runs it', 'b-wrap26 is an official Blipfoto experiment, endorsed by Blipfoto. The organisation behind it is Blipfuture CIC, and it is built and run by its maintainer. Blipfoto itself does not run or support it, so questions about b-wrap26 go to the maintainer, through Contact below.')}
+${section('Who runs it', 'b-wrap26 is an official Blipfoto experiment, endorsed by Blipfoto. The organisation behind it is Blipfuture CIC, and it is built and run by its maintainer. Blipfoto itself does not run or support it, so questions about b-wrap26 go to Blipfuture CIC, through Contact.')}
 ${section('What is read', 'With your permission, read-only: your 2026 blips with their figures, camera details and comments, your followers and who you follow, and your total of unread comments. Reading a blip with its comments marks your unread comments on it as read.')}
 ${section('What is stored', 'The figures worked out from your year, the card images and your video if you make one, until you delete them or until 31 March 2027. What is read along the way is deleted as soon as your cards are drawn.')}
 ${section('Your sign-in', 'The key Blipfoto gives us is stored encrypted only while your wrap is being made, then ended. If you sign in and do not go on, it is ended within about an hour. A cookie keeps you signed in to this site for 7 days.')}
 ${section('Shared links', 'Nothing is shared unless you make a link. Anyone with it can see the cards you chose, without signing in, until you turn it off. If you make your wrap again, the link shows the new cards.')}
-${section('Limits', 'So that we can allow one wrap and one video a day, we keep a scrambled form of your username with the dates you last made them. It stays until 31 March 2027, even if you delete your wrap.')}
+${section('Limits', "So that we can allow one wrap and one video a day, we keep a scrambled form of your username with the dates you last made them. It stays until 31 March 2027, even if you delete your wrap. Contact messages are limited a day in the same way, by a scrambled form of the sender's network address.")}
+${section('Contact messages', 'What you write in Contact (your name, email address and message) is passed on to the maintainer of b-wrap26, who answers by email. It is not kept by b-wrap26 and is not linked to your Blipfoto account.')}
 ${section('Counts', 'So that we can see how the service is used, we keep daily totals of how many wraps and videos were made, saved or shared, and how many links were made and opened. They are plain counts and hold nothing about you, so they stay after 31 March 2027 and when you delete your wrap.')}
-${section('Deleting', 'Sign in and choose Delete my wrap. If you have changed your username since making it, or cannot sign in, get in touch. Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days.')}
-<h2>Get in touch</h2><p>${external(CONTACT, 'Contact the b-wrap26 maintainer')}</p><h2>The code</h2><p>${external(SOURCE, 'b-wrap26 is open source')} (GPL-3.0).</p>`;
+${section('Deleting', 'Sign in and choose Delete my wrap. If you have changed your username since making it, or cannot sign in, use Contact. Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days.')}
+<h2>Get in touch</h2><p><a href="#contact">Contact Blipfuture CIC about b-wrap26</a></p><h2>The code</h2><p>${external(SOURCE, 'b-wrap26 is open source')} (GPL-3.0).</p>`;
 }
 
 export function render(screen: Screen, local: Local, now: number): string {
@@ -214,7 +214,7 @@ export function render(screen: Screen, local: Local, now: number): string {
     case 'welcome':
       return welcome(screen.notice, local.unlocked);
     case 'unconfirmed':
-      return `<h1>We couldn't confirm this wrap is yours just now. Nothing has been changed.</h1>${row(signIn('Try again'))}<p>${external(CONTACT, 'Get in touch')}</p>`;
+      return `<h1>We couldn't confirm this wrap is yours just now. Nothing has been changed.</h1>${row(signIn('Try again'))}<p><a href="#contact">Get in touch</a></p>`;
     case 'before':
       return before(screen.status, local);
     case 'making':
@@ -239,6 +239,8 @@ export function render(screen: Screen, local: Local, now: number): string {
       return remove();
     case 'about':
       return about(screen.status);
+    case 'contact':
+      return contactPage(screen.status, local);
     case 'admin':
       return adminPage(local.admin, local.range, now);
     case 'closed':

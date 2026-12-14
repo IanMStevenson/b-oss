@@ -5,6 +5,7 @@ import { BlipfotoClient } from '@b-oss/b-api';
 
 import { blipfotoFetch } from './blipfoto-fetch.js';
 import { containerRenderer, containerVideoMaker } from './container.js';
+import { web3forms } from './contact.js';
 import type { Context } from './context.js';
 import { r2Files } from './files.js';
 import { httpRenderer, httpVideoMaker } from './renderer.js';
@@ -29,6 +30,8 @@ export interface Env {
   MONTHLY_CAP: string;
   /** Usernames, comma-separated, who may see the admin screen and have no daily limits. */
   ADMINS?: string;
+  /** Web3Forms access key for Contact messages; a Worker secret. Without it Contact is unavailable. */
+  WEB3FORMS_KEY?: string;
 }
 
 /** How long Cloudflare keeps a finished instance's state, which includes the member's key. */
@@ -69,5 +72,6 @@ export function context(env: Env): Context {
       await env.WRAP.create({ id: params.jobId, params, retention: RETENTION });
     },
     now: () => Date.now(),
+    ...(env.WEB3FORMS_KEY ? { deliver: web3forms(env.WEB3FORMS_KEY) } : {}),
   };
 }

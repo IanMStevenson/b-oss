@@ -60,6 +60,7 @@ const local = (over: Partial<Local> = {}): Local => ({
   watched: false,
   admin: undefined,
   range: '14',
+  contact: 'form',
   ...over,
 });
 
@@ -230,6 +231,28 @@ describe('the bar and footer', () => {
     expect(bar).toContain('class="brand" href="/">b-wrap26');
     expect(bar).not.toContain('sign-out');
     expect(drawer).toContain('not signed in');
+  });
+
+  it('has Contact in the bar, the drawer and the footer, and a form on its page', () => {
+    const { bar, drawer } = header(screenFor({ kind: 'signed-out' }, '', ''));
+    expect(bar).toContain('<a href="#contact">Contact</a>');
+    expect(drawer).toContain('<a href="#contact">Contact</a>');
+    expect(name({ kind: 'signed-out' }, '#contact')).toBe('contact');
+    const html = page({ kind: 'signed-out' }, '#contact');
+    expect(html).toContain('Blipfuture CIC');
+    expect(html).toContain('id="contact-form"');
+    expect(html).toContain('name="website"');
+    expect(html).toContain('maxlength="4000"');
+    expect(html).toContain('class="button back" href="#"');
+    expect(page(signedIn({ wrap }), '#contact')).toContain('href="#ready"');
+    expect(page({ kind: 'signed-out' }, '#contact', { contact: 'sent' })).toContain('Thank you');
+  });
+
+  it('links About to the in-app Contact page, and says who receives messages', () => {
+    const about = page({ kind: 'signed-out' }, '#about');
+    expect(about).toContain('href="#contact"');
+    expect(about).not.toContain('b-oss.dev');
+    expect(about).toContain('passed on to the maintainer');
   });
 
   it('says on About who stands behind it and who to ask', () => {
