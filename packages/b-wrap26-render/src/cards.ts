@@ -91,6 +91,8 @@ export function drawCard(card: Card, stats: WrapStats): DrawnCard {
     return found;
   };
   const brand = `<div class="brand"><span>${esc(username)}</span><span>Blipfoto ${year}</span></div>`;
+  /** The Blipfoto logo, in white, on the Blipfoto title-bar colour; the name gives way first. */
+  const band = `<div class="band">${BLIPFOTO_LOGO}<div class="who"><span class="n">${esc(username)}</span><span class="y"> · ${year}</span></div></div>`;
   const section = (colour: string, body: string, classes = ''): string =>
     `<section class="slide ${classes} c-${colour}">${brand}${body}</section>`;
   const pad = (colour: string, body: string, classes = ''): string =>
@@ -113,11 +115,8 @@ export function drawCard(card: Card, stats: WrapStats): DrawnCard {
       return {
         title: 'Cover',
         alt: `${name}. A year of blips, and the ones everyone loved most.`,
-        html: section(
-          'ink',
-          `<div class="mosaic">${tiles.join('')}</div><div class="pad"><h1${fit(name, 73, 40)}>${esc(name)}</h1><p class="lead">A year of blips, and the ones everyone loved most.</p></div>`,
-          'dark intro',
-        ),
+        // Only the cover carries the title band, so it replaces the floating overlay here.
+        html: `<section class="slide dark intro c-blipfoto">${band}<div class="mosaic">${tiles.join('')}</div><div class="pad"><h1${fit(name, 73, 40)}>${esc(name)}</h1><p class="lead">A year of blips, and the ones everyone loved most.</p></div></section>`,
       };
     }
     case 'days': {

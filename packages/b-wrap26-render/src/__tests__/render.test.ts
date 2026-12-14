@@ -7,7 +7,8 @@ import { describe, expect, it, vi } from 'vitest';
 import { cameraShare, drawCard } from '../cards.js';
 import { count, fit, list, longDay } from '../format.js';
 import { isPhotoUrl, photoStore } from '../photos.js';
-import { fontFile, linkAreas, spoilingPhotos } from '../render.js';
+import { STYLE } from '../page.js';
+import { TEMPLATE_VERSION, fontFile, linkAreas, spoilingPhotos } from '../render.js';
 import { videoArgs, videoSeconds } from '../video.js';
 
 const HOST = 'https://d3ba8mq6xd4ncz.cloudfront.net';
@@ -67,6 +68,32 @@ describe('drawCard', () => {
   it('heads the closing card and offers nothing that needs a click', () => {
     expect(of('top-blips')?.html).toContain('2026 on Blipfoto - Wrapped');
     expect(drawn.map((d) => d.html).join('')).not.toMatch(/see it on Blipfoto|<a /);
+  });
+});
+
+describe('the cover title band', () => {
+  it('is on the cover only, with a white logo and the name and year', () => {
+    const html = of('cover')?.html ?? '';
+    expect(html).toContain('<div class="band"><svg');
+    expect(html).toContain('<span class="n">owner</span><span class="y"> · 2026</span>');
+    expect(html).not.toContain('class="brand"');
+    for (const d of drawn.filter((x) => x.card.kind !== 'cover')) {
+      expect(d.html, d.card.kind).not.toContain('class="band"');
+      expect(d.html, d.card.kind).toContain('class="brand"');
+    }
+  });
+
+  it('keeps the logo white on the Blipfoto grey, and never lets a name become markup', () => {
+    expect(STYLE).toMatch(/\.band\{[^}]*background:#212121;color:#fff/);
+    expect(STYLE).toMatch(/\.band \.logo\{[^}]*color:#fff/);
+    const odd = drawCard(cards[0], { ...stats, username: '<b>a-very-long-username-indeed</b>' });
+    expect(odd.html).toContain('&lt;b&gt;a-very-long-username-indeed&lt;/b&gt;');
+    expect(odd.html).not.toContain('<b>a-very');
+  });
+
+  it('keeps the card numbering and manifest shape', () => {
+    expect(cards.map((c) => c.kind)[0]).toBe('cover');
+    expect(TEMPLATE_VERSION).toBe(3);
   });
 });
 
