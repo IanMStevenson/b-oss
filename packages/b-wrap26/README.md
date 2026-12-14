@@ -61,6 +61,36 @@ Needed once:
 
 A new column in an existing table needs applying by hand: the schema load does not alter existing tables.
 
+## Rolling back
+
+The tag `b-wrap26-pre-rebrand` marks the commit deployed as `b-wrap26-v0.10.0` before the rebrand
+(b-oss#1158). To put that version back on `wrap26.b-oss.dev` (maintainer-only, as above), either:
+
+- re-run the **Deploy b-wrap26** run for `b-wrap26-v0.10.0` in GitHub Actions and approve it; or
+- tag that commit with a new version and push it, then approve the waiting job:
+
+  ```bash
+  git tag b-wrap26-v0.10.1 b-wrap26-pre-rebrand && git push origin b-wrap26-v0.10.1
+  ```
+
+Either redeploys the Worker, the pages and the renderer image from the tagged commit. The D1 tables
+and R2 files are left as they are, so the old code has to be able to read what newer code stored.
+That holds only while rebrand changes stay additive.
+
+### Rollback red flags
+
+A PR needs a **ROLLBACK RED FLAG** section (or "none") and must say so if it:
+
+- changes the D1 schema other than by adding a nullable column or a new table (no rename, drop or
+  tightening);
+- changes what is stored in R2 (`manifest.json`, `stats.json`, card file names or numbering) so old
+  code cannot read it;
+- renames or removes a binding, Workflow class, Durable Object or Container class, or adds a Wrangler
+  migration;
+- changes the session cookie's name, format or signing, or the share-link URLs;
+- changes the Blipfoto sign-in return address or the scopes asked for;
+- changes what is held in the Workflow instance state.
+
 ## Still to settle
 
 - Time and cost of a wrap and of a video on Cloudflare.
