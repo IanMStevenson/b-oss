@@ -44,7 +44,7 @@ describe('the static pages', () => {
     const html = readFileSync(web('index.html'), 'utf8');
     expect(html).toContain('href="/favicon.ico"');
     expect(html).toContain('href="/apple-touch-icon.png"');
-    expect(html).not.toContain('icon.png"');
+    expect(html).not.toContain('href="/icon.png"');
     expect(existsSync(web('favicon.ico'))).toBe(true);
     expect(existsSync(web('apple-touch-icon.png'))).toBe(true);
   });
