@@ -20,6 +20,12 @@ h1,h2,p,ol,ul,figure{margin:0;padding:0}
 .c-blipfoto{background:#212121}
 .c-mint{background:#3ddc97}.c-teal{background:#17c3b2}.c-cream{background:#f4f1ea}
 .slide.dark{color:var(--ink)}
+.band{flex:none;height:56px;background:#212121;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;position:relative;z-index:4;font-size:15px;font-weight:600}
+.band .logo{height:26px;width:auto;flex:none;color:#fff}
+.band .who{display:flex;min-width:0}
+.band .n{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.band .y{flex:none;white-space:pre}
+.intro .mosaic{top:56px}
 .brand{position:absolute;top:22px;left:16px;right:16px;z-index:3;font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:12px;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.5)}
 .brand span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .brand span:last-child{flex:none}
@@ -50,7 +56,7 @@ h2 + .lead{margin-top:8px}
 .mosaic{position:absolute;inset:0;display:grid;grid-template-columns:repeat(9,1fr);gap:3px;opacity:.55;align-content:start}
 .t{aspect-ratio:1;background:#222;overflow:hidden}
 .t img{display:block;width:100%;height:100%;object-fit:cover}
-.intro .pad{z-index:2;justify-content:flex-end;background:linear-gradient(transparent 30%,rgba(11,11,12,.92) 70%)}
+.intro .pad{z-index:2;justify-content:flex-end;background:linear-gradient(transparent 30%,rgba(33,33,33,.92) 70%)}
 h1{font-size:clamp(50px,17cqw,96px);line-height:1;margin-bottom:14px;overflow-wrap:anywhere}
 .cal{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:22px;align-items:start}
 .cal div{display:grid;grid-auto-rows:6px;gap:2px}
