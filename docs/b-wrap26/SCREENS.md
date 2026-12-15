@@ -6,7 +6,7 @@ How it works underneath is in [ARCHITECTURE.md](ARCHITECTURE.md). Wording in quo
 ## Rules for every page
 
 - The service is **b-wrap26**, a web app of its own at `wrap26.b-oss.dev`.
-- An official Blipfoto experiment: every page says so and that Blipfuture CIC is behind it, and links to **About and privacy**.
+- An experimental project from Blipfoto: every page says so, and links to **About and privacy**.
 - One web app for phones and desktops. Cards are 9:16 images drawn on the server and scaled to fit.
 - A sign-in on this site lasts 7 days. A wrap can be made again once a day.
 - Signed-in pages need a Blipfoto sign-in. The only page about someone's journal that works without one is a shared page.
@@ -228,7 +228,7 @@ Confirmation: "This deletes your cards, video and link. It can't be undone. We k
 
 ## 16. About and privacy
 
-Who runs it (an official Blipfoto experiment, endorsed by Blipfoto; Blipfuture CIC is the organisation behind it; built and run by its maintainer; Blipfoto does not run or support it, so questions go to Blipfuture CIC, through Contact); what is read; what is stored and for how long, including the usage record kept after deletion; the anonymous daily counts, which stay; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete ("Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days."); what Contact messages are (passed to the maintainer, not kept); how to get in touch (the in-app Contact page); the open-source code.
+Who runs it (an experimental project from Blipfoto; built and run by its maintainer, so questions go to the maintainer, through Contact, not to Blipfoto's support; a link to blipfoto.com); what is read; what is stored and for how long, including the usage record kept after deletion; the anonymous daily counts, which stay; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete ("Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days."); what Contact messages are (passed to the maintainer, not kept); how to get in touch (the in-app Contact page); the open-source code.
 
 ## 17. Closed
 

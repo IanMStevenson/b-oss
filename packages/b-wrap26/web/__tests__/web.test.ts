@@ -239,7 +239,7 @@ describe('the bar and footer', () => {
     expect(drawer).toContain('<a href="#contact">Contact</a>');
     expect(name({ kind: 'signed-out' }, '#contact')).toBe('contact');
     const html = page({ kind: 'signed-out' }, '#contact');
-    expect(html).toContain('Blipfuture CIC');
+    expect(html).toContain('Write to its maintainer');
     expect(html).toContain('id="contact-form"');
     expect(html).toContain('name="botcheck"');
     expect(html).toContain('maxlength="4000"');
@@ -257,10 +257,10 @@ describe('the bar and footer', () => {
 
   it('says on About who stands behind it and who to ask', () => {
     const about = page({ kind: 'signed-out' }, '#about');
-    expect(about).toContain('official Blipfoto experiment, endorsed by Blipfoto');
-    expect(about).toContain('Blipfuture CIC');
-    expect(about).toContain('Blipfoto itself does not run or support it');
-    expect(about).not.toMatch(/unofficial|part of b-oss/i);
+    expect(about).toContain('an experimental project from Blipfoto');
+    expect(about).toContain('built and run by its maintainer');
+    expect(about).toContain('href="https://www.blipfoto.com/"');
+    expect(about).not.toMatch(/unofficial|official|endorsed|Blipfuture|part of b-oss/i);
   });
 });
 

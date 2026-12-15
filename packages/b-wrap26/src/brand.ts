@@ -16,4 +16,4 @@ export const logoLink = `<a class="blipfoto" href="${BLIPFOTO_URL}" target="_bla
 export const productLink = (href: string): string => `<a class="brand" href="${href}">b-wrap26</a>`;
 
 export const FOOTER_NOTICE =
-  'b-wrap26 is an official Blipfoto experiment from Blipfuture CIC. Available until 31 March 2027.';
+  'b-wrap26 is an experimental project from Blipfoto. Available until 31 March 2027.';

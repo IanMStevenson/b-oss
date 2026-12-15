@@ -34,7 +34,7 @@ describe('the static pages', () => {
     expect(readFileSync(web('index.html'), 'utf8')).not.toContain('github.com');
   });
 
-  it('says in the footer that it is an official Blipfoto experiment, and nothing about b-oss', () => {
+  it('says in the footer that it is an experimental project from Blipfoto, and nothing about b-oss', () => {
     const html = readFileSync(web('index.html'), 'utf8').replace(/\s+/g, ' ');
     expect(html).toContain(FOOTER_NOTICE);
     expect(html).not.toMatch(/b-oss|unofficial/i);
