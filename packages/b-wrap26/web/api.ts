@@ -87,6 +87,36 @@ export async function send(
   }
 }
 
+/** Where Contact messages go: Web3Forms, straight from the browser (b-oss#1161). The access key is
+ * public by design, and the same as the one the project website's contact form uses. */
+const WEB3FORMS = 'https://api.web3forms.com/submit';
+const WEB3FORMS_KEY = 'a08ad6d7-2406-4218-98a2-a7439426eef3';
+
+/** Sends a Contact message: 'sent' or 'failed'. Only the status is ever looked at. */
+export async function sendContact(message: {
+  name: string;
+  email: string;
+  message: string;
+  botcheck: boolean;
+}): Promise<'sent' | 'failed'> {
+  try {
+    const response = await fetch(WEB3FORMS, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: 'New message from b-wrap26',
+        from_name: 'b-wrap26',
+        ...message,
+      }),
+    });
+    const body = (await response.json().catch(() => ({}))) as { success?: boolean };
+    return response.ok && body.success ? 'sent' : 'failed';
+  } catch {
+    return 'failed';
+  }
+}
+
 /** The admin screen's counts, or null when there are none to show this visitor. */
 export async function loadAdmin(): Promise<AdminStats | null> {
   try {

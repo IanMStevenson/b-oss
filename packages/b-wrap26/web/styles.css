@@ -738,3 +738,36 @@ button.check {
   color: inherit;
   font-weight: 600;
 }
+
+/* Contact (b-oss#1161). The extra field is for bots: people never see or reach it. */
+.contact {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 36rem;
+}
+.contact label {
+  margin-top: 8px;
+}
+.contact input,
+.contact textarea {
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  width: 100%;
+}
+.contact input:focus,
+.contact textarea:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+.contact .hp {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

@@ -42,6 +42,8 @@ export interface Local {
   /** The admin screen's counts: undefined while asking, null when there are none to show. */
   admin: AdminStats | null | undefined;
   range: AdminRange;
+  /** The Contact form: not yet sent, being sent, or sent. */
+  contact: 'form' | 'sending' | 'sent';
 }
 
 export const row = (...items: string[]): string => `<div class="row">${items.join('')}</div>`;

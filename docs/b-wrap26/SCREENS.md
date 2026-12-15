@@ -18,9 +18,9 @@ How it works underneath is in [ARCHITECTURE.md](ARCHITECTURE.md). Wording in quo
 b-wrap26 should look like part of Blipfoto. The colours are local to b-wrap26 (`web/styles.css`); the shared `b-visual` tokens are not changed.
 
 - The dark theme b-mobile uses: the `b-visual` tokens and themes with `data-theme="dark"`, and Roboto.
-- A dark top bar (`#212121`) with the Blipfoto logo in pure white (`#FFFFFF`) on the left, linking to blipfoto.com, then "b-wrap26", linking to this site's home. On a wide window it carries My wrap, About and Sign out; on a narrow one a menu drawer holds My wrap, About and privacy and Sign out. The logo is one copy, `BLIPFOTO_LOGO` in `b-wrap26-core`, shared with the cards.
+- A dark top bar (`#212121`) with the Blipfoto logo in pure white (`#FFFFFF`) on the left, linking to blipfoto.com, then "b-wrap26", linking to this site's home. On a wide window it carries My wrap, About, Contact and Sign out; on a narrow one a menu drawer holds My wrap, About and privacy, Contact and Sign out. The logo is one copy, `BLIPFOTO_LOGO` in `b-wrap26-core`, shared with the cards.
 - Accents from the Blipfoto website: blue `#0096D5` for buttons, links and progress; green `#6CB33F` for finished steps; orange `#E08F27` for warnings. Dark page, as before.
-- A footer: the experiment notice and end date together; links aligned right (About and privacy). No link to b-oss.
+- A footer: the experiment notice and end date together; links aligned right (About and privacy, Contact). No link to b-oss.
 - Page titles are centred. **Back**, where a page has it, is a small `‹ Back` to the left of the title, which wraps onto a second line if it must.
 - Cards are viewed on a black background (View and Shared page). Cards keep their own colours.
 
@@ -47,7 +47,7 @@ A wrap is held by the service against the member's Blipfoto account, not on a de
                                    └─ has a wrap, once confirmed as theirs ────────→ 7 ready, 5 being made, or 6 failed
 7 Your wrap is ready → 8 View · 9 Download images · 10 Video · 11 Create link → 12 Manage link · 13 Delete
 Visitor with a link → 14 Shared page, or 15 Link not available
-Any time: 6 Problem · 16 About and privacy · 17 Closed · 18 Admin (by address only)
+Any time: 6 Problem · 16 About and privacy · Contact (`#contact`: name, email, message; posted from the browser to Web3Forms, which passes it to the maintainer; the Worker never sees it) · 17 Closed · 18 Admin (by address only)
 ```
 
 ## 1. Welcome
@@ -228,7 +228,7 @@ Confirmation: "This deletes your cards, video and link. It can't be undone. We k
 
 ## 16. About and privacy
 
-Who runs it (an official Blipfoto experiment, endorsed by Blipfoto; Blipfuture CIC is the organisation behind it; built and run by its maintainer; Blipfoto does not run or support it, so questions go to the maintainer); what is read; what is stored and for how long, including the usage record kept after deletion; the anonymous daily counts, which stay; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete ("Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days."); how to get in touch; the open-source code.
+Who runs it (an official Blipfoto experiment, endorsed by Blipfoto; Blipfuture CIC is the organisation behind it; built and run by its maintainer; Blipfoto does not run or support it, so questions go to Blipfuture CIC, through Contact); what is read; what is stored and for how long, including the usage record kept after deletion; the anonymous daily counts, which stay; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete ("Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days."); what Contact messages are (passed to the maintainer, not kept); how to get in touch (the in-app Contact page); the open-source code.
 
 ## 17. Closed
 

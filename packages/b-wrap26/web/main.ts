@@ -3,7 +3,15 @@
 
 // Fetches where the member stands, shows the matching screen and acts on what they press.
 
-import { load, loadAdmin, send, unreadTotal, type Loaded, type WrapStatus } from './api.js';
+import {
+  load,
+  loadAdmin,
+  send,
+  sendContact,
+  unreadTotal,
+  type Loaded,
+  type WrapStatus,
+} from './api.js';
 import { fetched } from './prefetch.js';
 import { header } from './chrome.js';
 import {
@@ -52,6 +60,7 @@ const local: Local = {
   watched: false,
   admin: undefined,
   range: '14',
+  contact: 'form',
 };
 let shown = '';
 /** The screen last arrived at, and the wrap it was showing. */
@@ -135,6 +144,7 @@ function arrive(): void {
   if (here === arrived) return;
   arrived = here;
   if (screen.name === 'making') local.watched = true;
+  if (screen.name === 'contact' && local.contact === 'sent') local.contact = 'form';
   if (screen.name === 'admin') {
     local.admin = undefined;
     void loadAdmin().then((stats) => {
@@ -394,6 +404,40 @@ document.addEventListener('click', (event) => {
   const menu = pressed?.dataset['act'] === 'menu';
   document.body.classList.toggle('menu', menu);
   if (pressed && !menu) act(pressed.dataset['act'] ?? '', pressed.dataset['arg'] ?? '');
+});
+
+document.addEventListener('submit', (event) => {
+  const form = event.target instanceof HTMLFormElement ? event.target : null;
+  if (!form || form.id !== 'contact-form') return;
+  event.preventDefault();
+  if (local.contact === 'sending' || !form.reportValidity()) return;
+  const data = new FormData(form);
+  const field = (name: string): string => {
+    const value = data.get(name);
+    return typeof value === 'string' ? value : '';
+  };
+  const said = form.querySelector<HTMLElement>('[role="status"]');
+  const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+  // The form is not redrawn while sending, so that what was typed survives a failure.
+  local.contact = 'sending';
+  if (button) button.disabled = true;
+  if (said) said.textContent = 'Sending…';
+  void sendContact({
+    name: field('name'),
+    email: field('email'),
+    message: field('message'),
+    botcheck: form.querySelector<HTMLInputElement>('[name="botcheck"]')?.checked ?? false,
+  }).then((result) => {
+    local.contact = result === 'sent' ? 'sent' : 'form';
+    if (result === 'sent') {
+      draw();
+      return;
+    }
+    if (button) button.disabled = false;
+    if (said) {
+      said.textContent = "That didn't send. Try again in a little while.";
+    }
+  });
 });
 
 document.addEventListener('keydown', (event) => {
