@@ -13,7 +13,7 @@ export const BLIPFOTO_URL = 'https://www.blipfoto.com/';
 export const logoLink = `<a class="blipfoto" href="${BLIPFOTO_URL}" target="_blank" rel="noopener" aria-label="Blipfoto">${BLIPFOTO_LOGO}</a>`;
 
 /** The product name beside the logo, linking to the app's home. */
-export const productLink = (href: string): string => `<a class="brand" href="${href}">b-wrap26</a>`;
+export const productLink = (href: string): string => `<a class="brand" href="${href}">Wrap26</a>`;
 
 export const FOOTER_NOTICE =
-  'b-wrap26 is an experimental project from Blipfoto. Available until 31 March 2027.';
+  'Blipfoto Wrap26 is an experimental project from Blipfoto. Available until 31 March 2027.';

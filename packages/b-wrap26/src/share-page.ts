@@ -72,11 +72,14 @@ export function sharedPage(
 }
 
 const message = (text: string): string =>
-  page('b-wrap26', `<h1>${text}</h1><p><a class="button go" href="/">Make your own</a></p>`);
+  page('Blipfoto Wrap26', `<h1>${text}</h1><p><a class="button go" href="/">Make your own</a></p>`);
 
 /** The same page for every reason, so that it says nothing about whether a link ever existed. */
 export const unavailablePage = (): string =>
   message("This wrap isn't available. The owner may have turned the link off, or it has expired.");
 
 export const closedPage = (): string =>
-  page('b-wrap26', '<h1>b-wrap26 has closed.</h1><p>Stored wraps have been deleted.</p>');
+  page(
+    'Blipfoto Wrap26',
+    '<h1>Blipfoto Wrap26 has closed.</h1><p>Stored wraps have been deleted.</p>',
+  );

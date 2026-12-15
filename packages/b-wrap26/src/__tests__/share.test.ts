@@ -150,6 +150,6 @@ describe('a shared link', () => {
     w.clock.now = Date.parse('2027-04-02T00:00:00Z');
     const closed = await visit(w, `/s/${id}`);
     expect(closed.status).toBe(410);
-    expect(await closed.text()).toContain('b-wrap26 has closed');
+    expect(await closed.text()).toContain('Blipfoto Wrap26 has closed');
   });
 });
