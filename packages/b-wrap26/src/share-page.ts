@@ -6,7 +6,7 @@
 import type { RenderedCard } from '@b-oss/b-wrap26-core';
 
 import { bars, deck, makeYourOwn } from './deck.js';
-import { familyLinks } from './family.js';
+import { FOOTER_NOTICE, logoLink, productLink } from './brand.js';
 
 const ESCAPES: Record<string, string> = {
   '&': '&amp;',
@@ -25,18 +25,17 @@ function page(title: string, main: string, extra = '', body = 'viewing'): string
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#1f4d3a">
+<meta name="theme-color" content="#212121">
 <title>${esc(title)}</title>
 <link rel="icon" href="/icon.png">
 <link rel="stylesheet" href="/app.css">
 ${extra}</head>
 <body class="${body}">
-<header><div id="bar"><a class="brand" href="/">b-wrap26</a><nav class="family">${familyLinks}</nav></div></header>
+<header><div id="bar">${logoLink}${productLink('/')}</div></header>
 <main>${main}</main>
 <footer>
-<p>b-wrap26 is an unofficial service, not run or endorsed by Blipfoto. Available until 31 March 2027. &copy; b-oss : open-source tools for Blipfoto users</p>
-<p class="more">${familyLinks}</p>
-<p class="links"><a href="/#about">About and privacy</a> · <a href="https://b-oss.dev/" target="_blank" rel="noopener">b-oss.dev</a> · <a href="/">Make your own</a></p>
+<p>${FOOTER_NOTICE}</p>
+<p class="links"><a href="/#about">About and privacy</a> · <a href="/">Make your own</a></p>
 </footer>
 </body>
 </html>`;

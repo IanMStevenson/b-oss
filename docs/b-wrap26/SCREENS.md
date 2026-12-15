@@ -5,8 +5,8 @@ How it works underneath is in [ARCHITECTURE.md](ARCHITECTURE.md). Wording in quo
 
 ## Rules for every page
 
-- The service is **b-wrap26**, a web app of its own at `wrap26.b-oss.dev`, linked from [b-oss.dev](https://b-oss.dev).
-- Unofficial service: every page says it is not run by or endorsed by Blipfoto, and links to **About and privacy**.
+- The service is **b-wrap26**, a web app of its own at `wrap26.b-oss.dev`.
+- An official Blipfoto experiment: every page says so and that Blipfuture CIC is behind it, and links to **About and privacy**.
 - One web app for phones and desktops. Cards are 9:16 images drawn on the server and scaled to fit.
 - A sign-in on this site lasts 7 days. A wrap can be made again once a day.
 - Signed-in pages need a Blipfoto sign-in. The only page about someone's journal that works without one is a shared page.
@@ -15,14 +15,14 @@ How it works underneath is in [ARCHITECTURE.md](ARCHITECTURE.md). Wording in quo
 
 ## Look
 
-b-wrap26 should look like part of b-oss.
+b-wrap26 should look like part of Blipfoto. The colours are local to b-wrap26 (`web/styles.css`); the shared `b-visual` tokens are not changed.
 
 - The dark theme b-mobile uses: the `b-visual` tokens and themes with `data-theme="dark"`, and Roboto.
-- A green top bar with "b-wrap26" on the left, linking to this site's home, and no logo. It carries the b-oss website header's links, with its Home called b-oss: b-oss, b-ark, b-mobile, b-api, Status, About, Contact. On narrow windows a menu drawer holds them, with My wrap, About and privacy and Sign out.
-- A footer in the b-oss website's style: the unofficial notice, end date and copyright together; links aligned right (About and privacy, b-oss.dev, Contact).
+- A dark top bar (`#212121`) with the Blipfoto logo in pure white (`#FFFFFF`) on the left, linking to blipfoto.com, then "b-wrap26", linking to this site's home. On a wide window it carries My wrap, About and Sign out; on a narrow one a menu drawer holds My wrap, About and privacy and Sign out. The logo is one copy, `BLIPFOTO_LOGO` in `b-wrap26-core`, shared with the cards.
+- Accents from the Blipfoto website: blue `#0096D5` for buttons, links and progress; green `#6CB33F` for finished steps; orange `#E08F27` for warnings. Dark page, as before.
+- A footer: the experiment notice and end date together; links aligned right (About and privacy). No link to b-oss.
 - Page titles are centred. **Back**, where a page has it, is a small `‹ Back` to the left of the title, which wraps onto a second line if it must.
 - Cards are viewed on a black background (View and Shared page). Cards keep their own colours.
-- The b-oss website links to b-wrap26.
 
 ## Coming back, on any device
 
@@ -59,7 +59,7 @@ Any time: 6 Problem · 16 About and privacy · 17 Closed · 18 Admin (by address
 - "What happens": you sign in with Blipfoto (read-only), we read your year, we draw your cards. Nothing is shared unless you share it.
 - Button: **Sign in with Blipfoto**.
 - Until launch (#1119): a **Coming Soon!** banner stands in place of the button and the "Made one already?" line. Both come back for everyone at 7am UK time on 18 December 2026, by the browser's clock (a page already open needs a reload). Before then, tapping the heading 10 times restores them, remembered by that browser. Not access control.
-- Footer: unofficial notice, About and privacy, "Available until 31 March 2027".
+- Footer: the experiment notice, About and privacy, "Available until 31 March 2027".
 
 ## 2. Blipfoto sign-in
 
@@ -218,7 +218,7 @@ Confirmation: "This deletes your cards, video and link. It can't be undone. We k
 - **Make your own**, as small grey text below the card, on the first and last cards only.
 - On narrow screens the arrows are dimmed, below the card.
 - No download, share-management or other owner controls.
-- Footer: unofficial notice, About and privacy, **Make your own**.
+- Footer: the experiment notice, About and privacy, **Make your own**.
 - Link previews show the title and the cover card (or the first chosen card).
 - Asks search engines not to list it.
 
@@ -228,7 +228,7 @@ Confirmation: "This deletes your cards, video and link. It can't be undone. We k
 
 ## 16. About and privacy
 
-Who runs it and that it is unofficial; what is read; what is stored and for how long, including the usage record kept after deletion; the anonymous daily counts, which stay; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete ("Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days."); how to get in touch; the open-source code.
+Who runs it (an official Blipfoto experiment, endorsed by Blipfoto; Blipfuture CIC is the organisation behind it; built and run by its maintainer; Blipfoto does not run or support it, so questions go to the maintainer); what is read; what is stored and for how long, including the usage record kept after deletion; the anonymous daily counts, which stay; that the access token is held only from sign-in until the wrap is made; what a link exposes; how to delete ("Our database keeps a recovery history, so deleted records (not your cards or video) can remain in it for up to 30 days."); how to get in touch; the open-source code.
 
 ## 17. Closed
 
