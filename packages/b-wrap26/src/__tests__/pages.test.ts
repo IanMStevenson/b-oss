@@ -39,4 +39,13 @@ describe('the static pages', () => {
     expect(html).toContain(FOOTER_NOTICE);
     expect(html).not.toMatch(/b-oss|unofficial/i);
   });
+
+  it("uses Blipfoto's own icons, not the b-oss one", () => {
+    const html = readFileSync(web('index.html'), 'utf8');
+    expect(html).toContain('href="/favicon.ico"');
+    expect(html).toContain('href="/apple-touch-icon.png"');
+    expect(html).not.toContain('icon.png"');
+    expect(existsSync(web('favicon.ico'))).toBe(true);
+    expect(existsSync(web('apple-touch-icon.png'))).toBe(true);
+  });
 });
