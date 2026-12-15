@@ -92,7 +92,7 @@ export function drawCard(card: Card, stats: WrapStats): DrawnCard {
   };
   const brand = `<div class="brand"><span>${esc(username)}</span><span>Blipfoto ${year}</span></div>`;
   /** The Blipfoto logo, in white, on the Blipfoto title-bar colour; the name gives way first. */
-  const band = `<div class="band">${BLIPFOTO_LOGO}<div class="who"><span class="n">${esc(username)}</span><span class="y"> · ${year}</span></div></div>`;
+  const band = `<div class="band">${BLIPFOTO_LOGO.replace('<svg ', `<svg ${linkTo(BLIPFOTO_URL, 'Blipfoto')} `)}<div class="who"><span class="n">${esc(username)}</span><span class="y"> · ${year}</span></div></div>`;
   const section = (colour: string, body: string, classes = ''): string =>
     `<section class="slide ${classes} c-${colour}">${brand}${body}</section>`;
   const pad = (colour: string, body: string, classes = ''): string =>

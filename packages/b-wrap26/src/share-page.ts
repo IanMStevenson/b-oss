@@ -27,7 +27,8 @@ function page(title: string, main: string, extra = '', body = 'viewing'): string
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#212121">
 <title>${esc(title)}</title>
-<link rel="icon" href="/icon.png">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/app.css">
 ${extra}</head>
 <body class="${body}">

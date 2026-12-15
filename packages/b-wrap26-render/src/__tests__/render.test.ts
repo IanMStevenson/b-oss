@@ -77,6 +77,9 @@ describe('the cover title band', () => {
     expect(html).toContain('<div class="band"><svg');
     expect(html).toContain('<span class="n">owner</span><span class="y"> · 2026</span>');
     expect(html).not.toContain('class="brand"');
+    expect(html).toMatch(
+      /<div class="band"><svg data-href="https:\/\/blipfoto\.com" data-label="Blipfoto"/,
+    );
     for (const d of drawn.filter((x) => x.card.kind !== 'cover')) {
       expect(d.html, d.card.kind).not.toContain('class="band"');
       expect(d.html, d.card.kind).toContain('class="brand"');
