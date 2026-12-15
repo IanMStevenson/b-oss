@@ -80,7 +80,7 @@ describe('a shared link', () => {
     expect(html.match(/class="arrow (previous|next)"[^>]* disabled/g)).toHaveLength(2);
     expect(html).toContain('class="own" href="/">Make your own');
     expect(html).toContain('class="blipfoto" href="https://www.blipfoto.com/"');
-    expect(html).toContain('official Blipfoto experiment');
+    expect(html).toContain('experimental project from Blipfoto');
     expect(html).not.toMatch(/b-oss|unofficial/i);
     expect(html).not.toContain('github.com');
   });

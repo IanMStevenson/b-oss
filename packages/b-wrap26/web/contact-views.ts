@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Ian Stevenson
 
-// The Contact page (b-oss#1161): a message to Blipfuture CIC about b-wrap26.
+// The Contact page (b-oss#1161): a message to the b-wrap26 maintainer.
 
 import type { WrapStatus } from './api.js';
 import { titled, type Local } from './parts.js';
@@ -14,7 +14,7 @@ export function contactPage(status: WrapStatus | null, local: Local): string {
   if (local.contact === 'sent') {
     return `${heading}<div class="box"><p>Thank you. Your message has been passed on, and the maintainer will answer by email.</p></div>`;
   }
-  return `${heading}<p>Questions, problems or ideas about b-wrap26? Write to Blipfuture CIC, the organisation behind it. Your message is passed to the maintainer through Web3Forms, and they answer by email.</p>
+  return `${heading}<p>Questions, problems or ideas about b-wrap26? Write to its maintainer. Your message is passed to them through Web3Forms, and they answer by email.</p>
 <form id="contact-form" class="contact" novalidate>
 <label for="contact-name">Your name</label>
 <input id="contact-name" name="name" type="text" required maxlength="${LIMITS.name}" autocomplete="name">
