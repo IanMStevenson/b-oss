@@ -1,6 +1,6 @@
 # b-wrap26
 
-The year-in-review (an experimental project from Blipfoto) for a Blipfoto journal (b-oss#1087): the Cloudflare Worker, its D1
+The year-in-review (Blipfoto Wrap26, an experimental project from Blipfoto) for a Blipfoto journal (b-oss#1087): the Cloudflare Worker, its D1
 records and the workflow that makes each wrap. Design: [docs/b-wrap26/](../../docs/b-wrap26/). The
 logic is in `b-wrap26-core`; the cards are drawn by `b-wrap26-render`.
 

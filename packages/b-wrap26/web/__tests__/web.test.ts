@@ -218,7 +218,7 @@ describe('the bar and footer', () => {
     const { bar, drawer } = header(screenFor(signedIn({ wrap }), '', ''));
     expect(bar).toContain('class="blipfoto" href="https://www.blipfoto.com/"');
     expect(bar).toContain('<svg class="logo"');
-    expect(bar).toContain('class="brand" href="#ready">b-wrap26');
+    expect(bar).toContain('class="brand" href="#ready">Wrap26');
     expect(bar).toContain('data-act="sign-out"');
     expect(drawer).toContain('My wrap');
     expect(drawer).toContain('About and privacy');
@@ -228,7 +228,7 @@ describe('the bar and footer', () => {
 
   it('shows the logo and no menu entries to someone who is not signed in', () => {
     const { bar, drawer } = header(screenFor({ kind: 'signed-out' }, '', ''));
-    expect(bar).toContain('class="brand" href="/">b-wrap26');
+    expect(bar).toContain('class="brand" href="/">Wrap26');
     expect(bar).not.toContain('sign-out');
     expect(drawer).toContain('not signed in');
   });
@@ -239,7 +239,7 @@ describe('the bar and footer', () => {
     expect(drawer).toContain('<a href="#contact">Contact</a>');
     expect(name({ kind: 'signed-out' }, '#contact')).toBe('contact');
     const html = page({ kind: 'signed-out' }, '#contact');
-    expect(html).toContain('Write to its maintainer');
+    expect(html).toContain('Write to the Wrap26 team');
     expect(html).toContain('id="contact-form"');
     expect(html).toContain('name="botcheck"');
     expect(html).toContain('maxlength="4000"');
@@ -257,10 +257,11 @@ describe('the bar and footer', () => {
 
   it('says on About who stands behind it and who to ask', () => {
     const about = page({ kind: 'signed-out' }, '#about');
-    expect(about).toContain('an experimental project from Blipfoto');
-    expect(about).toContain('built and run by its maintainer');
+    expect(about).toContain('Blipfoto Wrap26 is an experimental project from Blipfoto');
+    expect(about).toContain('contact the Wrap26 team directly for support');
+    expect(about).toContain('held on behalf of Blipfoto');
     expect(about).toContain('href="https://www.blipfoto.com/"');
-    expect(about).not.toMatch(/unofficial|official|endorsed|Blipfuture|part of b-oss/i);
+    expect(about).not.toMatch(/unofficial|official|endorsed|Blipfuture|maintainer|part of b-oss/i);
   });
 });
 

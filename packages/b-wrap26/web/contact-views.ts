@@ -12,9 +12,9 @@ export const LIMITS = { name: 100, email: 200, message: 4000 } as const;
 export function contactPage(status: WrapStatus | null, local: Local): string {
   const heading = titled('Contact', status ? '#ready' : '#');
   if (local.contact === 'sent') {
-    return `${heading}<div class="box"><p>Thank you. Your message has been passed on, and the maintainer will answer by email.</p></div>`;
+    return `${heading}<div class="box"><p>Thank you. Your message has been passed on, and the Wrap26 team will reply by email.</p></div>`;
   }
-  return `${heading}<p>Questions, problems or ideas about b-wrap26? Write to its maintainer. Your message is passed to them through Web3Forms, and they answer by email.</p>
+  return `${heading}<p>Questions, problems or ideas about Blipfoto Wrap26? Write to the Wrap26 team. Your message is passed to them through Web3Forms, and they reply by email.</p>
 <form id="contact-form" class="contact" novalidate>
 <label for="contact-name">Your name</label>
 <input id="contact-name" name="name" type="text" required maxlength="${LIMITS.name}" autocomplete="name">
