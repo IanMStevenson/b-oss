@@ -58,7 +58,7 @@
     },
     {
       "name": "@capacitor/android",
-      "version": "8.6.3",
+      "version": "8.7.1",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/capacitor",
       "texts": [2]
@@ -79,14 +79,14 @@
     },
     {
       "name": "@capacitor/camera",
-      "version": "8.2.7",
+      "version": "8.2.8",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/capacitor-camera",
       "texts": [3]
     },
     {
       "name": "@capacitor/core",
-      "version": "8.6.3",
+      "version": "8.7.1",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/capacitor",
       "texts": [2]
@@ -170,28 +170,28 @@
     },
     {
       "name": "@fontsource/roboto",
-      "version": "5.3.0",
+      "version": "5.3.1",
       "license": "OFL-1.1",
       "repository": "https://github.com/fontsource/font-files",
       "texts": [6]
     },
     {
       "name": "@ionic/core",
-      "version": "9.0.14",
+      "version": "9.1.0",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/ionic-framework",
       "texts": [7]
     },
     {
       "name": "@ionic/react",
-      "version": "9.0.14",
+      "version": "9.1.0",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/ionic-framework",
       "texts": [7]
     },
     {
       "name": "@ionic/react-router",
-      "version": "9.0.14",
+      "version": "9.1.0",
       "license": "MIT",
       "repository": "https://github.com/ionic-team/ionic-framework",
       "texts": [7]
@@ -254,14 +254,14 @@
     },
     {
       "name": "@maplibre/maplibre-gl-style-spec",
-      "version": "26.11.0",
+      "version": "27.1.0",
       "license": "ISC",
       "repository": "https://github.com/maplibre/maplibre-style-spec",
       "texts": [16]
     },
     {
       "name": "@maplibre/mlt",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "license": "(MIT OR Apache-2.0)",
       "repository": "https://github.com/maplibre/maplibre-tile-spec",
       "texts": [17]
@@ -289,7 +289,7 @@
     },
     {
       "name": "@stencil/react-output-target",
-      "version": "1.8.1",
+      "version": "1.8.2",
       "license": "MIT",
       "repository": "https://github.com/stenciljs/output-targets",
       "texts": [21]
@@ -457,14 +457,14 @@
     },
     {
       "name": "lucide-react",
-      "version": "1.83.0",
+      "version": "1.91.0",
       "license": "ISC",
       "repository": "https://github.com/lucide-icons/lucide",
       "texts": [41]
     },
     {
       "name": "maplibre-gl",
-      "version": "6.20.0",
+      "version": "6.22.0",
       "license": "BSD-3-Clause",
       "repository": "https://github.com/maplibre/maplibre-gl-js",
       "texts": [42]
@@ -541,7 +541,7 @@
     },
     {
       "name": "prosemirror-history",
-      "version": "1.5.2",
+      "version": "1.5.3",
       "license": "MIT",
       "repository": "https://code.haverbeke.berlin/prosemirror/prosemirror-history",
       "texts": [52]
@@ -576,7 +576,7 @@
     },
     {
       "name": "prosemirror-view",
-      "version": "1.44.0",
+      "version": "1.44.3",
       "license": "MIT",
       "repository": "https://code.haverbeke.berlin/prosemirror/prosemirror-view",
       "texts": [52]

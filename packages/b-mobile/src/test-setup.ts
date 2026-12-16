@@ -32,6 +32,13 @@ if (typeof ResizeObserver === 'undefined') {
     ResizeObserverStub;
 }
 
+// jsdom 31.1 added window.matchMedia, answering for a 1024px-wide screen, which turns on the wide
+// layout (e.g. SCR-10's always-open date picker). b-mobile's tests assume a phone, so take it away:
+// the app treats "no matchMedia" as narrow and touch. Tests that need a match stub their own.
+if (typeof window !== 'undefined') {
+  delete (window as { matchMedia?: unknown }).matchMedia;
+}
+
 // findBy*/waitFor give up after 1s by default — too tight for a loaded (or Windows) CI runner
 // rendering Ionic screens, where it produced "Unable to find…" failures that pass on a quiet
 // machine (b-oss#221). A larger ceiling doesn't slow tests that succeed: they resolve as soon as
