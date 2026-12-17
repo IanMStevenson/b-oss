@@ -220,7 +220,7 @@
     { "name": "com.google.guava:listenablefuture", "version": "1.0", "licences": [0] },
     { "name": "com.squareup.okio:okio", "version": "3.4.0", "licences": [0] },
     { "name": "com.squareup.okio:okio-jvm", "version": "3.4.0", "licences": [0] },
-    { "name": "io.ionic.libs:ioncamera-android", "version": "1.0.3", "licences": [4] },
+    { "name": "io.ionic.libs:ioncamera-android", "version": "1.0.5", "licences": [4] },
     { "name": "io.ionic.libs:ionfilesystem-android", "version": "2.0.0", "licences": [4] },
     { "name": "io.ionic.libs:ionfiletransfer-android", "version": "2.0.0", "licences": [4] },
     { "name": "io.ionic.libs:iongeolocation-android", "version": "3.0.0", "licences": [4] },

@@ -18,7 +18,7 @@
     "@b-oss/b-wrap26-core": "*",
     "@fontsource/anton": "5.3.1",
     "@fontsource/inter": "5.3.1",
-    "playwright-core": "^1.65.2"
+    "playwright-core": "^1.66.0"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
