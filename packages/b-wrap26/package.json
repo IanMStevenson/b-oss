@@ -5,7 +5,7 @@
   "type": "module",
   "description": "b-wrap26, the unofficial year-in-review for a Blipfoto journal: the Cloudflare Worker, D1 records and wrap workflow.",
   "scripts": {
-    "build": "tsc && node scripts/build-web.mjs",
+    "build": "npm run build --workspace=@b-oss/b-wrap26-core && tsc && node scripts/build-web.mjs",
     "build:web": "node scripts/build-web.mjs",
     "typecheck": "tsc --noEmit && tsc -p web",
     "test": "vitest run",
