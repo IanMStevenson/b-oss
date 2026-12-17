@@ -161,9 +161,7 @@ export ANDROID_HOME=$HOME/Android/Sdk && npm run build -w @b-oss/b-mobile && (cd
 
 Takes ~2 min cold; produces an unsigned APK (`app-release-unsigned.apk`), nothing is uploaded. Gradle's JVM
 ignores `HTTP(S)_PROXY`, so behind a proxy set `systemProp.http(s).proxyHost/proxyPort` in
-`~/.gradle/gradle.properties`. `lintRelease` currently fails on one error
-(`PermissionImpliesUnsupportedChromeOsHardware`: the CAMERA permission lacks a
-`<uses-feature android:name="android.hardware.camera" android:required="false"/>`), tracked on b-oss#330.
+`~/.gradle/gradle.properties`.
 
 ### Regenerating the b-mobile native Android licence list
 
