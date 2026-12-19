@@ -3,13 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 
-import {
-  containerRenderer,
-  ENCODING_MS,
-  forward,
-  IDLE_MS,
-  type ContainerLike,
-} from '../container.js';
+import { BUSY_MS, containerRenderer, forward, IDLE_MS, type ContainerLike } from '../container.js';
 
 /** A container that answers after `after` tries. */
 function fake(after: number, running = false) {
@@ -68,16 +62,32 @@ describe('forward', () => {
   });
 });
 
-describe('forward, encoding a video', () => {
-  it('allows a longer idle time until the video is back', async () => {
+describe('forward, idle time', () => {
+  it.each(['render', 'video'])('is long until the %s is back, then short', async (job) => {
     const { container } = fake(0, true);
     const set: number[] = [];
     container.setInactivityTimeout = (ms) => Promise.resolve(void set.push(ms));
+    await forward(container, `http://renderer/${job}`, {}, pause);
+    expect(set).toEqual([BUSY_MS, IDLE_MS]);
+  });
+
+  it('stays long while another request is still in hand', async () => {
+    const set: number[] = [];
+    let finish = (): void => {};
+    const slow = new Promise<Response>((resolve) => {
+      finish = () => resolve(new Response('ok'));
+    });
+    const { container } = fake(0, true);
+    container.setInactivityTimeout = (ms) => Promise.resolve(void set.push(ms));
+    container.getTcpPort = () => ({
+      fetch: (url) => (url.endsWith('/render') ? slow : Promise.resolve(new Response('ok'))),
+    });
+    const first = forward(container, 'http://renderer/render', {}, pause);
     await forward(container, 'http://renderer/video', {}, pause);
-    expect(set).toEqual([IDLE_MS, ENCODING_MS, IDLE_MS]);
-    set.length = 0;
-    await forward(container, 'http://renderer/render', {}, pause);
-    expect(set).toEqual([IDLE_MS]);
+    expect(set.at(-1)).toBe(BUSY_MS);
+    finish();
+    await first;
+    expect(set.at(-1)).toBe(IDLE_MS);
   });
 });
 

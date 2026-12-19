@@ -61,5 +61,8 @@ async function drawFiles(): Promise<void> {
   }
 }
 
-if (values.serve) renderServer().listen(Number(values.serve), values.host);
-else await drawFiles();
+if (values.serve) {
+  // As the container's first process, Node ignores a request to stop unless it is handled.
+  process.once('SIGTERM', () => process.exit(0));
+  renderServer().listen(Number(values.serve), values.host);
+} else await drawFiles();
