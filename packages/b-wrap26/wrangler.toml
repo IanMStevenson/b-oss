@@ -33,7 +33,8 @@ class_name = "WrapWorkflow"
 class_name = "RenderContainer"
 image = "../b-wrap26-render/docker/Dockerfile"
 image_build_context = "../b-wrap26-render/dist/image"
-instance_type = "standard-2"
+# 3 GiB is the least a whole vCPU may have. Memory is billed for as long as a container runs.
+instance_type = { vcpu = 1, memory_mib = 3072, disk_mb = 6000 }
 max_instances = 2
 
 [[durable_objects.bindings]]
