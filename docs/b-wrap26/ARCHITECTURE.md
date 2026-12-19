@@ -145,5 +145,5 @@ For the admin screen (b-oss#1138): one row of `daily_counts` per day and measure
 - Each wrap or video marked failed writes one log line (job id, reason, stage; no username).
 - Caps on concurrent renders (`MAX_RENDERS`) and on wraps per month (`MONTHLY_CAP`, checked when a wrap is started). A wrap can be made again 24 hours after one finishes, and started at most three times in a day (UTC). Failed and cancelled wraps count only towards the three starts. The daily limits are enforced from `usage` and the monthly cap from `months`, so deleting a wrap resets neither. Videos have the same daily rules of their own (`video_usage`), and no monthly cap. Usernames in `ADMINS` are not held to the daily rules; the monthly cap still applies to them.
 - Videos share the drawing slots and give way to wraps: no video takes a slot while a wrap is waiting for one, and where there is more than one slot, videos never hold them all. A renderer takes one job at a time.
-- While a video is encoding, its container is allowed a longer idle time (15 minutes instead of 2).
+- A renderer container is left running for 20 seconds after its last job, and allowed 15 minutes while it has one in hand.
 - No e-mail in the first version; a possible later feature.
