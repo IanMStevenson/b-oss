@@ -11,7 +11,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "msw": "^3.0.10",
+    "msw": "^3.0.12",
     "vitest": "^5.1.2"
   }
 }
