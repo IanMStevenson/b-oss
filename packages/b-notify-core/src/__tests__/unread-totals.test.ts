@@ -48,7 +48,7 @@ describe('fetchUnreadTotals', () => {
       fetch: custom,
     });
     expect(totals).toEqual({ comments: 1, notifications: 2 });
-    expect(String(custom.mock.calls[0][0])).toMatch(
+    expect(custom.mock.calls[0][0]).toMatch(
       /^http:\/\/stub\.test\/4\/messages\/totals\/unread\.json/,
     );
   });
