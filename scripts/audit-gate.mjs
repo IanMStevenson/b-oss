@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 // The dependency audit gate (b-oss#1083): `npm audit --omit=dev` fails on any high or critical advisory
-// except those listed in scripts/audit-allowlist.json, which are advisories already dismissed on GitHub
-// with a recorded reason. Replaces `npm audit --omit=dev --audit-level=high` in the release and nightly
-// workflows so a dismissed advisory with no available fix does not block a release, while a new one still does.
+// except those listed in scripts/audit-allowlist.json, which are advisories accepted with a recorded
+// reason (and dismissed on GitHub where there is a Dependabot alert). Replaces `npm audit --omit=dev --audit-level=high` in the release and nightly
+// workflows so an accepted advisory with no available fix does not block a release, while a new one still does.
 //
 //   node scripts/audit-gate.mjs        # exit 1 and list the advisories if any are not allowed
 
