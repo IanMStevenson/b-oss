@@ -18,6 +18,10 @@ updates:
         versions: ["9.x"]
       - dependency-name: "@capacitor/file-transfer"
         versions: ["3.x"]
+      # TypeScript 7 waits for typescript-eslint support (#1182). Delete this in that upgrade.
+      # Only 7.x is ignored, so 6.x updates and 8 onwards are still reported.
+      - dependency-name: "typescript"
+        versions: ["7.x"]
     groups:
       # vitest and @vitest/* have exact peer deps on each other, so split PRs can't install (#426)
       vitest:
