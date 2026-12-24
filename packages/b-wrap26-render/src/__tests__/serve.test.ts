@@ -44,14 +44,19 @@ describe('renderServer', () => {
 
   it('turns a second caller away while drawing', async () => {
     let finish = (): void => {};
+    let started = (): void => {};
+    const drawing = new Promise<void>((resolve) => (started = resolve));
     const url = await start(
       () =>
-        new Promise<Manifest>((resolve) => (finish = () => resolve({ ...manifest, cards: [] }))),
+        new Promise<Manifest>((resolve) => {
+          finish = () => resolve({ ...manifest, cards: [] });
+          started();
+        }),
     );
     const first = post(url);
-    await expect
-      .poll(async () => ((await (await fetch(url)).json()) as { busy: boolean }).busy)
-      .toBe(true);
+    // `busy` is set before the body is read, so wait for the draw itself or `finish` is a no-op.
+    await drawing;
+    expect(await (await fetch(url)).json()).toEqual({ busy: true });
     expect((await post(url)).status).toBe(503);
     finish();
     expect((await first).status).toBe(200);
