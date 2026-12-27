@@ -238,7 +238,7 @@ After the end date, every address shows: "b-wrap26 has closed. Stored wraps have
 
 Opened only by its address, `/#admin`, after signing in as one of the names in `ADMINS`. Anyone else sees "There is nothing here." It needs no wrap. The same names have no once-a-day limit on wraps or videos.
 
-A graph for each of eight counts, from new users to link views: the all-time total large at the top right, columns by day below it, each graph on its own scale with the top value at the left, the first day at the foot and today's count on the right. Touching or hovering a column gives its day (or week) and count. Today's column is a different shade. Above them a switch: 14 days (the default), 30 days, All; All draws a column for each week once there are more than 45 days. What each count means is in a note under the graphs ([daily counts](ARCHITECTURE.md#daily-counts)).
+A graph for each of ten counts, from new users to cards downloaded for Help promote Blipfoto: the all-time total large at the top right, columns by day below it, each graph on its own scale with the top value at the left, the first day at the foot and today's count on the right. Touching or hovering a column gives its day (or week) and count. Today's column is a different shade. Above them a switch: 14 days (the default), 30 days, All; All draws a column for each week once there are more than 45 days. What each count means is in a note under the graphs ([daily counts](ARCHITECTURE.md#daily-counts)).
 
 ## Not in the first version
 
@@ -252,3 +252,4 @@ E-mail when a wrap is ready; year-on-year comparison; places and tags cards; pos
 - Two choices: **Your 2026 posts** (the member's number, or 365; not offered when it is 365) and **Photos on your phone** ("Thousands", or a number typed in).
 - Four 9:16 cards, each a grid of the member's thumbnails fading into the text, each with **Download PNG** (1080×1920). Four across on a wide window, one column on a phone.
 - A protected journal is told the cards show its photos to anyone they are sent to.
+- Signing in here without a finished wrap signs out other devices, as going on to 4 does.
