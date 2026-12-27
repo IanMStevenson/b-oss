@@ -8,6 +8,7 @@ import { CLOSES_AT, dropToken, heldToken, storeToken, usageHash, type Context } 
 import { randomId } from './crypto.js';
 import {
   createJob,
+  deleteInvite,
   deleteShare,
   getJob,
   getToken,
@@ -19,6 +20,7 @@ import {
 } from './db.js';
 import { getJson, videoKey, wrapPrefix } from './files.js';
 import { forgetJob, forgetMember } from './forget.js';
+import { invitePhoto, inviteStatus } from './invite.js';
 import { failJob } from './job.js';
 import { mayStart, mayStartVideo, noteStart } from './limits.js';
 import { serveVideo } from './range.js';
@@ -173,6 +175,19 @@ async function card(
   });
 }
 
+async function photo(ctx: Context, session: Session, index: number): Promise<Response> {
+  const image = await invitePhoto(ctx, session.member, index);
+  if (!image) return error(404, 'not-found');
+  return new Response(image, {
+    // The pages ask with the list's date in the address, so a new list is a new address.
+    headers: {
+      ...SECURITY,
+      'Content-Type': 'image/jpeg',
+      'Cache-Control': 'private, max-age=3600',
+    },
+  });
+}
+
 async function privateVideo(ctx: Context, session: Session, request: Request): Promise<Response> {
   const wrap = await getWrap(ctx.db, session.member);
   const video = wrap ? await videoOf(ctx, wrap) : null;
@@ -240,7 +255,14 @@ export async function handle(ctx: Context, request: Request): Promise<Response> 
   const cardRoute = /^GET \/api\/wrap\/cards\/(\d{1,2})$/.exec(route);
   if (cardRoute) return card(ctx, session, request, Number(cardRoute[1]));
 
+  const photoRoute = /^GET \/api\/invite\/photos\/(\d{1,3})$/.exec(route);
+  if (photoRoute) return photo(ctx, session, Number(photoRoute[1]));
+
   switch (route) {
+    case 'GET /api/invite': {
+      const invite = await inviteStatus(ctx, member);
+      return invite ? json(invite) : error(404, 'not-found');
+    }
     case 'GET /api/wrap':
       return status(ctx, session);
     case 'GET /api/admin/stats':
@@ -274,6 +296,7 @@ export async function handle(ctx: Context, request: Request): Promise<Response> 
       return json({ deleted: true }, 200, signedOut(request));
     case 'DELETE /api/session':
       await endSessions(ctx, member, ctx.now() + 1);
+      await deleteInvite(ctx.db, member);
       // A wrap being made keeps its token, so that closing the page does not stop it.
       if ((await getToken(ctx.db, member))?.purpose === 'consent') await dropToken(ctx, member);
       return signOutDone(request);

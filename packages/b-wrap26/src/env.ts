@@ -3,7 +3,7 @@
 
 import { BlipfotoClient } from '@b-oss/b-api';
 
-import { blipfotoFetch } from './blipfoto-fetch.js';
+import { blipfotoFetch, blipfotoPhoto } from './blipfoto-fetch.js';
 import { containerRenderer, containerVideoMaker } from './container.js';
 import type { Context } from './context.js';
 import { r2Files } from './files.js';
@@ -64,6 +64,7 @@ export function context(env: Env): Context {
     db: env.DB,
     files: r2Files(env.FILES),
     api: (token) => new BlipfotoClient(token, env.BLIPFOTO_API_URL || undefined, blipfotoFetch),
+    photo: blipfotoPhoto,
     ...renderers(env, maxRenders),
     startWorkflow: async (params) => {
       await env.WRAP.create({ id: params.jobId, params, retention: RETENTION });

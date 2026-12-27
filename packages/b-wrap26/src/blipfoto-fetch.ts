@@ -17,3 +17,12 @@ export const blipfotoFetch: FetchImpl = async (input, init) => {
   const body = await response.arrayBuffer();
   return new Response(body.byteLength ? body : null, response);
 };
+
+export async function blipfotoPhoto(url: string): Promise<ArrayBuffer | null> {
+  try {
+    const response = await fetch(url, { signal: AbortSignal.timeout(BLIPFOTO_TIMEOUT_MS) });
+    return response.ok ? await response.arrayBuffer() : null;
+  } catch {
+    return null;
+  }
+}

@@ -8,6 +8,7 @@ import { chooser } from './chooser.js';
 import { button, date, esc, when } from './html.js';
 import { adminPage } from './admin-views.js';
 import { contactPage } from './contact-views.js';
+import { inviteScreen } from './invite-views.js';
 import { createLink, manageLink } from './link-views.js';
 import { back, progress, row, titled, type Local } from './parts.js';
 import type { Screen } from './screen.js';
@@ -20,6 +21,9 @@ const SOURCE = 'https://github.com/IanMStevenson/b-oss';
 
 const external = (href: string, label: string): string =>
   `<a href="${esc(href)}" target="_blank" rel="noopener">${esc(label)}</a>`;
+
+const inviteChoice = (icon: string): string =>
+  `<div class="choices"><a class="choice" href="#invite">${icon}<span class="text"><b>Invite someone to Blipfoto</b><span>Cards with your 2026 photos, to post and ask people to join in 2027.</span></span></a></div>`;
 
 const signIn = (label: string, again = false): string =>
   `<a class="button go" href="/auth/login${again ? '?again=1' : ''}">${esc(label)}</a>`;
@@ -45,7 +49,7 @@ function welcome(notice: 'declined' | 'failed' | 'unconfirmed' | null, unlocked:
 <p class="dim">Nothing is shared unless you share it.</p>${
     unlocked
       ? `${row(signIn(said ? 'Try again' : 'Sign in with Blipfoto'))}
-<p class="dim">Made one already? Sign in on any phone or computer to get back to it.</p>`
+<p class="dim">Made one already? Sign in on any phone or computer to get back to it.</p>${inviteChoice(icon('invite'))}`
       : '<p class="soon">Coming Soon!</p>'
   }`;
 }
@@ -146,6 +150,7 @@ const ICONS = {
   look: '<rect x="8" y="3" width="12" height="18" rx="2"/><path d="M4 6v12"/>',
   link: '<path d="M10 14a4 4 0 0 0 6 .5l3-3a4 4 0 0 0-5.7-5.7L12 7"/><path d="M14 10a4 4 0 0 0-6-.5l-3 3a4 4 0 0 0 5.7 5.7L12 17"/>',
   video: '<rect x="3" y="6" width="12" height="12" rx="2"/><path d="M15 10.5 21 7v10l-6-3.5"/>',
+  invite: '<circle cx="9" cy="8" r="3.5"/><path d="M3 20a6 6 0 0 1 12 0M18 8v6M15 11h6"/>',
   download: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
 };
 
@@ -169,7 +174,7 @@ function ready(status: WrapStatus, local: Local): string {
       : '';
   return `<h1>${heading}</h1>${replacing}<div class="cover"><a href="#view"><img src="${cardUrl(wrap.id, 1)}" alt="${esc(wrap.cards[0]?.alt ?? 'Your cover card')}"></a><p class="dim">Made on ${date(wrap.madeAt)}. Figures are as they were then.</p></div>
 <div class="choices">${choice('#view', 'look', 'Look through your cards', 'Enjoy it yourself first. Nothing is shared.')}${choice('#link', 'link', status.share ? 'Share a web link <em>Link is on</em>' : 'Share a web link', 'Send to friends and family by message or e-mail, or post it on Facebook. They can tap through to your blips.')}${choice('#video', 'video', `Make a video${video}`, 'For Instagram Reels, TikTok or a WhatsApp status. Add music in the app you post from.')}${choice('#download', 'download', 'Download the images', 'For Instagram or Facebook stories, or to keep or print your favourites.')}</div>
-<p class="dim">Not sure? Look through your cards first. You can come back here at any time, from any device.</p>
+<p class="dim">Not sure? Look through your cards first. You can come back here at any time, from any device.</p>${inviteChoice(icon('invite'))}
 ${status.refusal ? `<p class="dim">${refused(status.refusal)}</p>` : ''}${row(button('Make it again', 'again', { disabled: status.refusal !== null || (job !== null && job.state !== 'failed') }), '<a class="button bad" href="#delete">Delete my wrap</a>', button('Sign out', 'sign-out'))}`;
 }
 
@@ -199,6 +204,7 @@ function about(status: WrapStatus | null): string {
   return `${titled('About and privacy', status ? '#ready' : '#')}
 ${section('Who runs it', 'Blipfoto Wrap26 is an experimental project from Blipfoto, run by the Wrap26 team. Your data is held on behalf of Blipfoto, with the help of service providers such as Cloudflare (hosting) and Web3Forms (Contact messages). You can contact the Wrap26 team directly for support, through Contact. For more about Blipfoto, see <a href="https://www.blipfoto.com/" target="_blank" rel="noopener">blipfoto.com</a>.')}
 ${section('What is read', 'With your permission, read-only: your 2026 blips with their figures, camera details and comments, your followers and who you follow, and your total of unread comments. Reading a blip with its comments marks your unread comments on it as read.')}
+${section('Invite cards', 'If you make invite cards we read the list of your 2026 blips, keeping the number of them and the addresses of up to 144 thumbnails for up to seven days, or until you sign out. No blip is opened, so nothing is marked as read. The cards are drawn in your browser.')}
 ${section('What is stored', 'The figures worked out from your year, the card images and your video if you make one, until you delete them or until 31 March 2027. What is read along the way is deleted as soon as your cards are drawn.')}
 ${section('Your sign-in', 'The key Blipfoto gives us is stored encrypted only while your wrap is being made, then ended. If you sign in and do not go on, it is ended within about an hour. A cookie keeps you signed in to this site for 7 days.')}
 ${section('Shared links', 'Nothing is shared unless you make a link. Anyone with it can see the cards you chose, without signing in, until you turn it off. If you make your wrap again, the link shows the new cards.')}
@@ -221,6 +227,8 @@ export function render(screen: Screen, local: Local, now: number): string {
       return making(screen.status, now);
     case 'problem':
       return problem(screen.status);
+    case 'invite':
+      return inviteScreen(screen.status !== null);
     case 'ready':
       return ready(screen.status, local);
     case 'view':

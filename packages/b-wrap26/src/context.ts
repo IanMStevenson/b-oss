@@ -42,6 +42,8 @@ export interface Context {
   files: Files;
   /** A client acting with `token`: a member's, or the app's own id. */
   api: (token: string) => Api;
+  /** A thumbnail's bytes, or null when it cannot be fetched. */
+  photo: (url: string) => Promise<ArrayBuffer | null>;
   renderer: Renderer;
   videoMaker: VideoMaker;
   startWorkflow: (run: WorkflowRun) => Promise<void>;

@@ -243,3 +243,12 @@ A graph for each of eight counts, from new users to link views: the all-time tot
 ## Not in the first version
 
 E-mail when a wrap is ready; year-on-year comparison; places and tags cards; posting directly to social platforms.
+
+## 19. Invite cards
+
+**Who:** anyone, at `#invite`. Offered on Welcome and on Your wrap is ready. No wrap needed.
+
+- Signed out, or nothing read yet: what the cards are and what is read, and **Sign in with Blipfoto**.
+- Two choices: **Your 2026 posts** (the member's number, or 365; not offered when it is 365) and **Photos on your phone** ("Thousands", or a number typed in).
+- Four 9:16 cards, each a grid of the member's thumbnails fading into the text, each with **Download PNG** (1080×1920). Four across on a wide window, one column on a phone.
+- A protected journal is told the cards show its photos to anyone they are sent to.

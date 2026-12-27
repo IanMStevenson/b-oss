@@ -14,6 +14,7 @@ import {
 } from './api.js';
 import { fetched } from './prefetch.js';
 import { header } from './chrome.js';
+import { mountInvite } from './invite-page.js';
 import {
   canShareImages,
   canShareVideos,
@@ -79,6 +80,7 @@ function draw(): void {
   const { bar, drawer } = header(screen);
   const body = render(screen, local, Date.now());
   document.body.classList.toggle('viewing', screen.name === 'view');
+  document.body.classList.toggle('inviting', screen.name === 'invite');
   // Redrawn only on a change, so that a poll does not disturb focus or reload images.
   const next = `${bar}\n${drawer}\n${body}`;
   if (next === shown) return;
@@ -93,6 +95,9 @@ function draw(): void {
       .querySelector(`video[data-keep="${CSS.escape(playing.dataset['keep'] ?? '')}"]`)
       ?.replaceWith(playing);
   }
+  const invite = document.getElementById('invite');
+  const mine = status();
+  if (invite && mine) void mountInvite(invite, mine.username, mine.protected);
 }
 
 /** Fetches what the screen offers to share, so that it is in hand when Share is tapped. */

@@ -107,3 +107,12 @@ CREATE TABLE IF NOT EXISTS daily_counts (
   count INTEGER NOT NULL,
   PRIMARY KEY (day, measure)
 );
+
+-- What a member's invite cards are drawn from: the year's blip count and thumbnail addresses
+-- (a JSON list). Removed after seven days, on sign out and on Delete.
+CREATE TABLE IF NOT EXISTS invites (
+  member TEXT PRIMARY KEY,
+  count INTEGER NOT NULL,
+  photos TEXT NOT NULL,
+  made_at INTEGER NOT NULL
+);
