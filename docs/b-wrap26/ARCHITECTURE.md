@@ -89,7 +89,7 @@ D1 tables are defined in [`schema.sql`](../../packages/b-wrap26/src/schema.sql).
 
 ## Invite cards
 
-Cards that invite people to Blipfoto (b-oss#1191), for any member, with or without a wrap. Sign-in reads only the journal list (`entries/journal`), so no blip is opened and nothing is marked as read, and the token is ended straight away. The pages draw the cards on a canvas and save them as PNGs: no Workflow, container or stored image. Blipfoto's image host sends no CORS header, and a canvas holding its images could not be saved, so the Worker passes each photo through. It takes no address from the browser, only a number into the member's own list. This adds the `invites` table.
+Cards that invite people to Blipfoto (b-oss#1191), for any member, with or without a wrap. Sign-in reads only the journal list (`entries/journal`), so nothing is marked as read, and the token is ended straight away. (A member with a stored wrap has up to three blips read, without comments, to check the name is still theirs.) The pages draw the cards on a canvas and save them as PNGs: no Workflow, container or stored image. Blipfoto's image host sends no CORS header, and a canvas holding its images could not be saved, so the Worker passes each photo through. It takes no address from the browser, only a number into the member's own list. This adds the `invites` table.
 
 ## Daily counts
 
