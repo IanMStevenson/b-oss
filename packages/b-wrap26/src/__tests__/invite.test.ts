@@ -7,6 +7,7 @@ import { inviteList } from '@b-oss/b-wrap26-core';
 import { describe, expect, it } from 'vitest';
 
 import { getInvite, getToken } from '../db.js';
+import { adminStats } from '../stats.js';
 import { sweep } from '../sweep.js';
 import { browser } from './browser.js';
 import { world, type World } from './fakes.js';
@@ -57,6 +58,20 @@ describe('invite cards', () => {
     w.clock.now += 8 * 24 * 60 * 60 * 1000;
     await sweep(w.ctx);
     expect(await getInvite(w.ctx.db, 'owner')).toBeNull();
+  });
+
+  it('counts each person once, and every card downloaded', async () => {
+    const w = world();
+    await invited(w);
+    const { b } = await invited(w);
+    await b.send('POST', '/api/invite/download');
+    await b.send('POST', '/api/invite/download');
+    const other = browser(w);
+    await other.signIn('Somebody');
+    expect((await other.send('POST', '/api/invite/download')).status).toBe(404);
+    const { totals } = await adminStats(w.ctx);
+    expect(totals['invite-users']).toBe(1);
+    expect(totals['invite-downloads']).toBe(2);
   });
 
   it('spreads a long year across the grid', async () => {

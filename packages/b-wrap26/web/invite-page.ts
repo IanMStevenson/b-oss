@@ -5,6 +5,7 @@
 // saves a card as a PNG. It builds its part of the page once, so that a redraw of the rest does
 // not disturb what has been chosen.
 
+import { send } from './api.js';
 import { inviteCards, phoneCount, type InviteCard } from './invite-cards.js';
 import { cardFonts, paint } from './invite-paint.js';
 import { inviteBody, inviteIntro, type Invite } from './invite-views.js';
@@ -47,6 +48,7 @@ function save(canvas: HTMLCanvasElement, name: string): void {
     link.href = URL.createObjectURL(blob);
     link.download = name;
     link.click();
+    void send('POST', '/api/invite/download');
     setTimeout(() => URL.revokeObjectURL(link.href), 60_000);
   }, 'image/png');
 }

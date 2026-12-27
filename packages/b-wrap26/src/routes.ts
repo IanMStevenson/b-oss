@@ -263,6 +263,11 @@ export async function handle(ctx: Context, request: Request): Promise<Response> 
       const invite = await inviteStatus(ctx, member);
       return invite ? json(invite) : error(404, 'not-found');
     }
+    case 'POST /api/invite/download':
+      // A card saved: the browser draws it, so only the page knows.
+      if (!(await inviteStatus(ctx, member))) return error(404, 'not-found');
+      await count(ctx, 'invite-downloads');
+      return json({ counted: true });
     case 'GET /api/wrap':
       return status(ctx, session);
     case 'GET /api/admin/stats':

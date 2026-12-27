@@ -7,7 +7,9 @@
 import { inviteList, type InviteList } from '@b-oss/b-wrap26-core';
 
 import { YEAR, type Api, type Context } from './context.js';
-import { getInvite, putInvite, type InviteRow } from './db.js';
+import { hmac } from './crypto.js';
+import { addInviteUser, getInvite, hasInviteUser, putInvite, type InviteRow } from './db.js';
+import { count } from './stats.js';
 
 /** As long as a sign-in. */
 export const INVITE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -16,8 +18,26 @@ export const readInvite = (api: Api, username: string): Promise<InviteList> =>
   inviteList(api, username, YEAR);
 
 export async function keepInvite(ctx: Context, member: string, list: InviteList): Promise<void> {
-  const { count, photos } = list;
-  await putInvite(ctx.db, { member, count, photos: JSON.stringify(photos), made_at: ctx.now() });
+  const { count: blips, photos } = list;
+  await putInvite(ctx.db, {
+    member,
+    count: blips,
+    photos: JSON.stringify(photos),
+    made_at: ctx.now(),
+  });
+  await countUser(ctx, member);
+}
+
+/** Once for each member, ever. Like any count, failing to keep it stops nothing. */
+async function countUser(ctx: Context, member: string): Promise<void> {
+  try {
+    const hash = await hmac(ctx.config.signingKey, `invite.${member}`);
+    if (await hasInviteUser(ctx.db, hash)) return;
+    await addInviteUser(ctx.db, hash);
+    await count(ctx, 'invite-users');
+  } catch {
+    console.warn('[b-wrap26] a count was not kept');
+  }
 }
 
 async function current(ctx: Context, member: string): Promise<InviteRow | null> {

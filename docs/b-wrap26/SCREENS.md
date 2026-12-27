@@ -244,7 +244,7 @@ A graph for each of eight counts, from new users to link views: the all-time tot
 
 E-mail when a wrap is ready; year-on-year comparison; places and tags cards; posting directly to social platforms.
 
-## 19. Invite cards
+## 19. Help promote Blipfoto
 
 **Who:** anyone, at `#invite`. Offered on Welcome and on Your wrap is ready. No wrap needed.
 

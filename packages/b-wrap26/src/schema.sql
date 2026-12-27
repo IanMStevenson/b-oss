@@ -116,3 +116,8 @@ CREATE TABLE IF NOT EXISTS invites (
   photos TEXT NOT NULL,
   made_at INTEGER NOT NULL
 );
+
+-- Who has made invite cards, so that each is counted once. Outlives Delete. Holds no username.
+CREATE TABLE IF NOT EXISTS invite_users (
+  member_hash TEXT PRIMARY KEY
+);

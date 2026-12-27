@@ -21,7 +21,7 @@ export const inviteIntro = (): string =>
 <p class="dim">You sign in with Blipfoto (read-only). We read the list of your 2026 blips. Nothing is marked as read and nothing is posted for you.</p>${signIn('Sign in with Blipfoto')}</div>`;
 
 export function inviteScreen(signedIn: boolean): string {
-  return `${titled('Invite cards', '#')}${signedIn ? '<div id="invite"><p class="centred">Loading…</p></div>' : inviteIntro()}`;
+  return `${titled('Help promote Blipfoto', '#')}${signedIn ? '<div id="invite"><p class="centred">Loading…</p></div>' : inviteIntro()}`;
 }
 
 const choice = (name: string, value: string, checked: boolean, label: string): string =>

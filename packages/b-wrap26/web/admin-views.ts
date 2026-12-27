@@ -121,7 +121,7 @@ export function adminScreen(stats: AdminStats, range: AdminRange, now: number): 
 ${choose}
 <p class="dim centred">The big number on each graph is the total for all time.</p>
 <div class="graphs">${MEASURES.map((m) => graph(m, stats, columns, todays?.[m.key] ?? 0)).join('')}</div>
-<p class="dim">A card download counts once per save or zip, not per card in it. Shares count when Share is tapped, for cards or a video, whether or not it was then sent. Link views are visits to the link's page, previews from messaging apps included. Each graph has its own scale. After ${MOST_DAYS} days, All shows a column for each week.</p>`;
+<p class="dim">A card download counts once per save or zip, not per card in it. Shares count when Share is tapped, for cards or a video, whether or not it was then sent. Link views are visits to the link's page, previews from messaging apps included. Help promote counts each person once, on the first day they sign in for it, and each card downloaded. Each graph has its own scale. After ${MOST_DAYS} days, All shows a column for each week.</p>`;
 }
 
 /** What the screen shows before its counts have arrived, and to anyone not allowed them. */
