@@ -246,7 +246,7 @@ E-mail when a wrap is ready; year-on-year comparison; places and tags cards; pos
 
 ## 19. Help promote Blipfoto
 
-**Who:** anyone, at `#invite`. Offered on Welcome and on Your wrap is ready. No wrap needed.
+**Who:** anyone, at `#invite`. Offered on Welcome, Before we start and Your wrap is ready. No wrap needed.
 
 - Signed out, or nothing read yet: what the cards are and what is read, and **Sign in with Blipfoto**.
 - Two choices: **Your 2026 posts** (the member's number, or 365; not offered when it is 365) and **Photos on your phone** ("Thousands", or a number typed in).

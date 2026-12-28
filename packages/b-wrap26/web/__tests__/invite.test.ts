@@ -5,12 +5,26 @@ import { describe, expect, it } from 'vitest';
 
 import { inviteCards, phoneCount } from '../invite-cards.js';
 import { inviteBody, inviteScreen } from '../invite-views.js';
+import type { WrapStatus } from '../api.js';
 import { screenFor } from '../screen.js';
+import { render, type Local } from '../views.js';
 
 describe('invite cards', () => {
   it('has its own screen, signed in or not', () => {
     expect(screenFor({ kind: 'signed-out' }, '#invite', '').name).toBe('invite');
     expect(inviteScreen(false)).toContain('/auth/login?to=invite');
+  });
+
+  it('can be got back to from Before we start', () => {
+    const status = {
+      username: 'Owner',
+      wrap: null,
+      job: null,
+      consentPending: false,
+      refusal: null,
+    };
+    const screen = { name: 'before' as const, status: status as unknown as WrapStatus };
+    expect(render(screen, {} as Local, 0)).toContain('href="#invite"');
   });
 
   it("says the member's figures, or the ones chosen", () => {

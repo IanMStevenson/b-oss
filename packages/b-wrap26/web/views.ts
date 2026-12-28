@@ -62,7 +62,7 @@ function refused(refusal: NonNullable<WrapStatus['refusal']>): string {
   return `That is enough tries for today: try again after ${when(refusal.again)}.`;
 }
 
-function before(status: WrapStatus, local: Local): string {
+function beforeBody(status: WrapStatus, local: Local): string {
   const head = `<h1>Before we start</h1><p>Signed in as <b>${esc(status.username)}</b>.</p>`;
   const cancel = button('Cancel and sign out', 'sign-out');
   if (status.refusal)
@@ -86,6 +86,10 @@ function before(status: WrapStatus, local: Local): string {
 ${status.protected ? '<div class="box">Your journal is protected. Your wrap is private unless you choose to share it.</div>' : ''}
 ${progress(local)}${row(button('Continue', 'start', { style: 'go', disabled: local.unread === undefined || local.busy !== null }), cancel)}`;
 }
+
+/** Someone who came only to help promote gets back to it from here. */
+const before = (status: WrapStatus, local: Local): string =>
+  `${beforeBody(status, local)}${inviteChoice(icon('invite'))}`;
 
 const PAUSES = {
   limit: "Pausing for Blipfoto's request limit. Resuming",
