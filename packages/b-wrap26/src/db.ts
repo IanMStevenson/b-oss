@@ -421,6 +421,38 @@ export const setSessionsFrom = (db: DbLike, account: string, from: number) =>
 export const deletePlainAccounts = (db: DbLike) =>
   run(db, "DELETE FROM accounts WHERE member NOT LIKE 'h:%'");
 
+export interface InviteRow {
+  member: string;
+  count: number;
+  photos: string;
+  made_at: number;
+}
+
+export const getInvite = (db: DbLike, member: string) =>
+  first<InviteRow>(db, 'SELECT * FROM invites WHERE member = ?', member);
+
+export const putInvite = (db: DbLike, row: InviteRow) =>
+  run(
+    db,
+    'INSERT OR REPLACE INTO invites (member, count, photos, made_at) VALUES (?, ?, ?, ?)',
+    row.member,
+    row.count,
+    row.photos,
+    row.made_at,
+  );
+
+export const deleteInvite = (db: DbLike, member: string) =>
+  run(db, 'DELETE FROM invites WHERE member = ?', member);
+
+export const deleteInvitesBefore = (db: DbLike, before: number) =>
+  run(db, 'DELETE FROM invites WHERE made_at < ?', before);
+
+export const hasInviteUser = async (db: DbLike, hash: string) =>
+  (await first(db, 'SELECT * FROM invite_users WHERE member_hash = ?', hash)) !== null;
+
+export const addInviteUser = (db: DbLike, hash: string) =>
+  run(db, 'INSERT OR IGNORE INTO invite_users (member_hash) VALUES (?)', hash);
+
 /** Everything but `daily_counts`, which holds nothing about anyone. */
 export async function wipe(db: DbLike): Promise<void> {
   const tables = [
@@ -434,6 +466,8 @@ export async function wipe(db: DbLike): Promise<void> {
     'videos',
     'video_jobs',
     'video_usage',
+    'invites',
+    'invite_users',
   ];
   for (const table of tables) {
     await run(db, `DELETE FROM ${table}`);

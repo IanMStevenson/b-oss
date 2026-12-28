@@ -188,6 +188,7 @@ export function world(): World {
     db: testDb(),
     files,
     api: (token) => fakeApi(site, token),
+    photo: (url) => Promise.resolve(new TextEncoder().encode(url).buffer),
     renderer: () => Promise.resolve({ manifest, images: [btoa('jpeg')] }),
     videoMaker: (images) =>
       Promise.resolve(new TextEncoder().encode(`mp4 of ${images.map(atob).join(', ')}`)),

@@ -3,6 +3,10 @@
 
 @import '@b-oss/b-visual/tokens.css';
 @import '@b-oss/b-visual/themes.css';
+/* The faces the invite cards are drawn in; fetched only when used. */
+@import '@fontsource/anton/400.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/800.css';
 
 /* The Blipfoto look, local to b-wrap26: the dark title bar and the website's three accent colours.
    Re-points tokens here only; the shared tokens in b-visual are not touched. */
@@ -770,4 +774,68 @@ button.check {
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+/* Invite cards: one column on a phone, four side by side where there is room. */
+.inviting main {
+  max-width: 1200px;
+}
+.invite-choices {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+.invite-choices fieldset {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 14px 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+}
+.invite-choices legend {
+  font-size: var(--text-sm);
+  color: var(--muted);
+}
+.invite-choices input[type='text'] {
+  width: 7em;
+  font: inherit;
+  color: var(--ink);
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+}
+.invite-cards {
+  display: grid;
+  grid-template-columns: minmax(0, 360px);
+  justify-content: center;
+  gap: 24px 14px;
+}
+.invite-cards figure {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.invite-cards canvas {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  border-radius: 12px;
+  background: #212121;
+}
+.invite-cards button {
+  justify-content: center;
+}
+@media (min-width: 600px) {
+  .invite-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 900px) {
+  .invite-cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }

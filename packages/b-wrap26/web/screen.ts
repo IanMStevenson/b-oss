@@ -12,6 +12,7 @@ export type Screen =
   | { name: 'making'; status: WrapStatus }
   | { name: 'problem'; status: WrapStatus }
   | { name: 'ready'; status: WrapStatus }
+  | { name: 'invite'; status: WrapStatus | null }
   | { name: 'view'; status: WrapStatus }
   | { name: 'download'; status: WrapStatus }
   | { name: 'video'; status: WrapStatus }
@@ -31,6 +32,7 @@ export function screenFor(loaded: Loaded, hash: string, query: string): Screen {
   if (hash === '#about') return { name: 'about', status };
   if (hash === '#contact') return { name: 'contact', status };
   if (loaded.kind === 'offline') return { name: 'offline' };
+  if (hash === '#invite') return { name: 'invite', status };
   if (!status) {
     const signin = new URLSearchParams(query).get('signin');
     if (signin === 'unconfirmed') return { name: 'unconfirmed' };

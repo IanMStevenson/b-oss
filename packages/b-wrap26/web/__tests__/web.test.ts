@@ -203,8 +203,8 @@ describe('render', () => {
 
   it('gives each choice on the ready screen an icon', () => {
     const html = page(signedIn({ wrap }));
-    expect(html.match(/class="choice"/g)).toHaveLength(4);
-    expect(html.match(/<svg class="icon"/g)).toHaveLength(4);
+    expect(html.match(/class="choice"/g)).toHaveLength(5);
+    expect(html.match(/<svg class="icon"/g)).toHaveLength(5);
   });
 
   it('offers sharing only where the device can', () => {

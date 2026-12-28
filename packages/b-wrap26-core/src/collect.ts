@@ -35,7 +35,11 @@ export interface YearList {
 }
 
 /** Walks a journal, listed newest first, back as far as the start of the year. */
-export async function listYear(api: WrapApi, username: string, year: number): Promise<YearList> {
+export async function listYear(
+  api: Pick<WrapApi, 'getJournalEntries'>,
+  username: string,
+  year: number,
+): Promise<YearList> {
   const found = new Map<string, BlipEntryStub>();
   const later = new Set<string>();
   for (let pageIndex = 0; ; pageIndex++) {

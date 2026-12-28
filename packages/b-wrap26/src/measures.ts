@@ -13,6 +13,8 @@ export const MEASURES = [
   { key: 'shares', label: 'Shares started' },
   { key: 'links', label: 'Links created' },
   { key: 'link-views', label: 'Link views' },
+  { key: 'invite-users', label: 'Help promote: people' },
+  { key: 'invite-downloads', label: 'Help promote: cards downloaded' },
 ] as const;
 
 export type Measure = (typeof MEASURES)[number]['key'];

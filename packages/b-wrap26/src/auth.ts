@@ -9,9 +9,10 @@ import type { WrapStats } from '@b-oss/b-wrap26-core';
 
 import { dropToken, heldToken, revoke, storeToken, type Api, type Context } from './context.js';
 import { randomId, seal, unseal } from './crypto.js';
-import { getJob, getWrap, memberKey, type WrapRow } from './db.js';
+import { deleteInvite, getJob, getWrap, memberKey, type WrapRow } from './db.js';
 import { getJson, wrapPrefix } from './files.js';
 import { forgetJob, forgetMember } from './forget.js';
+import { keepInvite, readInvite } from './invite.js';
 import {
   cookieValue,
   endSessions,
@@ -24,6 +25,8 @@ import {
 interface State {
   state: string;
   again: boolean;
+  /** Signing in to make invite cards, not a wrap. */
+  invite?: boolean;
   until: number;
 }
 
@@ -37,6 +40,7 @@ export async function login(ctx: Context, request: Request): Promise<Response> {
   const state: State = {
     state: randomId(),
     again: new URL(request.url).searchParams.get('again') === '1',
+    invite: new URL(request.url).searchParams.get('to') === 'invite',
     until: ctx.now() + STATE_MS,
   };
   const url = new URL(ctx.config.authorizeUrl);
@@ -91,7 +95,10 @@ async function holdForConsent(
   proved: boolean,
 ): Promise<void> {
   await dropToken(ctx, session.member);
-  if (!proved) await endSessions(ctx, session.member, session.issued);
+  if (!proved) {
+    await endSessions(ctx, session.member, session.issued);
+    await deleteInvite(ctx.db, session.member);
+  }
   await storeToken(ctx, session.member, token, 'consent');
 }
 
@@ -176,9 +183,17 @@ export async function callback(ctx: Context, request: Request): Promise<Response
       protected: profile.details?.privacy === 1,
       issued: ctx.now(),
     };
+    // Read before settling, which may end the token.
+    const invite = expected.invite ? await readInvite(api, username) : null;
     const result = await settle(ctx, api, token, session, expected.again);
     if (result === 'unconfirmed') return redirect('/?signin=unconfirmed', [clear]);
-    return redirect('/', [clear, await sessionCookie(ctx, request, session)]);
+    if (invite) {
+      await keepInvite(ctx, session.member, invite);
+      // Nothing more is read, so a token settle() kept for consent is ended here.
+      if (result === 'consent') await dropToken(ctx, session.member);
+    }
+    const to = invite ? '/#invite' : '/';
+    return redirect(to, [clear, await sessionCookie(ctx, request, session)]);
   } catch (error) {
     console.warn('[b-wrap26] sign-in failed', error instanceof Error ? error.name : 'unknown');
     if (token) await revoke(ctx, token);
