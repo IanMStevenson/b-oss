@@ -7,7 +7,7 @@
 
 import { send } from './api.js';
 import { inviteCards, phoneCount, type InviteCard } from './invite-cards.js';
-import { cardFonts, paint } from './invite-paint.js';
+import { cardFonts, paint, type Shape } from './invite-paint.js';
 import { inviteBody, inviteIntro, type Invite } from './invite-views.js';
 
 const AT_ONCE = 6;
@@ -92,14 +92,15 @@ export async function mountInvite(
     const typed = data.get('count');
     return inviteCards({
       blips: data.get('blips') === '365' ? 365 : invite.count,
-      phone: data.get('phone') === 'number' && typeof typed === 'string' ? phoneCount(typed) : null,
+      phone: typeof typed === 'string' ? phoneCount(typed) : null,
     });
   };
+  const shape = (): Shape => (new FormData(form).get('shape') === 'tall' ? 'tall' : 'feed');
   const draw = (): void => {
     cards().forEach((card, i) => {
       const canvas = host.querySelector<HTMLCanvasElement>(`canvas[data-card="${i}"]`);
       if (!canvas) return;
-      paint(canvas, card, loaded, Math.floor((i * loaded.length) / 4));
+      paint(canvas, card, loaded, Math.floor((i * loaded.length) / 4), shape());
       canvas.setAttribute('aria-label', card.alt);
     });
   };
@@ -111,16 +112,9 @@ export async function mountInvite(
     button.addEventListener('click', () => {
       const i = Number(button.dataset['save']);
       const canvas = host.querySelector<HTMLCanvasElement>(`canvas[data-card="${i}"]`);
-      if (canvas) save(canvas, `${username}-blipfoto-invite-${i + 1}.png`);
+      if (canvas) save(canvas, `${username}-blipfoto-invite-${i + 1}-${shape()}.png`);
     });
   }
   form.addEventListener('submit', (event) => event.preventDefault());
-  form.addEventListener('input', (event) => {
-    // Typing a number chooses it.
-    if (event.target instanceof HTMLInputElement && event.target.name === 'count') {
-      const number = form.querySelector<HTMLInputElement>('input[value="number"]');
-      if (number) number.checked = true;
-    }
-    draw();
-  });
+  form.addEventListener('input', draw);
 }

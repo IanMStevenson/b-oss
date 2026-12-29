@@ -1,17 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Ian Stevenson
 
-// Draws an invite card on a canvas, at 1080×1920, ready to be saved as a PNG.
+// Draws an invite card on a canvas, 1080 wide in either shape, ready to be saved as a PNG.
 
 import { BLIPFOTO_LOGO } from '@b-oss/b-wrap26-core';
 
 import type { Block, InviteCard } from './invite-cards.js';
 
 export const WIDTH = 1080;
-export const HEIGHT = 1920;
+/** 4:5 for a feed, which would crop anything taller; 9:16 for a status or story. */
+export type Shape = 'feed' | 'tall';
+export const HEIGHTS: Record<Shape, number> = { feed: 1350, tall: 1920 };
+/** A feed card has less room, so its words are smaller. */
+const FEED_TEXT = 0.78;
 const SCALE = 2.5;
 const W = WIDTH / SCALE;
-const H = HEIGHT / SCALE;
 const EDGE = 26;
 const BOTTOM = 30;
 const GRID = 9;
@@ -51,6 +54,15 @@ interface Laid {
   after: number;
   draw: (top: number) => void;
 }
+
+const smaller = (block: Block, k: number): Block =>
+  block.kind === 'logo'
+    ? block
+    : {
+        ...block,
+        size: Math.max(block.size * k, block.feedMin ?? 0),
+        after: (block.after ?? 0) * k,
+      };
 
 function lay(ctx: CanvasRenderingContext2D, block: Block, centred: boolean): Laid {
   const x = centred ? W / 2 : EDGE;
@@ -98,9 +110,11 @@ export function paint(
   card: InviteCard,
   photos: CanvasImageSource[],
   from: number,
+  shape: Shape,
 ): void {
+  const H = HEIGHTS[shape] / SCALE;
   canvas.width = WIDTH;
-  canvas.height = HEIGHT;
+  canvas.height = HEIGHTS[shape];
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.scale(SCALE, SCALE);
@@ -124,14 +138,20 @@ export function paint(
   }
   ctx.globalAlpha = 1;
 
+  const blocks = shape === 'feed' ? card.blocks.map((b) => smaller(b, FEED_TEXT)) : card.blocks;
+  const laid = blocks.map((block) => lay(ctx, block, card.centred));
+  const textTop = H - BOTTOM - laid.reduce((sum, b) => sum + b.height + b.after, 0);
+
+  // A tall card has its fade set for it; on a shorter one the fade follows the words.
+  const [start, solid] =
+    shape === 'tall' ? card.fade : [Math.max(0, textTop / H - 0.14), textTop / H + 0.08];
   const fade = ctx.createLinearGradient(0, 0, 0, H);
-  fade.addColorStop(card.fade[0], `rgba(${BACK},0)`);
-  fade.addColorStop(card.fade[1], `rgba(${BACK},0.93)`);
+  fade.addColorStop(start, `rgba(${BACK},0)`);
+  fade.addColorStop(solid, `rgba(${BACK},0.93)`);
   ctx.fillStyle = fade;
   ctx.fillRect(0, 0, W, H);
 
-  const laid = card.blocks.map((block) => lay(ctx, block, card.centred));
-  let top = H - BOTTOM - laid.reduce((sum, b) => sum + b.height + b.after, 0);
+  let top = textTop;
   for (const block of laid) {
     block.draw(top);
     top += block.height + block.after;

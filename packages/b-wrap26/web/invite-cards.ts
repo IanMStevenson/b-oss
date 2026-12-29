@@ -2,7 +2,8 @@
 // Copyright (C) 2026 Ian Stevenson
 
 // What each invite card says. Pure: the choices in, a description of the card out, which
-// invite-paint.ts draws. Sizes are in the card's own 432×768 units.
+// invite-paint.ts draws. Sizes are in the card's own units,
+// 432 wide.
 
 export interface InviteChoices {
   /** The number of blips to claim: the member's own, or 365. */
@@ -21,6 +22,8 @@ export type Block =
       weight?: 600 | 800;
       colour?: 'dim' | 'accent';
       after?: number;
+      /** The smallest it is drawn on a feed card, where words are otherwise made smaller. */
+      feedMin?: number;
     }
   | { kind: 'logo'; after: number };
 
@@ -84,12 +87,15 @@ export function inviteCards({ blips, phone }: InviteChoices): InviteCard[] {
       [
         big(118, ['2026'], 18),
         { ...big(76, [phone === null ? 'Thousands' : num(phone)]), colour: 'dim' } as Block,
-        plain(20, `${phone === null ? 'of pictures' : 'pictures'} on my phone – mostly junk`, {
-          colour: 'dim',
-          after: 18,
-        }),
+        {
+          ...plain(22, '', { after: 18, feedMin: 20 }),
+          lines: [`${phone === null ? 'of pictures' : 'pictures'} on my phone –`, 'mostly junk'],
+        } as Block,
         big(76, [num(blips)]),
-        plain(20, `${photos} on my Blipfoto journal – every one a memory`, { after: 30 }),
+        {
+          ...plain(22, '', { after: 30, feedMin: 20 }),
+          lines: [`${photos} on my Blipfoto journal –`, 'every one a memory'],
+        } as Block,
       ],
     ),
     card(
@@ -99,7 +105,7 @@ export function inviteCards({ blips, phone }: InviteChoices): InviteCard[] {
       [
         big(45, ['An online community', 'without big tech.'], 26),
         { kind: 'logo', after: 14 },
-        plain(21, 'Community owned.', { after: 30 }),
+        plain(21, 'Community owned and run', { after: 30 }),
       ],
     ),
     card(
@@ -107,7 +113,7 @@ export function inviteCards({ blips, phone }: InviteChoices): InviteCard[] {
       true,
       [0.3, 0.64],
       [
-        big(66, ['Save your life'], 22),
+        big(52, ['Save your life,', 'one day at a time'], 22),
         { kind: 'logo', after: 14 },
         plain(21, 'The daily photo journal', { after: 30 }),
       ],
