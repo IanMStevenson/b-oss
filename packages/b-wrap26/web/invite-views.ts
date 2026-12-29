@@ -51,7 +51,7 @@ export function inviteBody(invite: Invite, isProtected: boolean, titles: string[
   ]);
   const cards = titles.map(
     (title, i) =>
-      `<figure><canvas data-card="${i}" role="img" aria-label="${esc(title)}"></canvas><button class="go" data-save="${i}" disabled>Download PNG</button></figure>`,
+      `<figure><canvas data-card="${i}" width="1080" height="1350" role="img" aria-label="${esc(title)}"></canvas><button class="go" data-save="${i}" disabled>Download PNG</button></figure>`,
   );
   return `${isProtected ? '<div class="box">Your journal is protected. These cards show your photos to anyone you send them to.</div>' : ''}
 <form class="invite-choices">${shape}${posts}<label class="phone">Photos on your phone<input type="text" name="count" inputmode="numeric" maxlength="9" placeholder="Thousands"></label></form>

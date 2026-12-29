@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Ian Stevenson
 
-// Draws an invite card on a canvas, at 1080×1920, ready to be saved as a PNG.
+// Draws an invite card on a canvas, 1080 wide in either shape, ready to be saved as a PNG.
 
 import { BLIPFOTO_LOGO } from '@b-oss/b-wrap26-core';
 
@@ -56,7 +56,13 @@ interface Laid {
 }
 
 const smaller = (block: Block, k: number): Block =>
-  block.kind === 'logo' ? block : { ...block, size: block.size * k, after: (block.after ?? 0) * k };
+  block.kind === 'logo'
+    ? block
+    : {
+        ...block,
+        size: Math.max(block.size * k, block.feedMin ?? 0),
+        after: (block.after ?? 0) * k,
+      };
 
 function lay(ctx: CanvasRenderingContext2D, block: Block, centred: boolean): Laid {
   const x = centred ? W / 2 : EDGE;
