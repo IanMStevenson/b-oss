@@ -249,7 +249,8 @@ E-mail when a wrap is ready; year-on-year comparison; places and tags cards; pos
 **Who:** anyone, at `#invite`. Offered on Welcome, Before we start and Your wrap is ready. No wrap needed.
 
 - Signed out, or nothing read yet: what the cards are and what is read, and **Sign in with Blipfoto**.
-- Two choices: **Your 2026 posts** (the member's number, or 365; not offered when it is 365) and **Photos on your phone** ("Thousands", or a number typed in).
-- Four 9:16 cards, each a grid of the member's thumbnails fading into the text, each with **Download PNG** (1080×1920). Four across on a wide window, one column on a phone.
+- Three controls: **Card shape suitable for** (Facebook / Instagram, 4:5, chosen to start; or WhatsApp / Stories, 9:16), **Posts shown** (the member's number to date, or 365; not offered when it is 365) and **Photos on your phone** (a number; blank says "Thousands").
+- A note to add https://blipfoto.com to the post's text.
+- Four cards, each a grid of the member's thumbnails fading into the text, each with **Download PNG** (1080×1350 or 1080×1920). Four across on a wide window, one column on a phone.
 - A protected journal is told the cards show its photos to anyone they are sent to.
 - Signing in here without a finished wrap signs out other devices, as going on to 4 does.

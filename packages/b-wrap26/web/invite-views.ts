@@ -24,8 +24,14 @@ export function inviteScreen(signedIn: boolean): string {
   return `${titled('Help promote Blipfoto', '#')}${signedIn ? '<div id="invite"><p class="centred">Loading…</p></div>' : inviteIntro()}`;
 }
 
-const choice = (name: string, value: string, checked: boolean, label: string): string =>
-  `<label><input type="radio" name="${name}" value="${value}"${checked ? ' checked' : ''}> ${label}</label>`;
+/** A switch between two, the first chosen. */
+function pair(label: string, name: string, options: [value: string, text: string][]): string {
+  const sides = options.map(
+    ([value, text], i) =>
+      `<label><input type="radio" name="${name}" value="${value}"${i ? '' : ' checked'}><span>${text}</span></label>`,
+  );
+  return `<fieldset><legend>${label}</legend><div class="pair">${sides.join('')}</div></fieldset>`;
+}
 
 export function inviteBody(invite: Invite, isProtected: boolean, titles: string[]): string {
   if (!invite.count) {
@@ -35,13 +41,21 @@ export function inviteBody(invite: Invite, isProtected: boolean, titles: string[
   const posts =
     invite.count === 365
       ? ''
-      : `<fieldset><legend>Your 2026 posts</legend>${choice('blips', 'own', true, own)}${choice('blips', '365', false, '365')}</fieldset>`;
+      : pair('Posts shown', 'blips', [
+          ['own', `${own} to date`],
+          ['365', '365 full year'],
+        ]);
+  const shape = pair('Card shape suitable for', 'shape', [
+    ['feed', 'Facebook / Instagram'],
+    ['tall', 'WhatsApp / Stories'],
+  ]);
   const cards = titles.map(
     (title, i) =>
       `<figure><canvas data-card="${i}" role="img" aria-label="${esc(title)}"></canvas><button class="go" data-save="${i}" disabled>Download PNG</button></figure>`,
   );
   return `${isProtected ? '<div class="box">Your journal is protected. These cards show your photos to anyone you send them to.</div>' : ''}
-<form class="invite-choices">${posts}<fieldset><legend>Photos on your phone</legend>${choice('phone', 'thousands', true, '“Thousands”')}${choice('phone', 'number', false, 'This many:')}<input type="text" name="count" inputmode="numeric" maxlength="9" placeholder="4,731" aria-label="Number of photos on your phone"></fieldset></form>
+<form class="invite-choices">${shape}${posts}<label class="phone">Photos on your phone<input type="text" name="count" inputmode="numeric" maxlength="9" placeholder="Thousands"></label></form>
+<p class="centred">When you post, add <b>https://blipfoto.com</b> to your text.</p>
 <p role="status" class="centred dim">Fetching your photos…</p>
 <div class="invite-cards">${cards.join('')}</div>`;
 }
