@@ -14,7 +14,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@aparajita/capacitor-secure-storage": "^8.0.1",
+    "@aparajita/capacitor-secure-storage": "^9.0.0",
     "@b-oss/b-api": "*",
     "@b-oss/b-api-web": "*",
     "@b-oss/b-view": "*",
