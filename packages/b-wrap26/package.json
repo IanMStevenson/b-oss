@@ -16,7 +16,7 @@
     "@b-oss/b-api": "*",
     "@b-oss/b-wrap26-core": "*",
     "@b-oss/b-visual": "*",
-    "@fontsource/anton": "5.3.1",
+    "@fontsource/anton": "6.0.1",
     "@fontsource/inter": "6.0.0"
   },
   "devDependencies": {
