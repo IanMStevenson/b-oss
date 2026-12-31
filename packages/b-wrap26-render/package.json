@@ -16,7 +16,7 @@
   "dependencies": {
     "@b-oss/b-api-web": "*",
     "@b-oss/b-wrap26-core": "*",
-    "@fontsource/anton": "5.3.1",
+    "@fontsource/anton": "6.0.1",
     "@fontsource/inter": "6.0.0",
     "playwright-core": "^1.66.1"
   },
