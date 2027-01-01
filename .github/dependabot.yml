@@ -18,6 +18,9 @@ updates:
         versions: ["9.x"]
       - dependency-name: "@capacitor/file-transfer"
         versions: ["3.x"]
+      # TEMPORARY: secure-storage 9.x needs Capacitor 9 (#1152). Delete this in that upgrade.
+      - dependency-name: "@aparajita/capacitor-secure-storage"
+        versions: ["9.x"]
       # TypeScript 7 waits for typescript-eslint support (#1182). Delete this in that upgrade.
       # Only 7.x is ignored, so 6.x updates and 8 onwards are still reported.
       - dependency-name: "typescript"
